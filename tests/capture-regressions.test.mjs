@@ -68,3 +68,35 @@ test("reports a download that becomes interrupted after it starts", async () => 
   await assert.rejects(result, /NETWORK_FAILED/);
   assert.equal(downloads.listeners.size, 0);
 });
+
+test("only the initiating popup closes after the worker resolves the capture tab", async () => {
+  const source = await readFile(new URL("../popup.js", import.meta.url), "utf8");
+  const listener = source.slice(source.indexOf("chrome.runtime.onMessage.addListener("), source.indexOf("openEditor.addEventListener("));
+  const worker = await readFile(new URL("../service_worker.js", import.meta.url), "utf8");
+  const progress = worker.slice(worker.indexOf("function captureStatus("), worker.indexOf("function captureBadgeText("));
+  let receive;
+  let closed = 0;
+  let rendered = 0;
+  const popup = vm.createContext({
+    chrome: { runtime: { onMessage: { addListener(fn) { receive = fn; } } } },
+    window: { close() { closed++; } },
+    pendingRequestId: "mine",
+    renderCaptureStatus() { rendered++; }
+  });
+  vm.runInContext(listener, popup);
+  const report = vm.runInNewContext(progress + "\nreportCapture", {
+    captureRevision: 0, lastCaptureStatus: null,
+    chrome: { runtime: { sendMessage(message) { receive(message); return Promise.resolve(); } } }
+  });
+  const job = { mode: "element", active: true, phase: "preparing", requestId: "mine" };
+  report(job);
+  report({ ...job, tabId: 1, requestId: "other" });
+  report({ ...job, tabId: 1, active: false, phase: "error" });
+  assert.equal(closed, 0);
+  report(job, { tabId: 1 });
+  assert.equal(closed, 1);
+  popup.pendingRequestId = null;
+  report(job, { phase: "selecting" });
+  assert.equal(closed, 1);
+  assert.equal(rendered, 4);
+});

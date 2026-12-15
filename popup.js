@@ -161,7 +161,7 @@ const clearFailures = document.querySelector("#clear-failures");
 const settingsStore = createSettingsStore(chrome.storage.local);
 let settingsLoaded = false;
 let captureBusy = false;
-let startPending = false;
+let pendingRequestId = null;
 const captureStatusTracker = createCaptureStatusTracker();
 let failureRequest = 0;
 captureButton.disabled = true;
@@ -219,7 +219,7 @@ clearFailures.addEventListener("click", async () => {
 
 function updateCaptureButton() {
   const invalidMask = autoMask.checked && !masks.valid();
-  captureButton.disabled = invalidMask || !settingsLoaded || captureBusy || startPending || captureRestricted;
+  captureButton.disabled = invalidMask || !settingsLoaded || captureBusy || pendingRequestId !== null || captureRestricted;
 }
 
 function renderCaptureStatus(captureStatus) {
@@ -266,7 +266,14 @@ async function refreshCaptureStatus() {
 }
 
 chrome.runtime.onMessage.addListener((message) => {
-  if (message?.type === "capture:progress") renderCaptureStatus(message.status);
+  if (message?.type === "capture:progress") {
+    // A popup reopened for progress or cancellation has no pending request.
+    if (pendingRequestId && message.requestId === pendingRequestId && message.status?.active) {
+      window.close();
+      return;
+    }
+    renderCaptureStatus(message.status);
+  }
   if (message?.type === "capture:failures:changed") void refreshFailures();
 });
 
@@ -498,7 +505,7 @@ const settingsReady = loadSettings()
   .finally(() => { settingsLoaded = true; updateCaptureButton(); });
 
 captureButton.addEventListener("click", async () => {
-  startPending = true;
+  pendingRequestId = crypto.randomUUID();
   captureBusy = true;
   updateCaptureButton();
   statusOutput.textContent = ["full", "scroll-area"].includes(mode.value) ? kiriT("ページをスクロールしながら撮影しています…") : kiriT("撮影しています…");
@@ -508,6 +515,7 @@ captureButton.addEventListener("click", async () => {
     await saveSettings();
     const result = await chrome.runtime.sendMessage({
       type: "capture:start",
+      requestId: pendingRequestId,
       options: currentSettings()
     });
     if (result?.cancelled) {
@@ -519,7 +527,7 @@ captureButton.addEventListener("click", async () => {
   } catch (error) {
     statusOutput.textContent = kiriT(error?.message || "撮影に失敗しました。");
   } finally {
-    startPending = false;
+    pendingRequestId = null;
     await refreshCaptureStatus();
     updateCaptureButton();
   }

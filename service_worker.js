@@ -243,7 +243,7 @@ function handleDraftExport(message, sender, sendResponse) {
 }
 
 function handleCaptureStart(message, _sender, sendResponse) {
-  startCapture(message.options)
+  startCapture(message.options, undefined, message.requestId)
     .then((result) => sendResponse({ ok: true, ...result }))
     .catch((error) => sendResponse({ ok: false, cancelled: error?.name === "CaptureCancelled", error: explainError(error) }));
   return true;
@@ -379,7 +379,9 @@ function reportCapture(job, changes = {}) {
     const title = job.active ? `KiriTori: ${description}` : "KiriTori";
     chrome.action.setTitle({ title, tabId: job.tabId }).catch(() => undefined);
   }
-  chrome.runtime.sendMessage({ type: "capture:progress", status }).catch(() => undefined);
+  // Acknowledge the popup only after validation and source tab resolution.
+  const requestId = job.tabId ? job.requestId : undefined;
+  chrome.runtime.sendMessage({ type: "capture:progress", status, requestId }).catch(() => undefined);
 }
 
 function captureBadgeText(job) {
@@ -413,7 +415,7 @@ function throwIfCancelled(job) {
   }
 }
 
-async function startCapture(options, targetTab) {
+async function startCapture(options, targetTab, requestId) {
   if (activeCapture) {
     const error = new Error("別の撮影が進行中です。完了またはキャンセルを待ってください。");
     await rememberFailure(error, { mode: options?.mode, phase: "preparing" });
@@ -423,7 +425,7 @@ async function startCapture(options, targetTab) {
     id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`,
     active: true, mode: options?.mode, phase: "preparing", currentFrame: 0,
     cancellable: ["full", "scroll-area", "pagination"].includes(options?.mode), cancelRequested: false,
-    tabId: targetTab?.id, offscreenStarted: false, revision: 0
+    requestId, tabId: targetTab?.id, offscreenStarted: false, revision: 0
   };
   activeCapture = job;
   if (job.tabId && badgeTimers.has(job.tabId)) {

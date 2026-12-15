@@ -40,6 +40,8 @@ Choose an additional post-scroll wait: Fast (200 ms), Normal (600 ms), Slow (150
 
 Under **Advanced settings**, enable **Save settings for this site** to store capture options locally per hostname. They are used when reopening the popup and for shortcuts; context menu choices override only the capture mode. Uncheck to remove the site settings and return to the shared defaults. Subdomains are separate.
 
+The popup closes automatically when capture starts. Reopen it from the toolbar to check progress or cancel when available.
+
 In the popup, use Tab and arrow keys to choose the capture area and format. Press Ctrl+Enter (Mac: ⌘+Enter) to capture outside text fields and dropdowns. On editor tool buttons, use Left/Right or Home/End to move focus and Enter or Space to select. Use Left/Right in single-page preview to change pages.
 
 Use the page context menu to choose a capture mode, including paginated capture, or use the keyboard shortcut configured at `chrome://extensions/shortcuts` to capture with saved settings. The popup displays progress, cancellation, and up to ten recent capture failures.
