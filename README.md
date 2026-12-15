@@ -26,7 +26,7 @@ The popup provides local editor drafts under **Editing drafts**. Choose no savin
 
 The popup offers optional ad hiding, manual selection of elements to hide, and a preview editor. In the editor, choose **Text** and click the image to type. Use **Select and adjust** to move annotations; drag the white handle to resize text and the blue handle to rotate it. Confirm text with Enter before adjusting its handles. For pixelation, set the block size from 2 to 160 pixels before drawing; smaller values produce finer blocks. Pixelation may not fully conceal text, so review the result before sharing.
 
-The floating toolbar stays visible as you scroll. Drag the dotted handle or focus it and use arrow keys. Click the handle to switch sides. Drop it near either edge to snap it there. The position is saved locally. Use the bottom minus button to minimize and the bird icon to reopen. Reselect a tool to reopen its settings.
+The toolbar stays visible as you scroll. Use the button next to the dotted handle to rotate it. Drag the handle to a side for a vertical toolbar or to the top or bottom for a horizontal one. Drop in the middle to keep its orientation. Position and orientation are saved locally. Click the handle to switch sides or move it with the arrow keys. Horizontal tool settings open above or below the bar depending on space. Use the minus button to minimize and the bird icon to reopen. Reselect a tool to reopen its settings.
 
 In a fresh capture preview, **Retake** captures the original tab again with the same settings. Re-select any region or manually hidden elements. The original tab must still be on the same page. A saved editing draft is retained; retaking is unavailable from a restored draft.
 

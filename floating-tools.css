@@ -158,3 +158,36 @@ main { padding: 14px 72px 24px; max-width: 1392px; }
   color: white;
   box-shadow: 0 3px 10px #14244724;
 }
+
+#tool-rail #rotate-tools { height: 32px; color: #40557b; }
+#tools-panel.compact #tool-rail #rotate-tools { width: 80px; }
+#tools-panel.horizontal #tool-rail {
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  flex-direction: row;
+  gap: 3px;
+  padding: 6px;
+}
+#tools-panel.horizontal #tool-rail :is(.toolbar, .tool-groups, .tools) {
+  width: auto;
+  flex-direction: row;
+}
+#tools-panel.horizontal #tool-rail .tools {
+  border: 0;
+  border-right: 1px solid #dfe5ef;
+  margin: 0 3px 0 0;
+  padding: 0 5px 0 0;
+}
+#tools-panel.horizontal #tool-rail #move-tools { width: 24px; height: 36px; }
+#tools-panel.horizontal #tool-rail #move-tools svg { transform: rotate(90deg); }
+#tools-panel.horizontal #rotate-tools svg { transform: scale(-1,1) rotate(90deg); }
+#tools-panel.horizontal #tool-rail #collapse-tools { width: 30px; height: 36px; margin: 0; }
+@media (max-width: 760px) {
+  #tools-panel.horizontal #tool-rail {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(38px, 1fr));
+    width: min(420px, calc(100vw - 24px));
+    justify-items: center;
+  }
+  #tools-panel.horizontal #tool-rail :is(.toolbar, .tool-groups, .tools) { display: contents; }
+}

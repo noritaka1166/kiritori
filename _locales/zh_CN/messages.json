@@ -1,4 +1,13 @@
 {
+  "horizontal_tools": {
+    "message": "切换为横向工具栏"
+  },
+  "vertical_tools": {
+    "message": "切换为纵向工具栏"
+  },
+  "move_horizontal_tools": {
+    "message": "拖动或按方向键移动，点击切换上下位置"
+  },
   "move_tools": {
     "message": "拖动或按方向键移动，点击切换左右位置"
   },
