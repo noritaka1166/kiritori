@@ -1,17 +1,70 @@
 /* Keep the controls independent of the captured image and its scroll position. */
+html { scroll-padding-top: 64px; }
 body > header.header {
   position: sticky;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  padding: 10px 20px 7px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  min-height: 56px;
+  padding: 8px 18px;
+  gap: 12px;
   box-shadow: 0 2px 12px #17284e0a;
 }
-.header .editor-zoom { margin: 0; gap: 2px; background: #f1f5fb; padding: 2px; border-radius: 10px; }
-.editor-zoom button { padding: 0; width: 34px; height: 34px; font-size: 19px; background: transparent; border: none; }
-.editor-zoom button:hover { background: white; }
-.header .editor-zoom select { min-height: 32px; border: none; background: transparent; color: #263750; font-weight: 600; }
-.header #hint { margin: 0; padding: 0; border: none; width: 100%; text-align: center; max-height: 15vh; overflow: auto; }
+.header .brand { gap: 9px; }
+.header .brand img { width: 30px; height: 30px; }
+.header .actions, .header .editor-zoom { display: flex; flex-wrap: nowrap; align-items: center; }
+.header .actions { justify-self: end; gap: 8px; }
+.header .editor-zoom { margin: 0; gap: 2px; padding: 2px; border-radius: 10px; background: #f1f4fa; }
+.header button, .header .actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 34px;
+  min-width: 34px;
+  padding: 0 8px;
+  border: none;
+  background: transparent;
+  color: #354765;
+  white-space: nowrap;
+}
+.header button:hover:not(:disabled) { background: #e6ecf7; color: var(--accent); }
+.header .editor-zoom button { width: 34px; font-size: 19px; }
+.header .editor-zoom select {
+  min-height: 32px;
+  padding: 4px;
+  border: none;
+  color: #233554;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+#zoom-fit { position: relative; margin-left: 5px; }
+#zoom-fit::before { content: ""; position: absolute; left: -4px; width: 1px; height: 18px; background: #c5cfdf; }
+.header .actions #export { background: var(--accent); color: white; min-height: 36px; padding: 0 16px; }
+.header .actions #export:hover:not(:disabled) { background: #1938ac; }
+.header .actions button:disabled { opacity: .55; }
+#export:not([data-destination="copy"]) .copy-icon, #export[data-destination="copy"] .save-icon { display: none; }
+.header #cancel:hover:not(:disabled) { color: #ad2336; background: #fff1f3; }
+#tool-guide { display: block; margin-bottom: 10px; color: #40516e; line-height: 1.5; font-size: 13px; }
+#hint:empty { display: none; }
+#hint {
+  position: fixed;
+  z-index: 9;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(92vw, 560px);
+  padding: 10px 14px;
+  margin: 0;
+  border-radius: 9px;
+  color: #183356;
+  background: white;
+  box-shadow: 0 4px 18px #14244726;
+  pointer-events: none;
+}
 main { padding: 14px 72px 24px; max-width: 1392px; }
 #tools-panel {
   position: fixed;
@@ -130,16 +183,30 @@ main { padding: 14px 72px 24px; max-width: 1392px; }
 #tools-panel.compact #tool-rail :is(#move-tools, #collapse-tools) { width: 80px; }
 #tools-panel.compact #tool-settings { width: min(272px, calc(100vw - 132px)); }
 @media (max-width: 950px) {
-  .header .brand span { display: none; }
   main { padding: 10px; }
+  body > header.header { grid-template-columns: 1fr auto auto; }
 }
 @media (max-width: 760px) {
-  body > header.header { padding: 6px 8px; justify-content: center; gap: 5px 10px; }
+  .header .brand strong { display: none; }
+  body > header.header { padding: 8px; gap: 6px; }
+  .header .actions { gap: 3px; }
+}
+@media (max-width: 660px) {
+  .header .actions button span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .header .actions #export { padding: 0 9px; }
+}
+@media (max-width: 420px) {
+  body > header.header { grid-template-columns: auto auto; padding: 6px; }
   .header .brand { display: none; }
-  .header .actions { justify-content: center; gap: 4px; }
-  .header .actions button { min-width: 0; font-size: 12px; padding: 6px; min-height: 32px; }
-  .header #hint { font-size: 12px; }
-  .header .editor-zoom select { max-width: 58vw; }
+  .header .editor-zoom button { width: 30px; min-width: 30px; padding: 0; }
+  .header .editor-zoom select { padding: 0; font-size: 13px; }
+  .header .actions button { padding: 0 5px; min-width: 30px; }
 }
 @media (forced-colors: active) {
   #tool-rail button[aria-pressed=true] { border: 3px solid Highlight; }

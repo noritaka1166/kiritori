@@ -162,6 +162,9 @@ export function attachFloatingTools(panel) {
     const button = event.target.closest(".toolbar button");
     if (!button || button.disabled) return;
     tip.textContent = button.textContent.trim();
+    if (settings.hidden && button === active()) {
+      tip.textContent += " · " + settings.querySelector("#tool-guide").textContent;
+    }
     tip.hidden = false;
     const box = button.getBoundingClientRect();
     if (horizontal) {
@@ -172,11 +175,15 @@ export function attachFloatingTools(panel) {
     }
     const left = box.right + 12 + tip.offsetWidth < innerWidth ? box.right + 12 : box.left - tip.offsetWidth - 12;
     tip.style.left = Math.max(4, left) + "px";
-    tip.style.top = Math.max(4, box.top + (box.height - tip.offsetHeight) / 2) + "px";
+    tip.style.top = Math.min(innerHeight - tip.offsetHeight - 4, Math.max(4, box.top + (box.height - tip.offsetHeight) / 2)) + "px";
   }
   rail.addEventListener("pointerover", showTip);
   rail.addEventListener("focusin", showTip);
-  for (const type of ["pointerout", "focusout", "click", "scroll"]) rail.addEventListener(type, hideTip);
+  rail.addEventListener("click", event => {
+    hideTip();
+    if (!context && event.target.closest("[data-tool]")) showTip(event);
+  });
+  for (const type of ["pointerout", "focusout", "scroll"]) rail.addEventListener(type, hideTip);
   rail.addEventListener("keydown", event => { if (event.key === "Escape") hideTip(); });
 
   for (const handle of [grip, bird]) {

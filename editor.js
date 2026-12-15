@@ -26,6 +26,7 @@ const ellipsePreview = document.querySelector("#ellipse-preview");
 const arrowPreview = document.querySelector("#arrow-preview");
 const arrowHead = document.querySelector("#arrow-head-path");
 const hint = document.querySelector("#hint");
+const toolGuide = document.querySelector("#tool-guide");
 const draftStatus = document.querySelector("#draft-status");
 let draftNoticeTimer;
 function showDraftStatus(message) {
@@ -281,7 +282,8 @@ function selectTool(next) {
   for (const button of toolButtons) button.setAttribute("aria-pressed", String(button.dataset.tool === tool));
   currentToolName.textContent = toolButtons.find((button) => button.dataset.tool === tool)?.textContent || "";
   updateToolSettings(true);
-  hint.textContent = labels[tool];
+  hint.textContent = "";
+  toolGuide.textContent = labels[tool];
   if (sourceImage) renderObjectSelection(currentState());
 }
 
@@ -321,6 +323,11 @@ function updateZoom() {
 }
 zoomOut.addEventListener("click", () => { editorZoom.selectedIndex--; updateZoom(); });
 zoomIn.addEventListener("click", () => { editorZoom.selectedIndex++; updateZoom(); });
+document.querySelector("#zoom-fit").addEventListener("click", () => {
+  editorZoom.value = "100";
+  workspace.scrollLeft = 0;
+  updateZoom();
+});
 editorZoom.addEventListener("change", updateZoom);
 window.addEventListener("resize", refreshCanvasDisplaySize);
 
@@ -366,7 +373,7 @@ function startInlineText(item, index = null) {
   positionInlineText();
   inlineText.focus({ preventScroll: true });
   inlineText.setSelectionRange(inlineText.value.length, inlineText.value.length);
-  hint.textContent = kiriT("画像の上で入力できます。Enterまたは別の場所をクリックすると確定します。");
+  toolGuide.textContent = kiriT("画像の上で入力できます。Enterまたは別の場所をクリックすると確定します。");
 }
 
 function addInlineText(edit, value, next) {
@@ -408,7 +415,7 @@ function finishInlineText() {
   let shouldUpdateHint = true;
   if (edit.index === null) addInlineText(edit, value, next);
   else shouldUpdateHint = updateExistingInlineText(edit, value, next);
-  if (shouldUpdateHint) hint.textContent = labels[tool];
+  if (shouldUpdateHint) toolGuide.textContent = labels[tool];
 }
 
 inlineText.addEventListener("input", () => { positionInlineText(); saveDraft(); });
@@ -986,7 +993,7 @@ exportButton.addEventListener("click", async () => {
       ? await chrome.runtime.sendMessage({ type: "draft:export", id: restoredDraftId, url: outputUrl })
       : await chrome.runtime.sendMessage({ type: "capture:editor:commit", jobId, url: outputUrl });
     if (!response?.ok) throw new Error(response?.error || kiriT("画像を出力できませんでした。"));
-    if (restoredDraftId) { draftClosed = true; await draftWrite.catch(() => undefined); terminal = true; hint.textContent = response.message || kiriT("出力しました。"); cancelButton.disabled = false; cancelButton.textContent = kiriT("閉じる"); }
+    if (restoredDraftId) { draftClosed = true; await draftWrite.catch(() => undefined); terminal = true; hint.textContent = response.message || kiriT("出力しました。"); cancelButton.disabled = false; setCloseLabel(); }
   } catch (error) {
     submitted = false;
     setEditingDisabled(false);
@@ -1032,7 +1039,7 @@ chrome.runtime.onMessage.addListener((message) => {
   clearInterval(heartbeat);
   hint.textContent = state.message || (state.phase === "completed" ? kiriT("出力しました。") : kiriT("撮影を終了しました。"));
   cancelButton.disabled = false;
-  cancelButton.textContent = kiriT("閉じる");
+  setCloseLabel();
   setEditingDisabled(true);
   if (state.phase === "error" && outputUrl) { fallback.href = outputUrl; fallback.hidden = false; }
 });
@@ -1057,9 +1064,16 @@ function retentionDaysFromSettings(settings) {
   return [0, 1, 7, 30].includes(settings.draftRetentionDays) ? settings.draftRetentionDays : 7;
 }
 
+function setCloseLabel() {
+  cancelButton.title = kiriT("閉じる");
+  cancelButton.setAttribute("aria-label", cancelButton.title);
+}
+
 function setExportDestination(destination) {
   const labels = { save: kiriT("保存"), copy: kiriT("コピー"), both: kiriT("保存してコピー") };
-  exportButton.textContent = labels[destination] || kiriT("出力");
+  exportButton.dataset.destination = destination;
+  exportButton.title = labels[destination] || kiriT("出力");
+  exportButton.querySelector("span").textContent = exportButton.title;
 }
 
 async function initializeRestoredDraft() {
@@ -1080,7 +1094,7 @@ async function initializeRestoredDraft() {
   render();
   setExportDestination(draftData.options.destination);
   exportButton.disabled = false;
-  cancelButton.textContent = kiriT("閉じる");
+  setCloseLabel();
   selectTool("crop");
 }
 
@@ -1100,7 +1114,7 @@ function handleEditorDisconnect() {
   hint.textContent = kiriT("編集の接続が切れました。編集画像をPNGとして保存できます。");
   setEditingDisabled(true);
   cancelButton.disabled = false;
-  cancelButton.textContent = kiriT("閉じる");
+  setCloseLabel();
   if (canvas.width && canvas.height && sourceImage) canvas.toBlob(saveDisconnectFallback, "image/png");
 }
 
@@ -1175,7 +1189,7 @@ async function initialize() {
 function handleInitializationError(error) {
   console.error("Failed to initialize the editor.", error);
   hint.textContent = kiriT(error?.message || "画像を読み込めませんでした。");
-  cancelButton.textContent = kiriT("閉じる");
+  setCloseLabel();
   terminal = true;
   clearInterval(heartbeat);
   if (jobId) {
