@@ -405,7 +405,7 @@
     "message": "Click where you want text and type. Press Enter to confirm."
   },
   "m_a8833af36f180173": {
-    "message": "Drag over the area to blur."
+    "message": "Drag to pixelate. Check that the text is unreadable before exporting."
   },
   "m_3b89b8a32e123248": {
     "message": "Type on the image. Press Enter or click elsewhere to confirm."
@@ -756,13 +756,10 @@
     "message": "Marker"
   },
   "m_cfdd56cfdcffe082": {
-    "message": "Drag over the area to hide. It will be filled with an opaque color."
+    "message": "Drag to fill with an opaque color. Cover everything you want to hide."
   },
   "m_715e43a83fe33f1f": {
-    "message": "Drag over the area to highlight with a translucent color."
-  },
-  "m_39326a70455f45a7": {
-    "message": "Fill is opaque. Marker is translucent and content remains visible. Before output, check that all sensitive areas are covered."
+    "message": "Drag to highlight with a translucent color. The content remains visible."
   },
   "m_bb9965eed1aa97ab": {
     "message": "Redo"

@@ -54,7 +54,7 @@ main { max-width: 1280px; margin: auto; padding: 18px 24px 32px; }
 .object-controls input { width: 80px; height: 34px; border: 1px solid #ccd3dd; border-radius: 6px; padding: 4px 6px; }
 .object-controls .object-text input { width: 210px; }
 .hint { display: block; margin: 1em 0; }
-.hint, .privacy-note { color: #536071; font-size: 13px; line-height: 1.5; }
+.hint { color: #536071; font-size: 13px; line-height: 1.5; }
 .workspace { min-height: 180px; overflow: auto; padding: 20px; border: 1px solid #dfe4eb; border-radius: 12px; background: #e8ebf0; }
 .editor-zoom { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 10px 0; color: #536071; font-size: 13px; }
 .editor-zoom select { font: inherit; padding: 6px; border: 1px solid #ccd3dd; border-radius: 6px; background: #fff; }

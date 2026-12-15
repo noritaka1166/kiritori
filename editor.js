@@ -250,9 +250,9 @@ const labels = {
   ellipse: kiriT("丸を描く範囲をドラッグしてください。"),
   text: kiriT("画像上の文字を入れたい場所をクリックして入力してください。Enterで確定します。"),
   number: kiriT("画像をクリックすると、番号を順番に配置します。"),
-  mosaic: kiriT("ぼかしたい範囲をドラッグしてください。"),
-  redact: kiriT("隠したい範囲をドラッグしてください。不透明に塗りつぶします。"),
-  marker: kiriT("強調したい範囲をドラッグしてください。半透明の色で塗ります。")
+  mosaic: kiriT("ドラッグでモザイクをかけます。出力前に文字が読めないか確認してください。"),
+  redact: kiriT("ドラッグで不透明に塗りつぶします。隠したい部分をすべて覆ってください。"),
+  marker: kiriT("ドラッグで半透明の色を重ねます。下の内容は見えます。")
 };
 
 function currentState() { return history.at(-1); }
