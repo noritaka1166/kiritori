@@ -1,3 +1,4 @@
+import { writeClipboardPng } from "./image-clipboard.js";
 import { maskSettings, hasMaskTargets, patternError } from "./mask-settings.js";
 import { collectMaskRects } from "./auto-mask.js";
 import { normalizeCaptureDelay, normalizeFolder } from "./popup-settings.js";
@@ -205,7 +206,7 @@ function commitEditorImage(message, job, isPaginationPreview, sendResponse) {
   }
   job.editorCommitted = true;
   reportCapture(job, { phase: "processing", cancellable: false });
-  job.editorResolve?.({ url: message.url });
+  job.editorResolve?.({ url: message.url, copied: message.copied === true });
   sendResponse({ ok: true });
   return false;
 }
@@ -236,7 +237,7 @@ function handleDraftExport(message, sender, sendResponse) {
     sendResponse({ ok: false, error: kiriT("画像を出力できませんでした。") });
     return false;
   }
-  exportRecoveredDraft(message.id, message.url)
+  exportRecoveredDraft(message.id, message.url, message.copied === true)
     .then((result) => sendResponse({ ok: true, message: result }))
     .catch((error) => sendResponse({ ok: false, error: explainError(error) }));
   return true;
@@ -963,19 +964,22 @@ async function captureViewportOrRegion(tab, options, job, state) {
 async function finalizeCapture(options, job, state) {
   throwIfCancelled(job);
   reportCapture(job, { phase: "processing" });
-  if (options.preview !== false) {
+  // HTTP pages without the Clipboard API need a focused extension page.
+  const needsEditor = options.preview === false && wantsCopy(options) &&
+    !await executeInTab(job.tabId, () => typeof navigator.clipboard?.write === "function");
+  if (options.preview !== false || needsEditor) {
     const previewResult = await processCapturePreview(options, job, state);
     if (previewResult?.retry) return previewResult;
   }
   throwIfCancelled(job);
-  const artifact = await offscreenMessage({ type: "finish" });
+  const artifact = await offscreenMessage({ type: "finish", copied: state.copied });
   job.offscreenStarted = false;
   if (job.cancelRequested) {
     await offscreenMessage({ type: "release", urls: artifact.files.map((file) => file.url) }).catch(() => undefined);
     throwIfCancelled(job);
   }
   reportCapture(job, { phase: "saving", cancellable: false });
-  const copied = await copyCaptureArtifact(options, artifact);
+  const copied = await copyCaptureArtifact(options, artifact, job.tabId, state.copied);
   const saved = await saveCaptureFiles(options, artifact.files, job);
   return {
     message: successMessage(options, saved, copied) +
@@ -996,6 +1000,7 @@ async function processCapturePreview(options, job, state) {
       job.offscreenStarted = false;
       return { retry: true, tab: edited.tab };
     }
+    state.copied = edited.copied;
     if (!edited.unchanged) await offscreenMessage({ type: "replace-image", url: edited.url });
   } finally {
     const urls = preview.pages ? preview.pages.map((page) => page.url) : [preview.url];
@@ -1003,10 +1008,20 @@ async function processCapturePreview(options, job, state) {
   }
 }
 
-async function copyCaptureArtifact(options, artifact) {
-  if (options.destination !== "copy" && options.destination !== "both") return false;
-  await offscreenMessage({ type: "copy", clipboard: artifact.clipboard });
-  return true;
+function wantsCopy(options) {
+  return options.destination === "copy" || options.destination === "both";
+}
+
+async function copyCaptureArtifact(options, artifact, tabId, copied) {
+  if (!wantsCopy(options)) return false;
+  if (copied) return true;
+  try {
+    if (await executeInTab(tabId, writeClipboardPng, [artifact.clipboard.dataUrl])) return true;
+    throw new Error("Clipboard write failed");
+  } catch (error) {
+    await offscreenMessage({ type: "release", urls: artifact.files.map(file => file.url) }).catch(() => undefined);
+    throw new Error("クリップボードへのコピーに失敗しました", { cause: error });
+  }
 }
 
 async function saveCaptureFiles(options, files, job) {
@@ -1059,7 +1074,7 @@ function buildPreviewPages(options, preview) {
   return { width: preview.width, height: preview.height, pageHeight: preview.pageHeight, count: Math.ceil(preview.height / preview.pageHeight) };
 }
 
-async function exportRecoveredDraft(id, url) {
+async function exportRecoveredDraft(id, url, copied) {
   if (activeCapture) throw new Error("別の撮影が進行中です。完了またはキャンセルを待ってください。");
   const job = { id: `draft-${id}`, active: true, mode: null, phase: "processing", currentFrame: 0, cancellable: false, cancelRequested: false, revision: 0 };
   activeCapture = job; reportCapture(job);
@@ -1071,8 +1086,8 @@ async function exportRecoveredDraft(id, url) {
     const options = draft.options;
     await offscreenMessage({ type: "begin", meta: draft.meta, options, scale: draft.scale });
     await offscreenMessage({ type: "replace-image", url });
-    const artifact = await offscreenMessage({ type: "finish" });
-    const copied = await copyCaptureArtifact(options, artifact);
+    if (wantsCopy(options) && !copied) throw new Error("クリップボードへのコピーに失敗しました");
+    const artifact = await offscreenMessage({ type: "finish", copied });
     const saved = await saveCaptureFiles(options, artifact.files, job);
     return successMessage(options, saved, copied);
   } catch (error) {
@@ -1147,8 +1162,8 @@ async function ensureOffscreenDocument() {
   if (!offscreenCreation) {
     offscreenCreation = chrome.offscreen.createDocument({
       url: "offscreen.html",
-      reasons: ["CLIPBOARD", "BLOBS"],
-      justification: "画面画像の結合・形式変換と、ユーザーが選んだ場合のクリップボード書き込みに使います。"
+      reasons: ["BLOBS"],
+      justification: "画面画像の結合と形式変換に使います。"
     });
   }
   try {

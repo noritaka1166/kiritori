@@ -52,6 +52,8 @@ For full-page or scrollable-area PNG, JPEG, and PDF output, you can split the ed
 
 **Select an element** to highlight a card, image or other element. Click or press Enter to capture its bounding rectangle within the viewport, including any overlapping content. Use ↑ for the parent, ↓ to go back, or Esc to cancel.
 
+Keep the source tab or editor focused while copying. If the source page lacks the Clipboard API, the editor opens even when preview is off. No draft is created for this fallback.
+
 ## File names and storage
 
 Choose the order of the date, site name, and page title for file names. The site name is the domain and the timestamp uses local time. Files can be saved in a relative folder under Chrome's Downloads directory, such as `Screenshots/Research`. Change the location of Downloads in Chrome's settings.
@@ -77,7 +79,7 @@ The popup keeps up to 10 recent capture failures locally, including the time, mo
 - `activeTab`: access the tab on which the extension was invoked.
 - `scripting`: display selection controls and control scrolling on the page.
 - `downloads`: save output under Downloads.
-- `offscreen`: combine and convert images and write to the clipboard.
+- `offscreen`: combine and convert images.
 - `clipboardWrite`: copy output when requested.
 - `contextMenus`: provide capture commands in the page context menu.
 - `storage`: store capture preferences and share them with the popup, context menu, and shortcuts.

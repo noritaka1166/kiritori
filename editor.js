@@ -1,3 +1,4 @@
+import { writeClipboardPng } from "./image-clipboard.js";
 import { attachFloatingTools } from "./floating-tools.js";
 import { appendHistory, navigateHistoryStacks, historyForDraft } from "./editor-history.js";
 import { closeCaptureView } from "./capture-view.js";
@@ -988,10 +989,16 @@ exportButton.addEventListener("click", async () => {
   hint.textContent = kiriT("編集した画像を出力しています…");
   try {
     const blob = await new Promise((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error(kiriT("画像を作成できませんでした。"))), "image/png"));
+    const destination = exportButton.dataset.destination;
+    const copied = destination === "copy" || destination === "both";
+    if (copied && !await writeClipboardPng(blob)) {
+      throw new Error(kiriT("クリップボードにコピーできませんでした。"));
+    }
+    if (outputUrl) URL.revokeObjectURL(outputUrl);
     outputUrl = URL.createObjectURL(blob);
     const response = restoredDraftId
-      ? await chrome.runtime.sendMessage({ type: "draft:export", id: restoredDraftId, url: outputUrl })
-      : await chrome.runtime.sendMessage({ type: "capture:editor:commit", jobId, url: outputUrl });
+      ? await chrome.runtime.sendMessage({ type: "draft:export", id: restoredDraftId, url: outputUrl, copied })
+      : await chrome.runtime.sendMessage({ type: "capture:editor:commit", jobId, url: outputUrl, copied });
     if (!response?.ok) throw new Error(response?.error || kiriT("画像を出力できませんでした。"));
     if (restoredDraftId) { draftClosed = true; await draftWrite.catch(() => undefined); terminal = true; hint.textContent = response.message || kiriT("出力しました。"); cancelButton.disabled = false; setCloseLabel(); }
   } catch (error) {
@@ -1150,7 +1157,7 @@ function sourceImageWidth(meta) {
 }
 
 async function saveInitialDraft(response) {
-  if (!draftDb || !response.meta || !response.options || response.options.autoMask) return;
+  if (!draftDb || !response.meta || !response.options || response.options.autoMask || response.options.preview === false) return;
   try {
     const settings = await chrome.storage.local.get("draftRetentionDays");
     const retentionDays = retentionDaysFromSettings(settings);

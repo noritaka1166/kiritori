@@ -131,17 +131,8 @@ function handleReplaceImage(message, sendResponse) {
   return sendAsyncResponse(replaceImage(message.url), sendResponse, () => ({ ok: true }));
 }
 
-function handleFinish(_message, sendResponse) {
-  return sendAsyncResponse(finishCapture(), sendResponse);
-}
-
-function handleCopy(message, sendResponse) {
-  return sendAsyncResponse(
-    copyToClipboard(message.clipboard),
-    sendResponse,
-    () => ({ ok: true }),
-    (error) => ({ ok: false, error: `クリップボードへのコピーに失敗しました: ${error.message}` })
-  );
+function handleFinish(message, sendResponse) {
+  return sendAsyncResponse(finishCapture(message.copied), sendResponse);
 }
 
 function handleRelease(message, sendResponse) {
@@ -164,7 +155,6 @@ const offscreenMessageHandlers = {
   preview: handlePreview,
   "replace-image": handleReplaceImage,
   finish: handleFinish,
-  copy: handleCopy,
   release: handleRelease
 };
 
@@ -337,9 +327,9 @@ function expandFullPageCanvas(requiredHeight) {
   captureState.context = context;
 }
 
-async function finishCapture() {
+async function finishCapture(copied) {
   if (captureState === paginationBundle && paginationBundle?.pages.length) return finishPaginationBundle();
-  return finishRegularCapture();
+  return finishRegularCapture(copied);
 }
 
 async function finishPaginationBundle() {
@@ -374,14 +364,14 @@ async function finishPaginationBundle() {
   }
 }
 
-async function finishRegularCapture() {
+async function finishRegularCapture(copied) {
   if (!captureState?.canvas) throw new Error("撮影画像がありません。");
   const { canvas, meta, options, scale } = captureState;
   const split = shouldSplitCaptureOutput(meta, options);
   const viewportHeight = meta.mode === "scroll-area" ? meta.scrollArea.clientHeight : meta.viewportHeight;
   const partHeight = getOutputPartHeight(meta, split, viewportHeight, scale, canvas);
   const partCount = split ? Math.ceil(canvas.height / partHeight) : 1;
-  const needsCopy = options.destination === "copy" || options.destination === "both";
+  const needsCopy = !copied && (options.destination === "copy" || options.destination === "both");
   const needsSave = options.destination !== "copy";
   const needsFullPng = needsCopy || (needsSave && (options.format === "png" && !split));
   const pngBlob = needsFullPng ? await canvasBlob(canvas, "image/png") : null;
@@ -445,15 +435,6 @@ function revokeFiles(files) {
   for (const file of files) {
     if (liveObjectUrls.delete(file.url)) URL.revokeObjectURL(file.url);
   }
-}
-
-async function copyToClipboard(clipboard) {
-  if (!clipboard) throw new Error("この形式はクリップボードにコピーできません。");
-  const response = await fetch(clipboard.dataUrl);
-  const blob = await response.blob();
-  await navigator.clipboard.write([
-    new ClipboardItem({ "image/png": blob })
-  ]);
 }
 
 function makeObjectUrl(blob) {
