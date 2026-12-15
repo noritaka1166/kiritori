@@ -1,4 +1,10 @@
 {
+  "auto_mask_label": {
+    "message": "Mask personal information"
+  },
+  "auto_mask_note": {
+    "message": "Blacks out emails, Japanese phone numbers, possible card numbers, IPv4 addresses and some fields. Text in images is skipped. Drafts are off. Review the preview for missed details."
+  },
   "element_mode": {
     "message": "Select an element"
   },

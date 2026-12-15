@@ -1,4 +1,10 @@
 {
+  "auto_mask_label": {
+    "message": "自動遮蔽個人資訊"
+  },
+  "auto_mask_note": {
+    "message": "遮蔽電子郵件、日本電話號碼、疑似卡號、IPv4 和部分輸入欄位。不辨識圖片中的文字。不儲存草稿。請在預覽中檢查遺漏。"
+  },
   "element_mode": {
     "message": "選取元素"
   },

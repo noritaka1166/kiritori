@@ -1,3 +1,4 @@
+import { maskFrame } from "./auto-mask.js";
 import { canvasBlob, sliceCanvas } from "./canvas-utils.js";
 import { makePdf } from "./pdf-output.js";
 
@@ -69,7 +70,7 @@ function handleDiscard(_message, sendResponse) {
 
 function handleAddFrame(message, sendResponse) {
   return sendAsyncResponse(
-    addFrame(message.image, message.scrollY, message.pageHeight, message.currentPageHeight, message.crop),
+    addFrame(message.image, message.scrollY, message.pageHeight, message.currentPageHeight, message.crop, message.masks),
     sendResponse,
     () => ({ ok: true })
   );
@@ -195,11 +196,12 @@ async function replaceImage(url) {
   }
 }
 
-async function addFrame(dataUrl, scrollY, pageHeight, currentPageHeight, crop) {
+async function addFrame(dataUrl, scrollY, pageHeight, currentPageHeight, crop, masks) {
   if (!captureState) throw new Error("画像処理の準備ができていません。");
   const response = await fetch(dataUrl);
-  const bitmap = await createImageBitmap(await response.blob());
+  const source = await createImageBitmap(await response.blob());
   try {
+    const bitmap = maskFrame(source, masks);
     const { meta } = captureState;
     const framePageHeight = Number.isFinite(pageHeight) ? pageHeight : meta.pageHeight;
     if (meta.mode === "pagination" && captureState.canvas) {
@@ -211,7 +213,7 @@ async function addFrame(dataUrl, scrollY, pageHeight, currentPageHeight, crop) {
     expandCaptureCanvasForFrame(bitmap, scrollY, meta);
     drawCaptureFrame(bitmap, scrollY, framePageHeight, crop, meta);
   } finally {
-    bitmap.close();
+    source.close();
   }
 }
 

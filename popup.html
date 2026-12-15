@@ -88,6 +88,11 @@
       </div>
       <div class="quick-options">
       <section class="capture-setting" aria-label="撮影オプション">
+        <label class="toggle" for="auto-mask">
+          <input id="auto-mask" type="checkbox" aria-describedby="auto-mask-note">
+          <span>個人情報を自動マスキング</span>
+        </label>
+        <p id="auto-mask-note" class="note" hidden>メール、日本の電話番号、カード番号候補、IPv4、一部の入力欄を黒塗りします。画像内の文字は対象外です。下書きは保存されません。検出漏れがないかプレビューで確認してください。</p>
         <label class="toggle" for="preview-edit">
           <input id="preview-edit" type="checkbox" checked>
           <span id="preview-label">出力前にプレビュー・編集</span>

@@ -130,6 +130,8 @@ const captureModeDescription = document.querySelector("#capture-mode-description
 const folder = document.querySelector("#folder");
 const removeAds = document.querySelector("#remove-ads");
 const manualHide = document.querySelector("#manual-hide");
+const autoMask = document.querySelector("#auto-mask");
+let preferredPreview = true;
 const previewEdit = document.querySelector("#preview-edit");
 const folderRow = document.querySelector("#folder-row");
 const destinationFolderSummary = document.querySelector("#destination-folder-summary");
@@ -298,7 +300,8 @@ function currentSettings() {
     folder: folder.value,
     removeAds: removeAds.checked,
     manualHide: manualHide.checked,
-    preview: previewEdit.checked
+    autoMask: autoMask.checked,
+    preview: preferredPreview
   };
 }
 
@@ -341,7 +344,8 @@ function applySavedSettings(captureSettings) {
   folder.value = settings.folder || defaults.folder;
   removeAds.checked = settings.removeAds === true;
   manualHide.checked = settings.manualHide === true;
-  previewEdit.checked = settings.preview !== false;
+  autoMask.checked = settings.autoMask === true;
+  preferredPreview = settings.preview !== false;
 }
 
 function selectValue(value, allowedValues, fallback) {
@@ -408,7 +412,9 @@ function updateControls() {
   paginationAreaNote.hidden = paginationScope.value !== "scroll-area";
   captureDelayCustom.hidden = captureDelay.value !== "custom";
   document.querySelector("#capture-delay-note").hidden = captureDelay.value === "0";
-  previewEdit.disabled = false;
+  previewEdit.disabled = autoMask.checked;
+  previewEdit.checked = autoMask.checked || preferredPreview;
+  document.querySelector("#auto-mask-note").hidden = !autoMask.checked;
   document.querySelector("#preview-label").textContent = isPagination ? kiriT("出力前にプレビュー") : kiriT("出力前にプレビュー・編集");
   document.querySelector("#preview-note").hidden = isPagination;
   removeAds.disabled = isPagination;
@@ -462,7 +468,8 @@ changeDestinationFolder.addEventListener("click", () => {
 });
 removeAds.addEventListener("change", persistSettingsFromControls);
 manualHide.addEventListener("change", persistSettingsFromControls);
-previewEdit.addEventListener("change", persistSettingsFromControls);
+autoMask.addEventListener("change", () => { updateControls(); persistSettingsFromControls(); });
+previewEdit.addEventListener("change", () => { preferredPreview = previewEdit.checked; persistSettingsFromControls(); });
 updateControls();
 const settingsReady = loadSettings()
   .catch(() => {

@@ -1,3 +1,4 @@
+import { collectMaskRects } from "./auto-mask.js";
 import { normalizeCaptureDelay, normalizeFolder } from "./popup-settings.js";
 import { downloadFile } from "./download-files.js";
 import { validateScrollableAreaBounds, validatePaginatedScrollPosition } from "./capture-validation.js";
@@ -457,6 +458,7 @@ async function startCapture(options, targetTab) {
 
 async function handleCapture(options, targetTab, job) {
   options = validateCaptureOptions(options);
+  job.autoMask = options.autoMask === true;
   const tab = await resolveCaptureTab(targetTab);
   job.tabId = tab.id;
   clearTabBadgeTimer(tab.id);
@@ -493,6 +495,7 @@ function validateCaptureOptions(options) {
   if (options.format === "pdf" && options.destination !== "save") {
     throw new Error("PDFはファイル保存のみ対応しています。");
   }
+  if (options.autoMask === true) options = { ...options, preview: true };
   if (options.mode !== "pagination") return options;
   return { ...options, destination: "save", removeAds: false, manualHide: false };
 }
@@ -709,14 +712,27 @@ async function capturePaginationBundlePage(tab, job, state, target, timing, inde
   return false;
 }
 
+async function captureVisibleFrame(tab, job) {
+  let masks;
+  if (job.autoMask) {
+    masks = await executeInTab(tab.id, collectMaskRects);
+    if (!Array.isArray(masks?.rects) || !(masks.width > 0 && masks.height > 0)) {
+      throw new Error("画像処理に失敗しました。");
+    }
+    throwIfCancelled(job);
+  }
+  const image = await chrome.tabs.captureVisibleTab(tab.windowId, { format: "png" });
+  return { image, masks };
+}
+
 async function capturePaginationViewportPage(tab, job, state) {
   if (state.lastFrameCapturedAt) await delay(Math.max(0, 510 - (Date.now() - state.lastFrameCapturedAt)));
   throwIfCancelled(job);
-  const image = await chrome.tabs.captureVisibleTab(tab.windowId, { format: "png" });
+  const captured = await captureVisibleFrame(tab, job);
   state.lastFrameCapturedAt = Date.now();
   await assertTabStillActive(tab.id, tab.windowId);
   throwIfCancelled(job);
-  await offscreenMessage({ type: "add-frame", image });
+  await offscreenMessage({ type: "add-frame", ...captured });
   return true;
 }
 
@@ -804,12 +820,12 @@ async function captureFullPageFrame(tab, job, state, index, targetY) {
   await delay(Math.max(state.scrollWaitMs, state.lastFrameCapturedAt ? 510 - (Date.now() - state.lastFrameCapturedAt) : 0, 0));
   throwIfCancelled(job);
   await assertTabStillActive(tab.id, tab.windowId);
-  const image = await chrome.tabs.captureVisibleTab(tab.windowId, { format: "png" });
+  const captured = await captureVisibleFrame(tab, job);
   state.lastFrameCapturedAt = Date.now();
   await assertTabStillActive(tab.id, tab.windowId);
   throwIfCancelled(job);
   const pageMetrics = await executeInTab(tab.id, readFullPageMetrics);
-  await offscreenMessage({ type: "add-frame", image, scrollY: actualY, pageHeight: frameInfo.pageHeight, currentPageHeight: pageMetrics.pageHeight });
+  await offscreenMessage({ type: "add-frame", ...captured, scrollY: actualY, pageHeight: frameInfo.pageHeight, currentPageHeight: pageMetrics.pageHeight });
   throwIfCancelled(job);
   let latestMetrics = pageMetrics;
   let bottom = Math.max(0, latestMetrics.pageHeight - latestMetrics.viewportHeight);
@@ -884,13 +900,13 @@ async function captureScrollableAreaFrame(tab, job, state, page, index, targetY)
   await delay(Math.max(state.scrollWaitMs, state.lastFrameCapturedAt ? 510 - (Date.now() - state.lastFrameCapturedAt) : 0, 0));
   throwIfCancelled(job);
   await assertTabStillActive(tab.id, tab.windowId);
-  const image = await chrome.tabs.captureVisibleTab(tab.windowId, { format: "png" });
+  const captured = await captureVisibleFrame(tab, job);
   state.lastFrameCapturedAt = Date.now();
   await assertTabStillActive(tab.id, tab.windowId);
   throwIfCancelled(job);
   const metrics = await executeInTab(tab.id, readScrollableAreaMetrics, [job.id]);
   if (!metrics) throw new Error("スクロール領域がページ内から見つかりません。もう一度選択してください。");
-  await offscreenMessage({ type: "add-frame", image, scrollY: actualY, pageHeight: frameInfo.scrollHeight, currentPageHeight: metrics.scrollHeight, crop: frameInfo.rect });
+  await offscreenMessage({ type: "add-frame", ...captured, scrollY: actualY, pageHeight: frameInfo.scrollHeight, currentPageHeight: metrics.scrollHeight, crop: frameInfo.rect });
   if (index === 0) await executeInTab(tab.id, hideScrollableAreaSticky, [job.id]);
   throwIfCancelled(job);
   let latest = metrics;
@@ -928,9 +944,9 @@ async function captureViewportOrRegion(tab, options, job, state) {
   await offscreenMessage({ type: "begin", meta: state.meta, options });
   job.offscreenStarted = true;
   await assertTabStillActive(tab.id, tab.windowId);
-  const image = await chrome.tabs.captureVisibleTab(tab.windowId, { format: "png" });
+  const captured = await captureVisibleFrame(tab, job);
   await assertTabStillActive(tab.id, tab.windowId);
-  await offscreenMessage({ type: "add-frame", image, scrollY: 0 });
+  await offscreenMessage({ type: "add-frame", ...captured, scrollY: 0 });
 }
 
 async function finalizeCapture(options, job, state) {
@@ -1199,7 +1215,7 @@ async function capturePaginatedScrollFrame(tab, job, scope, page, scrollWaitMs, 
   await waitForCaptureInterval(scrollWaitMs, timing);
   throwIfCancelled(job);
   await assertTabStillActive(tab.id, tab.windowId);
-  const image = await chrome.tabs.captureVisibleTab(tab.windowId, { format: "png" });
+  const captured = await captureVisibleFrame(tab, job);
   timing.last = Date.now();
   await assertTabStillActive(tab.id, tab.windowId);
   throwIfCancelled(job);
@@ -1207,7 +1223,7 @@ async function capturePaginatedScrollFrame(tab, job, scope, page, scrollWaitMs, 
   const metricsArgs = fullPage ? [] : [job.id];
   const metrics = await executeInTab(tab.id, metricsReader, metricsArgs);
   if (!metrics) throw new Error("スクロール領域がページ内から見つかりません。もう一度選択してください。");
-  await addPaginatedScrollFrame(job, scope, image, frame, metrics, actualY);
+  await addPaginatedScrollFrame(scope, captured, frame, metrics, actualY);
   if (scope === "scroll-area" && index === 0) await executeInTab(tab.id, hideScrollableAreaSticky, [job.id]);
   throwIfCancelled(job);
   return updatePaginatedScrollTarget(tab, job, scope, actualY, metrics);
@@ -1218,11 +1234,11 @@ async function waitForCaptureInterval(scrollWaitMs, timing) {
   await delay(Math.max(scrollWaitMs, minimumInterval, 0));
 }
 
-async function addPaginatedScrollFrame(job, scope, image, frame, metrics, actualY) {
+async function addPaginatedScrollFrame(scope, captured, frame, metrics, actualY) {
   const fullPage = scope === "full";
   await offscreenMessage({
     type: "add-frame",
-    image,
+    ...captured,
     scrollY: actualY,
     pageHeight: fullPage ? frame.pageHeight : frame.scrollHeight,
     currentPageHeight: fullPage ? metrics.pageHeight : metrics.scrollHeight,

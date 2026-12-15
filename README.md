@@ -50,6 +50,12 @@ For full-page or scrollable-area PNG, JPEG, and PDF output, you can split the ed
 
 Choose the order of the date, site name, and page title for file names. The site name is the domain and the timestamp uses local time. Files can be saved in a relative folder under Chrome's Downloads directory, such as `Screenshots/Research`. Change the location of Downloads in Chrome's settings.
 
+## Mask personal information
+
+Blacks out emails, Japanese phone numbers, possible card numbers, IPv4 addresses and some fields. Text in images is skipped. Drafts are off. Review the preview for missed details.
+
+When automatic masking is enabled, KiriTori checks page text and certain form fields locally before each frame and blacks out matching areas in the image. It stores no list of matches and creates no editing drafts for these captures. Titles, URLs and file names are not masked. Images, frames, text split across elements and moving content can be missed. Automatic masks cannot be undone in the editor.
+
 ## Advertising and unwanted elements
 
 Ad hiding is off by default. When enabled, KiriTori temporarily hides elements identified by common ad labels, IDs, classes, and known advertising iframes, and restores them after capture. Detection may miss ads or hide other content. You can also select unwanted elements manually before capture; use the arrow keys to select parent or child elements, undo the last selection, and finish or cancel. Elements are restored after capture or cancellation. Hiding elements can change the page layout.

@@ -1,4 +1,10 @@
 {
+  "auto_mask_label": {
+    "message": "自动遮盖个人信息"
+  },
+  "auto_mask_note": {
+    "message": "遮盖邮箱、日本电话号码、疑似卡号、IPv4 和部分输入框。不识别图片中的文字。不保存草稿。请在预览中检查遗漏。"
+  },
   "element_mode": {
     "message": "选择元素"
   },

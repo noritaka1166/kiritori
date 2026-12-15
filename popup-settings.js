@@ -4,7 +4,7 @@ export const defaults = {
   paginationScope: "viewport", paginationWait: 1500, destination: "save",
   filenamePattern: "title-date", splitOutput: false, maxFrames: 80,
   scrollSpeed: "normal", scrollWaitMs: 600, folder: "Screenshots",
-  removeAds: false, manualHide: false, preview: true
+  removeAds: false, manualHide: false, autoMask: false, preview: true
 };
 
 function clampInteger(value, min, max, fallback) {

@@ -1,6 +1,6 @@
 # KiriTori Privacy Policy / プライバシーポリシー
 
-Last updated / 最終更新日: 2026-11-15
+Last updated / 最終更新日: 2026-12-16
 
 [日本語](#日本語) | [English](#english)
 
@@ -9,6 +9,8 @@ Last updated / 最終更新日: 2026-11-15
 KiriTori は、ユーザーが指定したウェブページを撮影、編集、保存する Chrome 拡張機能です。このポリシーは KiriTori によるデータの取扱いを説明します。
 
 ### 取り扱うデータと利用目的
+
+自動マスキングを有効にすると、各撮影直前にページの文字と一部の入力欄をブラウザー内で調べ、検出位置を画像上で黒塗りします。検出した文字列の一覧は保存しません。編集下書きは作成しません。ページタイトルや URL、ファイル名はマスキングの対象外です。
 
 - **ページの内容と撮影画像:** ユーザーが撮影を開始したとき、対象タブの表示内容やページ情報にアクセスし、撮影範囲の選択、スクロール撮影、ページ送り、ファイル名の作成などに利用します。画像には個人情報や機密情報が含まれる場合があります。撮影と画像処理はブラウザー内で行います。
 - **編集下書き:** 編集画面の元画像、編集内容、ページタイトルと URL などの情報、出力設定、更新日時を端末内に保存して、編集の復元に利用します。URL には検索語や識別子などが含まれる場合があります。元画像には、塗りつぶしやぼかしを適用する前の内容が含まれます。
@@ -40,6 +42,8 @@ KiriTori による Google API から取得した情報の使用は、Chrome ウ�
 KiriTori is a Chrome extension for capturing, editing, and saving web pages selected by the user. This policy explains how KiriTori handles data.
 
 ### Data handled and purposes
+
+When automatic masking is enabled, KiriTori checks page text and certain form fields locally before each frame and blacks out matching areas in the image. It stores no list of matches and creates no editing drafts for these captures. Titles, URLs and file names are not masked.
 
 - **Page content and captures:** When you initiate a capture, KiriTori accesses the target tab's visible content and page information to select the capture area, capture scrolling content, navigate pages, and create file names. Captures may contain personal or sensitive information. Capturing and image processing take place in your browser.
 - **Editing drafts:** KiriTori stores the original image, edits, information such as the page title and URL, output settings, and update time on your device so you can restore your work. URLs may contain search terms, identifiers, or other information. The original image contains content from before any fill or blur was applied.

@@ -1105,7 +1105,7 @@ function sourceImageWidth(meta) {
 }
 
 async function saveInitialDraft(response) {
-  if (!draftDb || !response.meta || !response.options) return;
+  if (!draftDb || !response.meta || !response.options || response.options.autoMask) return;
   try {
     const settings = await chrome.storage.local.get("draftRetentionDays");
     const retentionDays = retentionDaysFromSettings(settings);

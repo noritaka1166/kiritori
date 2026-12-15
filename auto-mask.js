@@ -1,0 +1,64 @@
+// Injected independently into the top frame. Only geometry leaves the page.
+export function collectMaskRects() {
+  const width = document.documentElement.clientWidth;
+  const height = document.documentElement.clientHeight;
+  const rects = [];
+  const email = /[\w.!#$%&'*+/=?^`{|}~-]{1,64}@[\w-]+(?:\.[\w-]+)+/;
+  const ipv4 = /(?<!\d)\d{1,3}(?:\.\d{1,3}){3}(?!\d)/;
+  const card = /(?<!\d)\d(?:[ -]?\d){12,18}(?!\d)/;
+  const phone = /(?<!\d)(?:\+81[ -]?(?:\(0\)[ -]?)?|0)(?:\d[ -]?){8,9}\d(?!\d)/;
+  const pattern = new RegExp([email, ipv4, card, phone].map(re => re.source).join("|"), "g");
+  function* matches(text) {
+    // Keep offsets aligned with the original UTF-16 text for Range.
+    const normalized = text.replace(/[！-～]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+      .replace(/[‐‑–−ー]/g, "-").replace(/[\u00a0\u3000]/g, " ");
+    if (!/[@0-9]/.test(normalized)) return;
+    for (const match of normalized.matchAll(pattern)) {
+      const value = match[0];
+      if (!value.includes("@") && value.includes(".") && value.split(".").some(part => Number(part) > 255)) continue;
+      yield match;
+    }
+  }
+  function add({ left, top, right, bottom }) {
+    if (right > left && bottom > top && right > 0 && bottom > 0 && left < width && top < height) {
+      rects.push({ left, top, right, bottom });
+    }
+  }
+  const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (node.parentElement?.matches("script,style,noscript,template")) continue;
+    for (const match of matches(node.data)) {
+      range.setStart(node, match.index);
+      range.setEnd(node, match.index + match[0].length);
+      for (const rect of range.getClientRects()) add(rect);
+    }
+  }
+  for (const field of document.querySelectorAll("input,textarea")) {
+    if (["password", "email", "tel"].includes(field.type) ||
+        (["text", "search", "url", "number", "textarea"].includes(field.type) && !matches(field.value).next().done)) {
+      add(field.getBoundingClientRect());
+    }
+  }
+  return { width, height, rects };
+}
+
+// Apply opaque masks before cropping, stitching, previewing or encoding.
+export function maskFrame(bitmap, masks) {
+  if (!masks?.rects.length) return bitmap;
+  const canvas = document.createElement("canvas");
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  const ctx = canvas.getContext("2d", { alpha: false });
+  if (!ctx) throw new Error("画像処理用Canvasを作成できませんでした。");
+  ctx.drawImage(bitmap, 0, 0);
+  ctx.fillStyle = "#000";
+  const sx = bitmap.width / masks.width;
+  const sy = bitmap.height / masks.height;
+  for (const rect of masks.rects) {
+    const x = Math.floor((rect.left - 3) * sx);
+    const y = Math.floor((rect.top - 3) * sy);
+    ctx.fillRect(x, y, Math.ceil((rect.right + 3) * sx) - x, Math.ceil((rect.bottom + 3) * sy) - y);
+  }
+  return canvas;
+}
