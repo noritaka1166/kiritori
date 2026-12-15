@@ -8,88 +8,108 @@
     <link rel="stylesheet" href="editor.css">
     <link rel="stylesheet" href="interface.css">
     <link rel="stylesheet" href="image-view.css">
+    <link rel="stylesheet" href="floating-tools.css">
   </head>
   <body>
     <header class="header">
       <div class="brand"><img src="icons/icon-bird.svg" width="32" height="32" alt=""><div><strong>KiriTori</strong><span>プレビューと編集</span></div></div>
-      <div class="actions">
-        <button id="open-tools" aria-controls="tools-panel" type="button" class="secondary">編集ツール</button>
-        <button id="cancel" type="button" class="secondary">キャンセル</button>
-        <button id="retake" type="button" class="secondary" disabled>撮り直す</button>
-        <button id="export" type="button" class="primary" disabled>出力</button>
-      </div>
-    </header>
-    <main>
-      <details id="tools-panel" class="editor-panel" open>
-        <summary><span><span>編集ツール</span> · <span id="current-tool-name">切り抜き</span></span></summary>
-      <section class="toolbar" aria-label="編集ツール">
-        <div class="tool-groups">
-        <fieldset class="tools">
-          <legend>選択・切り抜き</legend>
-          <button type="button" data-tool="select" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l15 9-7 2-3 7z"/></svg>選択・調整</button>
-          <button type="button" data-tool="crop" aria-pressed="true"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v16h16M2 6h16v16"/></svg>切り抜き</button>
-        </fieldset>
-        <fieldset class="tools">
-          <legend>図形・文字</legend>
-          <button type="button" data-tool="arrow" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 20 4M9 4h11v11"/></svg>矢印</button>
-          <button type="button" data-tool="rect" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3z"/></svg>四角</button>
-          <button type="button" data-tool="ellipse" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0"/></svg>丸</button>
-          <button type="button" data-tool="line" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 20 4"/></svg>直線</button>
-          <button type="button" data-tool="number" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M10 10l2-2v8"/></svg>番号マーカー</button>
-          <button type="button" data-tool="text" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3M12 4v16m-4 0h8"/></svg>文字</button>
-        </fieldset>
-        <fieldset class="tools">
-          <legend>ぼかし・強調</legend>
-          <button type="button" data-tool="mosaic" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 20h1v1h-1z"/></svg>ぼかし</button>
-          <button type="button" data-tool="redact" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l8-8 9 9-8 8H9l-7-7zM4 10h16M3 22h18"/></svg>塗りつぶし</button>
-          <button type="button" data-tool="marker" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16 16 4l5 5L9 21zM3 21l2-4M13 21h8"/></svg>マーカー</button>
-        </fieldset>
-        </div>
-        <label id="size-label" hidden>大きさ <input id="size" type="number" min="12" max="160" value="36"></label>
-        <label id="mosaic-block-label" hidden>モザイクの粒度（px） <input id="mosaic-block" type="number" min="2" max="160" step="1" value="12"></label>
-        <button id="undo" type="button" aria-keyshortcuts="Control+Z Meta+Z" disabled><span>元に戻す</span> <kbd id="undo-shortcut"></kbd></button>
-        <button id="redo" type="button" aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y Meta+Y" disabled><span>やり直す</span> <kbd id="redo-shortcut"></kbd></button>
-        <button id="reset" type="button" disabled>最初に戻す</button>
-      </section>
-      </details>
-      <details id="palette-panel" class="editor-panel" open hidden>
-        <summary>色の設定</summary>
-      <section class="palette" aria-label="色の設定">
-        <div class="palette-row">
-          <strong>基本色</strong>
-          <fieldset id="preset-colors" class="swatches">
-            <legend class="visually-hidden">基本色</legend>
-          </fieldset>
-          <label class="custom-picker">カラーパレット <input id="color" type="color" value="#e53935" aria-label="カラーパレット"></label>
-          <button id="save-color" type="button" disabled>現在の色を登録</button>
-        </div>
-        <div id="saved-colors-row" class="palette-row" hidden>
-          <strong>登録した色</strong>
-          <fieldset id="saved-colors" class="swatches">
-            <legend class="visually-hidden">登録した色</legend>
-          </fieldset>
-        </div>
-        <output id="palette-status" class="palette-status" aria-live="polite"></output>
-      </section>
-      </details>
-      <section id="object-controls" class="object-controls" aria-label="選択した要素の調整" hidden>
-        <strong id="object-label">選択中</strong>
-        <label>大きさ <input id="object-size" type="number" min="12" max="500" step="1"></label>
-        <label id="object-angle-label">向き（度） <input id="object-angle" type="number" min="-360" max="360" step="1"></label>
-        <label id="object-length-label">長さ <input id="object-length" type="number" min="4" max="100000" step="1"></label>
-        <label id="object-text-label" class="object-text">文字 <input id="object-text" type="text" maxlength="200"></label>
-        <button id="object-deselect" type="button">選択解除</button>
-        <button id="object-delete" type="button">選択した要素を削除</button>
-      </section>
-      <output id="draft-status" class="hint" aria-live="polite"></output>
-      <output id="hint" class="hint" aria-live="polite">画像を読み込んでいます…</output>
-      <label class="editor-zoom" for="editor-zoom">表示倍率（画面に合わせた幅が基準）
+      <div class="editor-zoom">
+        <button type="button" id="zoom-out" aria-label="縮小" title="縮小">−</button>
+        <label for="editor-zoom" class="visually-hidden">表示倍率（画面に合わせた幅が基準）</label>
         <select id="editor-zoom">
           <option value="50">50%</option><option value="75">75%</option>
           <option value="100" selected>画面に合わせる（100%）</option>
           <option value="125">125%</option><option value="150">150%</option><option value="200">200%</option>
         </select>
-      </label>
+        <button type="button" id="zoom-in" aria-label="拡大" title="拡大">+</button>
+      </div>
+      <div class="actions">
+        <button id="cancel" type="button" class="secondary">キャンセル</button>
+        <button id="retake" type="button" class="secondary" disabled>撮り直す</button>
+        <button id="export" type="button" class="primary" disabled>出力</button>
+      </div>
+      <output id="hint" class="hint" aria-live="polite">画像を読み込んでいます…</output>
+    </header>
+    <main>
+      <aside id="tools-panel" aria-label="編集ツール">
+        <button id="expand-tools" type="button" title="編集ツールを開く" aria-label="編集ツールを開く" hidden>
+          <img src="icons/icon-bird.svg" width="44" height="44" alt="" draggable="false">
+        </button>
+        <div id="tool-rail">
+          <button id="move-tools" type="button" title="ドラッグまたは矢印キーで移動・クリックで左右切替" aria-label="ドラッグまたは矢印キーで移動・クリックで左右切替">
+            <svg aria-hidden="true" width="20" height="12" viewBox="0 0 20 12" fill="currentColor"><circle cx="4" cy="3" r="1.5"/><circle cx="10" cy="3" r="1.5"/><circle cx="16" cy="3" r="1.5"/><circle cx="4" cy="9" r="1.5"/><circle cx="10" cy="9" r="1.5"/><circle cx="16" cy="9" r="1.5"/></svg>
+          </button>
+          <section class="toolbar" aria-label="編集ツール">
+            <div class="tool-groups">
+              <fieldset class="tools">
+                <legend>選択・切り抜き</legend>
+                <button type="button" data-tool="select" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l15 9-7 2-3 7z"/></svg><span>選択・調整</span></button>
+                <button type="button" data-tool="crop" aria-pressed="true"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v16h16M2 6h16v16"/></svg><span>切り抜き</span></button>
+              </fieldset>
+              <fieldset class="tools">
+                <legend>図形・文字</legend>
+                <button type="button" data-tool="arrow" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 20 4M9 4h11v11"/></svg><span>矢印</span></button>
+                <button type="button" data-tool="rect" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3z"/></svg><span>四角</span></button>
+                <button type="button" data-tool="ellipse" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0"/></svg><span>丸</span></button>
+                <button type="button" data-tool="line" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 20 4"/></svg><span>直線</span></button>
+                <button type="button" data-tool="number" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M10 10l2-2v8"/></svg><span>番号マーカー</span></button>
+                <button type="button" data-tool="text" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3M12 4v16m-4 0h8"/></svg><span>文字</span></button>
+              </fieldset>
+              <fieldset class="tools">
+                <legend>ぼかし・強調</legend>
+                <button type="button" data-tool="mosaic" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 20h1v1h-1z"/></svg><span>ぼかし</span></button>
+                <button type="button" data-tool="redact" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l8-8 9 9-8 8H9l-7-7zM4 10h16M3 22h18"/></svg><span>塗りつぶし</span></button>
+                <button type="button" data-tool="marker" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16 16 4l5 5L9 21zM3 21l2-4M13 21h8"/></svg><span>マーカー</span></button>
+              </fieldset>
+            </div>
+            <button id="undo" type="button" aria-keyshortcuts="Control+Z Meta+Z" disabled><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5 3 11l6 6M3 11h11q7 0 7 8"/></svg><span>元に戻す</span> <kbd id="undo-shortcut"></kbd></button>
+            <button id="redo" type="button" aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y Meta+Y" disabled><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l6 6-6 6m6-6H10q-7 0-7 8"/></svg><span>やり直す</span> <kbd id="redo-shortcut"></kbd></button>
+            <button id="reset" type="button" disabled><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg><span>最初に戻す</span></button>
+          </section>
+          <button id="collapse-tools" type="button" aria-label="編集ツールを最小化" title="編集ツールを最小化">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M5 12h14"/></svg>
+          </button>
+        </div>
+        <div id="tool-tip" aria-hidden="true" hidden></div>
+        <section id="tool-settings" aria-labelledby="current-tool-name" hidden>
+          <div class="settings-title">
+            <strong id="current-tool-name">切り抜き</strong>
+            <button type="button" id="close-settings" aria-label="閉じる" title="閉じる">×</button>
+          </div>
+          <label id="size-label" hidden>大きさ <input id="size" type="number" min="12" max="160" value="36"></label>
+          <label id="mosaic-block-label" hidden>モザイクの粒度（px） <input id="mosaic-block" type="number" min="2" max="160" step="1" value="12"></label>
+          <details id="palette-panel" class="editor-panel" open hidden>
+            <summary>色の設定</summary>
+            <section class="palette" aria-label="色の設定">
+              <div class="palette-row">
+                <strong>基本色</strong>
+                <fieldset id="preset-colors" class="swatches">
+                  <legend class="visually-hidden">基本色</legend>
+                </fieldset>
+                <label class="custom-picker">カラーパレット <input id="color" type="color" value="#e53935" aria-label="カラーパレット"></label>
+                <button id="save-color" type="button" disabled>現在の色を登録</button>
+              </div>
+              <div id="saved-colors-row" class="palette-row" hidden>
+                <strong>登録した色</strong>
+                <fieldset id="saved-colors" class="swatches">
+                  <legend class="visually-hidden">登録した色</legend>
+                </fieldset>
+              </div>
+              <output id="palette-status" class="palette-status" aria-live="polite"></output>
+            </section>
+          </details>
+          <section id="object-controls" class="object-controls" aria-label="選択した要素の調整" hidden>
+            <strong id="object-label">選択中</strong>
+            <label>大きさ <input id="object-size" type="number" min="12" max="500" step="1"></label>
+            <label id="object-angle-label">向き（度） <input id="object-angle" type="number" min="-360" max="360" step="1"></label>
+            <label id="object-length-label">長さ <input id="object-length" type="number" min="4" max="100000" step="1"></label>
+            <label id="object-text-label" class="object-text">文字 <input id="object-text" type="text" maxlength="200"></label>
+            <button id="object-deselect" type="button">選択解除</button>
+            <button id="object-delete" type="button">選択した要素を削除</button>
+          </section>
+        </section>
+      </aside>
+      <output id="draft-status" class="hint" aria-live="polite"></output>
       <label id="workspace-scroll-control" class="workspace-scroll-control" hidden>画像を左右に移動
         <input id="workspace-scroll" type="range" min="0" max="0" value="0" aria-controls="workspace">
       </label>

@@ -1,4 +1,19 @@
 {
+  "move_tools": {
+    "message": "拖动或按方向键移动，点击切换左右位置"
+  },
+  "expand_tools": {
+    "message": "展开编辑工具"
+  },
+  "collapse_tools": {
+    "message": "最小化编辑工具"
+  },
+  "zoom_in": {
+    "message": "放大"
+  },
+  "zoom_out": {
+    "message": "缩小"
+  },
   "mode_tile_viewport": {
     "message": "可见区域"
   },

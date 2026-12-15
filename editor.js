@@ -1,3 +1,4 @@
+import { attachFloatingTools } from "./floating-tools.js";
 import { appendHistory, navigateHistoryStacks, historyForDraft } from "./editor-history.js";
 import { closeCaptureView } from "./capture-view.js";
 import { drawOperation, hitObject, hitRadius, textBounds, textPoint } from "./editor-annotations.js";
@@ -26,6 +27,14 @@ const arrowPreview = document.querySelector("#arrow-preview");
 const arrowHead = document.querySelector("#arrow-head-path");
 const hint = document.querySelector("#hint");
 const draftStatus = document.querySelector("#draft-status");
+let draftNoticeTimer;
+function showDraftStatus(message) {
+  clearTimeout(draftNoticeTimer);
+  draftStatus.textContent = kiriT(message);
+  if (message === "下書きを保存しました。") {
+    draftNoticeTimer = setTimeout(() => { draftStatus.textContent = ""; }, 2500);
+  }
+}
 const colorInput = document.querySelector("#color");
 const presetColors = document.querySelector("#preset-colors");
 const savedColorsRow = document.querySelector("#saved-colors-row");
@@ -69,18 +78,7 @@ const textRotateHandle = document.querySelector("#text-rotate-handle");
 const textRotateLine = document.querySelector("#text-rotate-line");
 const toolButtons = [...document.querySelectorAll("[data-tool]")];
 const toolsPanel = document.querySelector("#tools-panel");
-const editorHeader = document.querySelector(".header");
-function updateCompactHeader() {
-  const compact = editorHeader.classList.contains("compact");
-  editorHeader.classList.toggle("compact", window.scrollY > (compact ? 32 : 80));
-}
-window.addEventListener("scroll", updateCompactHeader, { passive: true });
-updateCompactHeader();
-document.querySelector("#open-tools").addEventListener("click", () => {
-  toolsPanel.open = true;
-  toolsPanel.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  toolsPanel.querySelector("summary").focus({ preventScroll: true });
-});
+const floatingTools = attachFloatingTools(toolsPanel);
 const currentToolName = document.querySelector("#current-tool-name");
 const context = canvas.getContext("2d", { alpha: false });
 
@@ -92,10 +90,10 @@ function saveDraft() {
   if (!draftDb || !draftData || draftClosed || !history.length) return;
   const savedHistory = historyForDraft(history, inlineEdit, inlineText.value);
   const revision = ++draftRevision;
-  draftStatus.textContent = kiriT("下書きを保存中…");
+  showDraftStatus("下書きを保存中…");
   const update = chrome.runtime.sendMessage({ type: "draft:update", id: draftData.id, history: savedHistory, redoStack: structuredClone(redoStack), retentionDays: draftData.retentionDays }).then((response) => { if (!response?.ok) throw new Error("Draft update failed"); });
   draftWrite = Promise.all([draftWrite.catch(() => undefined), update]).then(() => undefined);
-  draftWrite.then(() => { if (revision === draftRevision) draftStatus.textContent = kiriT("下書きを保存しました。"); }).catch(() => { if (revision === draftRevision) draftStatus.textContent = kiriT("下書きを保存できませんでした。"); });
+  draftWrite.then(() => { if (revision === draftRevision) showDraftStatus("下書きを保存しました。"); }).catch(() => { if (revision === draftRevision) showDraftStatus("下書きを保存できませんでした。"); });
 }
 async function deleteDraft() {
   draftClosed = true;
@@ -260,7 +258,7 @@ const labels = {
 function currentState() { return history.at(-1); }
 function cloneState() { return structuredClone(currentState()); }
 
-function updateToolSettings() {
+function updateToolSettings(force = false) {
   const sizedTools = ["arrow", "line", "rect", "ellipse", "number", "text"];
   const coloredTools = [...sizedTools, "redact", "marker"];
   sizeLabel.hidden = !sizedTools.includes(tool);
@@ -268,6 +266,9 @@ function updateToolSettings() {
   const selected = tool === "select" && selectedIndex !== null && history.length
     ? selectedObject(currentState()) : null;
   palettePanel.hidden = !coloredTools.includes(tool) && !selected;
+  const hasControls = !sizeLabel.hidden || !mosaicBlockLabel.hidden || !palettePanel.hidden;
+  const contextKey = selected ? `select-${selectedIndex}` : tool;
+  floatingTools.show(hasControls ? contextKey : null, force);
 }
 
 function selectTool(next) {
@@ -276,10 +277,10 @@ function selectTool(next) {
   drag = null;
   clearOverlay();
   tool = next;
-  updateToolSettings();
   if (next !== "select") selectedIndex = null;
   for (const button of toolButtons) button.setAttribute("aria-pressed", String(button.dataset.tool === tool));
   currentToolName.textContent = toolButtons.find((button) => button.dataset.tool === tool)?.textContent || "";
+  updateToolSettings(true);
   hint.textContent = labels[tool];
   if (sourceImage) renderObjectSelection(currentState());
 }
@@ -304,7 +305,23 @@ function refreshCanvasDisplaySize() {
   positionInlineText();
   renderObjectSelection(currentState());
 }
-editorZoom.addEventListener("change", refreshCanvasDisplaySize);
+const zoomOut = document.querySelector("#zoom-out");
+const zoomIn = document.querySelector("#zoom-in");
+function updateZoom() {
+  zoomOut.disabled = editorZoom.selectedIndex === 0;
+  zoomIn.disabled = editorZoom.selectedIndex === editorZoom.length - 1;
+  const before = wrap.getBoundingClientRect();
+  const center = innerHeight / 2;
+  const ratio = (center - before.top) / before.height;
+  refreshCanvasDisplaySize();
+  if (ratio > 0 && ratio < 1) {
+    const after = wrap.getBoundingClientRect();
+    window.scrollBy(0, after.top + after.height * ratio - center);
+  }
+}
+zoomOut.addEventListener("click", () => { editorZoom.selectedIndex--; updateZoom(); });
+zoomIn.addEventListener("click", () => { editorZoom.selectedIndex++; updateZoom(); });
+editorZoom.addEventListener("change", updateZoom);
 window.addEventListener("resize", refreshCanvasDisplaySize);
 
 function render(state = currentState(), excludedIndex = null) {
@@ -808,6 +825,8 @@ toolsPanel.addEventListener("keydown", event => {
   const index = toolButtons.indexOf(event.target);
   if (index < 0 || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
   const targets = {
+    ArrowDown: (index + 1) % toolButtons.length,
+    ArrowUp: (index + toolButtons.length - 1) % toolButtons.length,
     ArrowRight: (index + 1) % toolButtons.length,
     ArrowLeft: (index + toolButtons.length - 1) % toolButtons.length,
     Home: 0, End: toolButtons.length - 1
@@ -1030,7 +1049,7 @@ async function initializeDraftStorage() {
     await draftDb.deleteExpired();
   } catch (error) {
     console.error("Failed to initialize draft storage.", error);
-    draftStatus.textContent = kiriT("下書きを保存できませんでした。");
+    showDraftStatus("下書きを保存できませんでした。");
   }
 }
 
@@ -1127,10 +1146,10 @@ async function saveInitialDraft(response) {
     draftData = { id: jobId, source, meta: response.meta, options: response.options, scale: sourceImage.naturalWidth / width, retentionDays };
     const now = Date.now();
     await draftDb.put({ ...draftData, history, redoStack, updatedAt: now, expiresAt: now + retentionDays * 86400000 });
-    draftStatus.textContent = kiriT("下書きを保存しました。");
+    showDraftStatus("下書きを保存しました。");
   } catch (error) {
     console.error("Failed to save the initial draft.", error);
-    draftStatus.textContent = kiriT("下書きを保存できませんでした。");
+    showDraftStatus("下書きを保存できませんでした。");
   }
 }
 

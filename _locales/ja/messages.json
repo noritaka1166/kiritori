@@ -1,4 +1,19 @@
 {
+  "move_tools": {
+    "message": "ドラッグまたは矢印キーで移動・クリックで左右切替"
+  },
+  "expand_tools": {
+    "message": "編集ツールを開く"
+  },
+  "collapse_tools": {
+    "message": "編集ツールを最小化"
+  },
+  "zoom_in": {
+    "message": "拡大"
+  },
+  "zoom_out": {
+    "message": "縮小"
+  },
   "mode_tile_viewport": {
     "message": "表示範囲"
   },

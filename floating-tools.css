@@ -1,0 +1,160 @@
+/* Keep the controls independent of the captured image and its scroll position. */
+body > header.header {
+  position: sticky;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 10px 20px 7px;
+  box-shadow: 0 2px 12px #17284e0a;
+}
+.header .editor-zoom { margin: 0; gap: 2px; background: #f1f5fb; padding: 2px; border-radius: 10px; }
+.editor-zoom button { padding: 0; width: 34px; height: 34px; font-size: 19px; background: transparent; border: none; }
+.editor-zoom button:hover { background: white; }
+.header .editor-zoom select { min-height: 32px; border: none; background: transparent; color: #263750; font-weight: 600; }
+.header #hint { margin: 0; padding: 0; border: none; width: 100%; text-align: center; max-height: 15vh; overflow: auto; }
+main { padding: 14px 72px 24px; max-width: 1392px; }
+#tools-panel {
+  position: fixed;
+  z-index: 8;
+  top: 100px;
+  left: 12px;
+  color: var(--ink);
+  font-size: 14px;
+}
+#tool-rail, #tool-settings {
+  background: white;
+  border: 1px solid #c8d3e5;
+  border-radius: 16px;
+  box-shadow: 0 10px 32px #1527471c, 0 2px 5px #15274712;
+  max-height: var(--room);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#tool-rail {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  width: 54px;
+  padding: 5px 6px;
+}
+#tool-rail > *, #tool-rail .tools { flex: none; }
+#tool-rail :is(.toolbar, .tool-groups, .tools) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+#tool-rail .tools { width: 100%; padding-bottom: 5px; border-radius: 0; border-bottom: 1px solid #dfe5ef; margin-bottom: 3px; }
+#tool-rail :is(legend, span, kbd) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  top: 0;
+  left: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#tool-rail button {
+  width: 38px;
+  height: 36px;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  color: #314362;
+  background: transparent;
+}
+#tool-rail button svg { width: 20px; height: 20px; pointer-events: none; }
+#tool-rail button:hover:not(:disabled) { background: #eaf0ff; color: #173fb2; }
+#tool-rail button[aria-pressed="true"], #tool-rail button[aria-pressed="true"]:hover {
+  color: white;
+  background: var(--accent);
+  box-shadow: 0 2px 5px #2346cf40;
+}
+#tool-rail button:disabled { color: #8995a9; }
+#tool-rail #reset:hover:not(:disabled), #object-delete { color: #ad2336; background: #fff1f3; }
+#tool-rail #move-tools { height: 25px; cursor: grab; color: #687a97; }
+#tool-rail #collapse-tools { height: 28px; margin-top: 4px; background: #eff3fa; }
+#move-tools, #expand-tools { touch-action: none; user-select: none; }
+#expand-tools { display: block; border: 0; padding: 0; border-radius: 12px; box-shadow: 0 5px 16px #15274730; }
+#expand-tools img { display: block; }
+#tool-rail #move-tools:active, #expand-tools:active { cursor: grabbing; }
+
+#tool-settings {
+  position: fixed;
+  width: min(272px, calc(100vw - 92px));
+  padding: 12px;
+}
+.settings-title, #tool-settings > label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.settings-title { padding-bottom: 8px; }
+.settings-title button { width: 30px; height: 30px; padding: 0; font-size: 20px; border: 0; background: #eff3fa; }
+#tool-settings > label { font-size: 13px; color: #40516e; }
+#tool-settings > label input { height: 34px; border: 1px solid #8998b0; border-radius: 7px; padding: 4px; }
+#palette-panel { margin: 10px 0 0; box-shadow: none; }
+#palette-panel summary { padding: 10px; }
+.palette { padding: 3px 10px 10px; }
+.palette .swatches { gap: 9px; }
+.palette .palette-row strong { width: 100%; }
+.object-controls { padding: 9px; }
+.object-controls label { width: 100%; flex-wrap: wrap; justify-content: space-between; }
+.object-controls input { max-width: 100%; }
+.object-controls button { font-size: 13px; padding: 7px; }
+#draft-status {
+  position: fixed;
+  pointer-events: none;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  margin: 0;
+  padding: 8px 14px;
+  background: #1b3052;
+  color: white;
+  border-radius: 10px;
+}
+#tools-panel.compact #tool-rail { width: 94px; }
+#tools-panel.compact #tool-rail :is(.toolbar, .tools) { display: grid; grid-template-columns: repeat(2,38px); }
+#tools-panel.compact .tool-groups { grid-column: span 2; }
+#tools-panel.compact #tool-rail :is(#move-tools, #collapse-tools) { width: 80px; }
+#tools-panel.compact #tool-settings { width: min(272px, calc(100vw - 132px)); }
+@media (max-width: 950px) {
+  .header .brand span { display: none; }
+  main { padding: 10px; }
+}
+@media (max-width: 760px) {
+  body > header.header { padding: 6px 8px; justify-content: center; gap: 5px 10px; }
+  .header .brand { display: none; }
+  .header .actions { justify-content: center; gap: 4px; }
+  .header .actions button { min-width: 0; font-size: 12px; padding: 6px; min-height: 32px; }
+  .header #hint { font-size: 12px; }
+  .header .editor-zoom select { max-width: 58vw; }
+}
+@media (forced-colors: active) {
+  #tool-rail button[aria-pressed=true] { border: 3px solid Highlight; }
+}
+
+#tool-tip {
+  position: fixed;
+  z-index: 2;
+  pointer-events: none;
+  max-width: min(230px, 65vw);
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 13px;
+  line-height: 1.4;
+  background: #182849;
+  color: white;
+  box-shadow: 0 3px 10px #14244724;
+}

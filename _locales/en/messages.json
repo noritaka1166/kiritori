@@ -1,4 +1,19 @@
 {
+  "move_tools": {
+    "message": "Drag or use arrow keys to move. Click to switch sides."
+  },
+  "expand_tools": {
+    "message": "Open editing tools"
+  },
+  "collapse_tools": {
+    "message": "Minimize editing tools"
+  },
+  "zoom_in": {
+    "message": "Zoom in"
+  },
+  "zoom_out": {
+    "message": "Zoom out"
+  },
   "mode_tile_viewport": {
     "message": "Visible area"
   },
