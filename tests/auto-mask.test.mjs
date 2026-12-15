@@ -1,10 +1,11 @@
+import { maskSettings, hasMaskTargets, patternError } from "../mask-settings.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
 import { readFile } from "node:fs/promises";
 import { collectMaskRects, maskFrame } from "../auto-mask.js";
 
-function scan(data, fields = []) {
+function scan(data, fields = [], settings) {
   const nodes = [{ data }];
   const found = [];
   const visible = { left: 10, top: 20, right: 30, bottom: 40 };
@@ -19,7 +20,7 @@ function scan(data, fields = []) {
     }),
     querySelectorAll: () => fields.map(field => ({ ...field, getBoundingClientRect: () => visible }))
   };
-  const result = vm.runInNewContext(`(${collectMaskRects})()`, { document, NodeFilter: { SHOW_TEXT: 4 } });
+  const result = vm.runInNewContext(`(${collectMaskRects})(settings)`, { settings, document, NodeFilter: { SHOW_TEXT: 4 } });
   return { found, result };
 }
 
@@ -58,4 +59,39 @@ test("masking requires review even for saved quick capture settings", async () =
     assert.equal(validate(options).preview, false);
     assert.equal(validate({ ...options, autoMask: true }).preview, true);
   }
+});
+
+test("phone only leaves email content, email controls and password fields untouched", () => {
+  const fields = [{ type: "email" }, { type: "password" }, { type: "tel" }];
+  const { found, result } = scan("me@example.org 090-1234-5678", fields, maskSettings({ types: ["phone"] }));
+  assert.deepEqual(found, ["090-1234-5678"]);
+  assert.equal(result.rects.length, 2);
+});
+
+test("every built-in can be selected independently and previous settings enable all", () => {
+  const examples = { email: "a@b.org", phone: "09012345678", card: "4111111111111111", ipv4: "192.0.2.1" };
+  for (const [key, value] of Object.entries(examples)) {
+    assert.deepEqual(scan(Object.values(examples).join("、"), [], maskSettings({ types: [key] })).found, [value]);
+  }
+  assert.equal(maskSettings().types.length, 5);
+  assert.equal(hasMaskTargets(maskSettings({ types: [] })), false);
+});
+
+test("custom patterns match original text and ordinary fields without built-ins", () => {
+  const rules = [
+    { name: "社員番号", source: "EMP-\\d{6}", enabled: true },
+    { name: "部署", source: "営業部", enabled: true },
+    { name: "無効", source: "総務部", enabled: false }
+  ];
+  const config = maskSettings({ types: [], rules });
+  const { found, result } = scan("EMP-123456 a@b.org 総務部 営業部", [{ type: "text", value: "営業部" }], config);
+  assert.deepEqual(found, ["EMP-123456", "営業部"]);
+  assert.equal(result.rects.length, 3);
+  assert.equal(hasMaskTargets(config), true);
+  assert.equal(hasMaskTargets(maskSettings({ types: [], rules: [rules[2]] })), false);
+});
+
+test("invalid, empty and repeated-group custom patterns are rejected", () => {
+  for (const source of ["", "[", "a*", "(a+)+", "(foo)\\1", "a".repeat(201)]) assert.ok(patternError(source));
+  for (const source of ["EMP-\\d{6}", "営業部|総務部", "[A-Z]+-\\d+"]) assert.equal(patternError(source), "");
 });

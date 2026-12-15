@@ -1,5 +1,5 @@
 // Injected independently into the top frame. Only geometry leaves the page.
-export function collectMaskRects() {
+export function collectMaskRects(settings) {
   const width = document.documentElement.clientWidth;
   const height = document.documentElement.clientHeight;
   const rects = [];
@@ -7,8 +7,19 @@ export function collectMaskRects() {
   const ipv4 = /(?<!\d)\d{1,3}(?:\.\d{1,3}){3}(?!\d)/;
   const card = /(?<!\d)\d(?:[ -]?\d){12,18}(?!\d)/;
   const phone = /(?<!\d)(?:\+81[ -]?(?:\(0\)[ -]?)?|0)(?:\d[ -]?){8,9}\d(?!\d)/;
-  const pattern = new RegExp([email, ipv4, card, phone].map(re => re.source).join("|"), "g");
+  const enabled = key => !settings || settings.types.includes(key);
+  const builtins = Object.entries({ email, ipv4, card, phone })
+    .filter(([key]) => enabled(key))
+    .map(([, re]) => re.source);
+  const pattern = builtins.length ? new RegExp(builtins.join("|"), "g") : null;
+  const custom = (settings?.rules || []).filter(rule => rule.enabled).map(rule => new RegExp(rule.source, "gu"));
   function* matches(text) {
+    for (const re of custom) {
+      for (const match of text.matchAll(re)) {
+        if (match[0].length) yield match;
+      }
+    }
+    if (!pattern) return;
     // Keep offsets aligned with the original UTF-16 text for Range.
     const normalized = text.replace(/[！-～]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
       .replace(/[‐‑–−ー]/g, "-").replace(/[\u00a0\u3000]/g, " ");
@@ -35,7 +46,8 @@ export function collectMaskRects() {
     }
   }
   for (const field of document.querySelectorAll("input,textarea")) {
-    if (["password", "email", "tel"].includes(field.type) ||
+    const type = { password: "password", email: "email", tel: "phone" }[field.type];
+    if ((type && enabled(type)) ||
         (["text", "search", "url", "number", "textarea"].includes(field.type) && !matches(field.value).next().done)) {
       add(field.getBoundingClientRect());
     }

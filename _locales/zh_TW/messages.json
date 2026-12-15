@@ -1,9 +1,69 @@
 {
+  "auto_mask_email": {
+    "message": "電子郵件地址"
+  },
+  "auto_mask_phone": {
+    "message": "日本電話號碼"
+  },
+  "auto_mask_card": {
+    "message": "疑似卡號"
+  },
+  "auto_mask_ip": {
+    "message": "IPv4 位址"
+  },
+  "auto_mask_password": {
+    "message": "密碼欄位"
+  },
+  "auto_mask_rules": {
+    "message": "自訂規則"
+  },
+  "auto_mask_name": {
+    "message": "規則名稱"
+  },
+  "auto_mask_example": {
+    "message": "員工編號"
+  },
+  "auto_mask_pattern": {
+    "message": "正規表示式"
+  },
+  "auto_mask_hint": {
+    "message": "無需兩側的 /。區分大小寫。"
+  },
+  "auto_mask_add": {
+    "message": "新增"
+  },
+  "auto_mask_edit": {
+    "message": "編輯"
+  },
+  "auto_mask_update": {
+    "message": "更新"
+  },
+  "auto_mask_empty": {
+    "message": "請選擇至少一個遮蔽目標。"
+  },
+  "auto_mask_pending": {
+    "message": "請先儲存或取消規則。"
+  },
+  "auto_mask_unique": {
+    "message": "請輸入不重複的規則名稱。"
+  },
+  "auto_mask_length": {
+    "message": "正規表示式長度應為1至200個字元。"
+  },
+  "auto_mask_zero": {
+    "message": "不能符合空字串。"
+  },
+  "auto_mask_invalid": {
+    "message": "請檢查正規表示式語法。"
+  },
+  "auto_mask_complex": {
+    "message": "不支援反向參照或重複群組。"
+  },
   "auto_mask_label": {
     "message": "自動遮蔽個人資訊"
   },
   "auto_mask_note": {
-    "message": "遮蔽電子郵件、日本電話號碼、疑似卡號、IPv4 和部分輸入欄位。不辨識圖片中的文字。不儲存草稿。請在預覽中檢查遺漏。"
+    "message": "不辨識圖片中的文字。不儲存草稿。請在預覽中檢查遺漏。"
   },
   "element_mode": {
     "message": "選取元素"

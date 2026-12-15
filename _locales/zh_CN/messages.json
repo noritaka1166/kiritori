@@ -1,9 +1,69 @@
 {
+  "auto_mask_email": {
+    "message": "电子邮箱"
+  },
+  "auto_mask_phone": {
+    "message": "日本电话号码"
+  },
+  "auto_mask_card": {
+    "message": "疑似卡号"
+  },
+  "auto_mask_ip": {
+    "message": "IPv4 地址"
+  },
+  "auto_mask_password": {
+    "message": "密码框"
+  },
+  "auto_mask_rules": {
+    "message": "自定义规则"
+  },
+  "auto_mask_name": {
+    "message": "规则名称"
+  },
+  "auto_mask_example": {
+    "message": "员工编号"
+  },
+  "auto_mask_pattern": {
+    "message": "正则表达式"
+  },
+  "auto_mask_hint": {
+    "message": "无需两侧的 /。区分大小写。"
+  },
+  "auto_mask_add": {
+    "message": "添加"
+  },
+  "auto_mask_edit": {
+    "message": "编辑"
+  },
+  "auto_mask_update": {
+    "message": "更新"
+  },
+  "auto_mask_empty": {
+    "message": "请选择至少一个遮盖目标。"
+  },
+  "auto_mask_pending": {
+    "message": "请先保存或取消规则。"
+  },
+  "auto_mask_unique": {
+    "message": "请输入唯一的规则名称。"
+  },
+  "auto_mask_length": {
+    "message": "正则表达式长度应为1至200个字符。"
+  },
+  "auto_mask_zero": {
+    "message": "不能匹配空字符串。"
+  },
+  "auto_mask_invalid": {
+    "message": "请检查正则表达式语法。"
+  },
+  "auto_mask_complex": {
+    "message": "不支持反向引用或重复分组。"
+  },
   "auto_mask_label": {
     "message": "自动遮盖个人信息"
   },
   "auto_mask_note": {
-    "message": "遮盖邮箱、日本电话号码、疑似卡号、IPv4 和部分输入框。不识别图片中的文字。不保存草稿。请在预览中检查遗漏。"
+    "message": "不识别图片中的文字。不保存草稿。请在预览中检查遗漏。"
   },
   "element_mode": {
     "message": "选择元素"

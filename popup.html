@@ -92,7 +92,22 @@
           <input id="auto-mask" type="checkbox" aria-describedby="auto-mask-note">
           <span>個人情報を自動マスキング</span>
         </label>
-        <p id="auto-mask-note" class="note" hidden>メール、日本の電話番号、カード番号候補、IPv4、一部の入力欄を黒塗りします。画像内の文字は対象外です。下書きは保存されません。検出漏れがないかプレビューで確認してください。</p>
+        <div id="mask-options" hidden>
+          <div id="mask-list"></div>
+          <details id="mask-editor">
+            <summary>カスタムルール</summary>
+            <label for="mask-name">対象名</label>
+            <input id="mask-name" maxlength="40" placeholder="社員番号" autocomplete="off">
+            <label for="mask-source">正規表現</label>
+            <input id="mask-source" maxlength="200" placeholder="EMP-\d{6}" spellcheck="false" autocomplete="off">
+            <p class="note">前後の / は不要です。大文字と小文字を区別します。</p>
+            <p id="mask-error" role="alert"></p>
+            <button type="button" id="mask-save">追加</button>
+            <button type="button" id="mask-cancel">キャンセル</button>
+          </details>
+          <p id="mask-warning" role="status" hidden></p>
+          <p id="auto-mask-note" class="note">画像内の文字は対象外です。下書きは保存されません。プレビューで検出漏れを確認してください。</p>
+        </div>
         <label class="toggle" for="preview-edit">
           <input id="preview-edit" type="checkbox" checked>
           <span id="preview-label">出力前にプレビュー・編集</span>

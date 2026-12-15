@@ -1,3 +1,4 @@
+import { createMaskControls } from "./popup-masks.js";
 import { capturePageRestriction } from "./capture-availability.js";
 import { createCaptureStatusTracker } from "./capture-status.js";
 import { shouldShowCaptureProgress, getProgressMessage } from "./popup-progress.js";
@@ -131,6 +132,10 @@ const folder = document.querySelector("#folder");
 const removeAds = document.querySelector("#remove-ads");
 const manualHide = document.querySelector("#manual-hide");
 const autoMask = document.querySelector("#auto-mask");
+const masks = createMaskControls(() => {
+  updateCaptureButton();
+  persistSettingsFromControls();
+}, updateCaptureButton);
 let preferredPreview = true;
 const previewEdit = document.querySelector("#preview-edit");
 const folderRow = document.querySelector("#folder-row");
@@ -211,7 +216,8 @@ clearFailures.addEventListener("click", async () => {
 });
 
 function updateCaptureButton() {
-  captureButton.disabled = !settingsLoaded || captureBusy || startPending || captureRestricted;
+  const invalidMask = autoMask.checked && !masks.valid();
+  captureButton.disabled = invalidMask || !settingsLoaded || captureBusy || startPending || captureRestricted;
 }
 
 function renderCaptureStatus(captureStatus) {
@@ -301,6 +307,7 @@ function currentSettings() {
     removeAds: removeAds.checked,
     manualHide: manualHide.checked,
     autoMask: autoMask.checked,
+    maskSettings: masks.value(),
     preview: preferredPreview
   };
 }
@@ -345,6 +352,7 @@ function applySavedSettings(captureSettings) {
   removeAds.checked = settings.removeAds === true;
   manualHide.checked = settings.manualHide === true;
   autoMask.checked = settings.autoMask === true;
+  masks.load(settings.maskSettings);
   preferredPreview = settings.preview !== false;
 }
 
@@ -414,7 +422,8 @@ function updateControls() {
   document.querySelector("#capture-delay-note").hidden = captureDelay.value === "0";
   previewEdit.disabled = autoMask.checked;
   previewEdit.checked = autoMask.checked || preferredPreview;
-  document.querySelector("#auto-mask-note").hidden = !autoMask.checked;
+  masks.show(autoMask.checked);
+  updateCaptureButton();
   document.querySelector("#preview-label").textContent = isPagination ? kiriT("出力前にプレビュー") : kiriT("出力前にプレビュー・編集");
   document.querySelector("#preview-note").hidden = isPagination;
   removeAds.disabled = isPagination;

@@ -1,9 +1,69 @@
 {
+  "auto_mask_email": {
+    "message": "メールアドレス"
+  },
+  "auto_mask_phone": {
+    "message": "電話番号（日本）"
+  },
+  "auto_mask_card": {
+    "message": "カード番号候補"
+  },
+  "auto_mask_ip": {
+    "message": "IPv4アドレス"
+  },
+  "auto_mask_password": {
+    "message": "パスワード欄"
+  },
+  "auto_mask_rules": {
+    "message": "カスタムルール"
+  },
+  "auto_mask_name": {
+    "message": "対象名"
+  },
+  "auto_mask_example": {
+    "message": "社員番号"
+  },
+  "auto_mask_pattern": {
+    "message": "正規表現"
+  },
+  "auto_mask_hint": {
+    "message": "前後の / は不要です。大文字と小文字を区別します。"
+  },
+  "auto_mask_add": {
+    "message": "追加"
+  },
+  "auto_mask_edit": {
+    "message": "編集"
+  },
+  "auto_mask_update": {
+    "message": "更新"
+  },
+  "auto_mask_empty": {
+    "message": "マスキング対象を選択してください。"
+  },
+  "auto_mask_pending": {
+    "message": "ルールを保存するか、キャンセルしてください。"
+  },
+  "auto_mask_unique": {
+    "message": "重複しない対象名を入力してください。"
+  },
+  "auto_mask_length": {
+    "message": "正規表現は1〜200文字で入力してください。"
+  },
+  "auto_mask_zero": {
+    "message": "空文字に一致する正規表現は使えません。"
+  },
+  "auto_mask_invalid": {
+    "message": "正規表現の構文を確認してください。"
+  },
+  "auto_mask_complex": {
+    "message": "後方参照やグループの繰り返しは使えません。"
+  },
   "auto_mask_label": {
     "message": "個人情報を自動マスキング"
   },
   "auto_mask_note": {
-    "message": "メール、日本の電話番号、カード番号候補、IPv4、一部の入力欄を黒塗りします。画像内の文字は対象外です。下書きは保存されません。検出漏れがないかプレビューで確認してください。"
+    "message": "画像内の文字は対象外です。下書きは保存されません。プレビューで検出漏れを確認してください。"
   },
   "element_mode": {
     "message": "要素を選択"

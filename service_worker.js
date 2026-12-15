@@ -1,3 +1,4 @@
+import { maskSettings, hasMaskTargets, patternError } from "./mask-settings.js";
 import { collectMaskRects } from "./auto-mask.js";
 import { normalizeCaptureDelay, normalizeFolder } from "./popup-settings.js";
 import { downloadFile } from "./download-files.js";
@@ -458,7 +459,15 @@ async function startCapture(options, targetTab) {
 
 async function handleCapture(options, targetTab, job) {
   options = validateCaptureOptions(options);
-  job.autoMask = options.autoMask === true;
+  job.maskSettings = options.autoMask === true ? maskSettings(options.maskSettings) : null;
+  if (job.maskSettings) {
+    if (!hasMaskTargets(job.maskSettings)) throw new Error("マスキング対象を選択してください。");
+    for (const rule of job.maskSettings.rules) {
+      if (!rule.enabled) continue;
+      const error = patternError(rule.source);
+      if (error) throw new Error(error);
+    }
+  }
   const tab = await resolveCaptureTab(targetTab);
   job.tabId = tab.id;
   clearTabBadgeTimer(tab.id);
@@ -714,8 +723,8 @@ async function capturePaginationBundlePage(tab, job, state, target, timing, inde
 
 async function captureVisibleFrame(tab, job) {
   let masks;
-  if (job.autoMask) {
-    masks = await executeInTab(tab.id, collectMaskRects);
+  if (job.maskSettings) {
+    masks = await executeInTab(tab.id, collectMaskRects, [job.maskSettings]);
     if (!Array.isArray(masks?.rects) || !(masks.width > 0 && masks.height > 0)) {
       throw new Error("画像処理に失敗しました。");
     }

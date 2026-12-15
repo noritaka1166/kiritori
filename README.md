@@ -52,7 +52,11 @@ Choose the order of the date, site name, and page title for file names. The site
 
 ## Mask personal information
 
-Blacks out emails, Japanese phone numbers, possible card numbers, IPv4 addresses and some fields. Text in images is skipped. Drafts are off. Review the preview for missed details.
+Enable masking and select emails, Japanese phone numbers, possible card numbers, IPv4 addresses or password fields. All are initially selected. Matching ordinary text fields are masked in full.
+
+Add a named custom rule such as Employee ID with `EMP-\d{6}`. Rules are stored locally and can be site-specific. Patterns use case-sensitive JavaScript Unicode matching on original text, without enclosing slashes (200 characters max). Empty matches, backreferences and repeated groups are unsupported.
+
+Text in images is skipped. Drafts are off. Review the preview for missed details.
 
 When automatic masking is enabled, KiriTori checks page text and certain form fields locally before each frame and blacks out matching areas in the image. It stores no list of matches and creates no editing drafts for these captures. Titles, URLs and file names are not masked. Images, frames, text split across elements and moving content can be missed. Automatic masks cannot be undone in the editor.
 
