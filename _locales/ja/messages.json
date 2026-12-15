@@ -1,4 +1,16 @@
 {
+  "mode_tile_viewport": {
+    "message": "表示範囲"
+  },
+  "mode_tile_region": {
+    "message": "範囲選択"
+  },
+  "mode_tile_element": {
+    "message": "要素選択"
+  },
+  "mode_tile_pagination": {
+    "message": "ページ送り"
+  },
   "auto_mask_email": {
     "message": "メールアドレス"
   },

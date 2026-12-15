@@ -40,6 +40,8 @@ Choose an additional post-scroll wait: Fast (200 ms), Normal (600 ms), Slow (150
 
 Under **Advanced settings**, enable **Save settings for this site** to store capture options locally per hostname. They are used when reopening the popup and for shortcuts; context menu choices override only the capture mode. Uncheck to remove the site settings and return to the shared defaults. Subdomains are separate.
 
+In the popup, use Tab and arrow keys to choose the capture area and format. Press Ctrl+Enter (Mac: ⌘+Enter) to capture outside text fields and dropdowns. On editor tool buttons, use Left/Right or Home/End to move focus and Enter or Space to select. Use Left/Right in single-page preview to change pages.
+
 Use the page context menu to choose a capture mode, including paginated capture, or use the keyboard shortcut configured at `chrome://extensions/shortcuts` to capture with saved settings. The popup displays progress, cancellation, and up to ten recent capture failures.
 
 For full-page or scrollable-area PNG, JPEG, and PDF output, you can split the edited image by screen height. PNG and JPEG produce numbered files; PDF produces multiple pages. Set the capture limit from 1 to 200 screens (default 80); reaching it outputs the portion captured. The limits of 80 million pixels and 32,000 pixels on either side still apply, including when split output is selected. Some browser-internal pages and Chrome Web Store pages cannot be captured.

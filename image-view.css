@@ -1,0 +1,36 @@
+html { scroll-padding-top: 96px; background: #f2f5fb; color: var(--ink); }
+header .brand strong { color: var(--ink); letter-spacing: -.04em; font-size: 20px; }
+header .brand span { color: #485a76; }
+header .actions { flex-wrap: wrap; }
+.actions button, .tools button, .modes button, .toolbar > button { font-size: 14px; font-weight: 550; padding: 8px 12px; min-height: 38px; border-color: #8998b0; }
+.actions .primary { background: var(--accent); border-color: var(--accent); font-weight: 700; min-width: 90px; }
+.actions .primary:hover:not(:disabled) { background: #1834ab; }
+.actions button:disabled, .toolbar button:disabled { opacity: 1; color: #56657c; background: #e9edf5; border-color: #d6dce7; }
+.toolbar .tools button[aria-pressed=true], .modes button[aria-pressed=true] { color: white; background: var(--accent); border-color: var(--accent); box-shadow: inset 0 -3px #112a92; }
+.tools button { display: inline-flex; gap: 6px; align-items: center; padding-inline: 9px; }
+.tools button svg { flex: none; width: 17px; height: 17px; pointer-events: none; }
+.tools legend { color: #425370; }
+.editor-panel, main > .toolbar { background: white; border: 1px solid #d6deeb; border-radius: 14px; box-shadow: 0 3px 12px #1c356207; }
+main > .toolbar { padding: 14px; }
+.editor-panel summary { padding: 12px 16px; font-size: 14px; }
+#current-tool-name { color: var(--accent); }
+#draft-status:empty { display: none; }
+#hint { border-left: 3px solid var(--accent); padding: 5px 12px; color: #354765; }
+.workspace, .pages-scroll { background: radial-gradient(#bcc9df 0.9px,transparent 1px) 0 0/14px 14px, #e5ebf5; border-radius: 12px; }
+.pages-scroll { padding: 6px 16px; }
+.page figcaption { color: #324768; font-weight: 600; }
+.zoom-control, .modes, .pager { flex-wrap: wrap; max-width: 100%; }
+.zoom-control select, .editor-zoom select { max-width: 100%; min-height: 36px; }
+@media (max-width: 700px), (max-height: 450px) {
+  html { scroll-padding-top: 0; }
+  body > header, body > header.header { position: static; flex-wrap: wrap; gap: 8px; }
+  .actions button { font-size: 13px; padding: 7px 9px; }
+  .object-controls label { flex-wrap: wrap; min-width: 0; }
+  .object-controls input { max-width: 100%; }
+}
+
+.tools button[aria-pressed=true], .modes button[aria-pressed=true] { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 760px) {
+  .tool-groups { gap: 6px; }
+  .tools { width: 100%; }
+}

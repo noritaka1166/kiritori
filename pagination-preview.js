@@ -24,6 +24,7 @@ const next = document.querySelector("#next");
 const single = document.querySelector("#single");
 const stacked = document.querySelector("#stacked");
 const pager = document.querySelector("#pager");
+const pageAnnouncement = document.querySelector("#page-announcement");
 const counter = document.querySelector("#counter");
 const pageNumber = document.querySelector("#page-number");
 const previewZoom = document.querySelector("#preview-zoom");
@@ -41,6 +42,7 @@ function render() {
   pageNumber.max = String(data.pagination.count);
   pageNumber.value = String(current + 1);
   counter.textContent = `/ ${data.pagination.count}`;
+  pageAnnouncement.textContent = kiriT("$1ページ目", current + 1);
   const indices = displayMode === "single" ? [current] : Array.from({ length: data.pagination.count }, (_, index) => index);
   const fragment = document.createDocumentFragment();
   for (const index of indices) {
@@ -74,6 +76,15 @@ function goToPage() {
 pageNumber.addEventListener("change", goToPage);
 pageNumber.addEventListener("keydown", (event) => {
   if (event.key === "Enter" && !event.isComposing) { event.preventDefault(); goToPage(); }
+});
+document.addEventListener("keydown", event => {
+  if (!data || mode !== "single" || terminal || submitted || event.isComposing || event.defaultPrevented ||
+      event.ctrlKey || event.metaKey || event.altKey || event.shiftKey ||
+      event.target.closest?.("input, select, textarea, [contenteditable], #preview-scroll-area")) return;
+  const button = event.key === "ArrowLeft" ? previous : event.key === "ArrowRight" ? next : null;
+  if (!button || button.disabled) return;
+  event.preventDefault();
+  button.click();
 });
 single.addEventListener("click", () => { mode = "single"; render(); });
 stacked.addEventListener("click", () => { mode = "stacked"; render(); });

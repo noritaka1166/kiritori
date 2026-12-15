@@ -6,12 +6,14 @@
     <title>KiriTori - プレビューと編集</title>
     <link rel="icon" href="icons/icon-bird.svg" type="image/svg+xml">
     <link rel="stylesheet" href="editor.css">
+    <link rel="stylesheet" href="interface.css">
+    <link rel="stylesheet" href="image-view.css">
   </head>
   <body>
     <header class="header">
       <div class="brand"><img src="icons/icon-bird.svg" width="32" height="32" alt=""><div><strong>KiriTori</strong><span>プレビューと編集</span></div></div>
       <div class="actions">
-        <button id="open-tools" type="button" class="secondary">編集ツール</button>
+        <button id="open-tools" aria-controls="tools-panel" type="button" class="secondary">編集ツール</button>
         <button id="cancel" type="button" class="secondary">キャンセル</button>
         <button id="retake" type="button" class="secondary" disabled>撮り直す</button>
         <button id="export" type="button" class="primary" disabled>出力</button>
@@ -24,23 +26,23 @@
         <div class="tool-groups">
         <fieldset class="tools">
           <legend>選択・切り抜き</legend>
-          <button type="button" data-tool="select" aria-pressed="false">選択・調整</button>
-          <button type="button" data-tool="crop" aria-pressed="true">切り抜き</button>
+          <button type="button" data-tool="select" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l15 9-7 2-3 7z"/></svg>選択・調整</button>
+          <button type="button" data-tool="crop" aria-pressed="true"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v16h16M2 6h16v16"/></svg>切り抜き</button>
         </fieldset>
         <fieldset class="tools">
           <legend>図形・文字</legend>
-          <button type="button" data-tool="arrow" aria-pressed="false">矢印</button>
-          <button type="button" data-tool="rect" aria-pressed="false">四角</button>
-          <button type="button" data-tool="ellipse" aria-pressed="false">丸</button>
-          <button type="button" data-tool="line" aria-pressed="false">直線</button>
-          <button type="button" data-tool="number" aria-pressed="false">番号マーカー</button>
-          <button type="button" data-tool="text" aria-pressed="false">文字</button>
+          <button type="button" data-tool="arrow" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 20 4M9 4h11v11"/></svg>矢印</button>
+          <button type="button" data-tool="rect" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3z"/></svg>四角</button>
+          <button type="button" data-tool="ellipse" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0"/></svg>丸</button>
+          <button type="button" data-tool="line" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 20 4"/></svg>直線</button>
+          <button type="button" data-tool="number" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M10 10l2-2v8"/></svg>番号マーカー</button>
+          <button type="button" data-tool="text" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3M12 4v16m-4 0h8"/></svg>文字</button>
         </fieldset>
         <fieldset class="tools">
           <legend>ぼかし・強調</legend>
-          <button type="button" data-tool="mosaic" aria-pressed="false">ぼかし</button>
-          <button type="button" data-tool="redact" aria-pressed="false">塗りつぶし</button>
-          <button type="button" data-tool="marker" aria-pressed="false">マーカー</button>
+          <button type="button" data-tool="mosaic" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 20h1v1h-1z"/></svg>ぼかし</button>
+          <button type="button" data-tool="redact" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l8-8 9 9-8 8H9l-7-7zM4 10h16M3 22h18"/></svg>塗りつぶし</button>
+          <button type="button" data-tool="marker" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16 16 4l5 5L9 21zM3 21l2-4M13 21h8"/></svg>マーカー</button>
         </fieldset>
         </div>
         <label id="size-label" hidden>大きさ <input id="size" type="number" min="12" max="160" value="36"></label>
@@ -91,7 +93,7 @@
       <label id="workspace-scroll-control" class="workspace-scroll-control" hidden>画像を左右に移動
         <input id="workspace-scroll" type="range" min="0" max="0" value="0" aria-controls="workspace">
       </label>
-      <section id="workspace" class="workspace" aria-label="画像編集エリア">
+      <section id="workspace" tabindex="0" aria-describedby="hint" class="workspace" aria-label="画像編集エリア">
         <div id="canvas-wrap" class="canvas-wrap">
           <canvas id="canvas" aria-label="撮影画像のプレビュー"></canvas>
           <input id="inline-text" type="text" maxlength="200" aria-label="画像に入れる文字" autocomplete="off" hidden>

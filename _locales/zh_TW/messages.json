@@ -1,4 +1,16 @@
 {
+  "mode_tile_viewport": {
+    "message": "可見區域"
+  },
+  "mode_tile_region": {
+    "message": "選取範圍"
+  },
+  "mode_tile_element": {
+    "message": "頁面元素"
+  },
+  "mode_tile_pagination": {
+    "message": "翻頁截圖"
+  },
   "auto_mask_email": {
     "message": "電子郵件地址"
   },

@@ -1,4 +1,16 @@
 {
+  "mode_tile_viewport": {
+    "message": "Visible area"
+  },
+  "mode_tile_region": {
+    "message": "Region"
+  },
+  "mode_tile_element": {
+    "message": "Element"
+  },
+  "mode_tile_pagination": {
+    "message": "Multi-page"
+  },
   "auto_mask_email": {
     "message": "Email addresses"
   },

@@ -6,6 +6,8 @@
   <title>KiriTori - ページのプレビュー</title>
   <link rel="icon" href="icons/icon-bird.svg" type="image/svg+xml">
   <link rel="stylesheet" href="pagination-preview.css">
+  <link rel="stylesheet" href="interface.css">
+  <link rel="stylesheet" href="image-view.css">
 </head>
 <body>
   <header>
@@ -30,10 +32,11 @@
         </select>
       </label>
       <div id="pager" class="pager">
-        <button id="previous" type="button" aria-label="前のページ">←</button>
+        <button id="previous" aria-keyshortcuts="ArrowLeft" type="button" aria-label="前のページ">←</button>
         <input id="page-number" type="number" min="1" step="1" inputmode="numeric" aria-label="表示するページ番号" disabled>
-        <span id="counter" aria-live="polite"></span>
-        <button id="next" type="button" aria-label="次のページ">→</button>
+        <span id="counter"></span>
+        <span id="page-announcement" class="visually-hidden" aria-live="polite"></span>
+        <button id="next" aria-keyshortcuts="ArrowRight" type="button" aria-label="次のページ">→</button>
       </div>
     </div>
     <output id="status" aria-live="polite">画像を読み込んでいます…</output>
@@ -41,7 +44,7 @@
     <label id="preview-scroll-control" class="preview-scroll-control" hidden>画像を左右に移動
       <input id="preview-scroll" type="range" min="0" max="0" value="0" aria-controls="preview-scroll-area">
     </label>
-    <section id="preview-scroll-area" class="pages-scroll" aria-label="プレビュー画像"><div id="pages" class="pages"></div></section>
+    <section id="preview-scroll-area" tabindex="0" class="pages-scroll" aria-label="プレビュー画像"><div id="pages" class="pages"></div></section>
   </main>
   <script src="i18n.js"></script>
   <script src="pagination-preview.js" type="module"></script>

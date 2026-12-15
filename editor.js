@@ -78,7 +78,7 @@ window.addEventListener("scroll", updateCompactHeader, { passive: true });
 updateCompactHeader();
 document.querySelector("#open-tools").addEventListener("click", () => {
   toolsPanel.open = true;
-  toolsPanel.scrollIntoView({ block: "start", behavior: "smooth" });
+  toolsPanel.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   toolsPanel.querySelector("summary").focus({ preventScroll: true });
 });
 const currentToolName = document.querySelector("#current-tool-name");
@@ -804,6 +804,18 @@ canvas.addEventListener("pointerup", (event) => {
 canvas.addEventListener("pointercancel", () => { drag = null; cancelDragPreview(); clearOverlay(); if (sourceImage) renderObjectSelection(currentState()); });
 
 for (const button of toolButtons) button.addEventListener("click", () => selectTool(button.dataset.tool));
+toolsPanel.addEventListener("keydown", event => {
+  const index = toolButtons.indexOf(event.target);
+  if (index < 0 || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+  const targets = {
+    ArrowRight: (index + 1) % toolButtons.length,
+    ArrowLeft: (index + toolButtons.length - 1) % toolButtons.length,
+    Home: 0, End: toolButtons.length - 1
+  };
+  if (!Object.hasOwn(targets, event.key)) return;
+  event.preventDefault();
+  toolButtons[targets[event.key]].focus();
+});
 
 function navigateHistory(direction) {
   if (submitted || terminal || !sourceImage) return;

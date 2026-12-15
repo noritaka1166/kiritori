@@ -5,11 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>KiriTori</title>
     <link rel="stylesheet" href="popup.css">
+    <link rel="stylesheet" href="interface.css">
   </head>
   <body>
       <header>
         <div class="brand"><img src="icons/icon-bird.svg" width="28" height="28" alt=""><h1>KiriTori</h1></div>
-        <p>ページの内容は外部へ送信しません。</p>
+        <p><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM8.5 12l2.5 2.5 5-5"/></svg>ページの内容は外部へ送信しません。</p>
       </header>
     <main id="settings-content">
       <output id="capture-availability" class="capture-availability" aria-live="polite" hidden></output>
@@ -20,17 +21,16 @@
         <button id="clear-failures" type="button">履歴を削除</button>
         <output id="failure-status" aria-live="polite"></output>
       </details>
-      <div class="section-heading">撮影設定</div>
-      <div class="primary-settings">
-      <label for="capture-mode">撮影範囲</label>
-      <select id="capture-mode" aria-describedby="capture-mode-description scroll-area-note">
-        <option value="viewport">表示中の範囲</option>
-        <option value="region">範囲を選択</option>
-        <option value="element">要素を選択</option>
-        <option value="full">ページ全体をスクロール</option>
-        <option value="scroll-area">スクロール領域を選択</option>
-        <option value="pagination">ページ送りをしながら撮影</option>
-      </select>
+      <form class="primary-settings" id="capture-settings">
+      <fieldset class="choices" id="capture-mode" aria-describedby="capture-mode-description">
+        <legend>撮影範囲</legend>
+        <label><input type="radio" name="mode" value="viewport" checked><span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM3 9h18M6 6.5h.2M9 6.5h.2"/></svg>表示範囲</span></label>
+        <label><input type="radio" name="mode" value="region"><span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4M8 12h8m-4-4v8"/></svg>範囲選択</span></label>
+        <label><input type="radio" name="mode" value="element"><span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20H5q-2 0-2-2V6q0-2 2-2h13q2 0 2 2v4M10 10l4 12 2-5 5-2z"/></svg>要素選択</span></label>
+        <label><input type="radio" name="mode" value="full"><span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18H5zM9 7h6m-6 4h6m-6 4h4"/></svg>ページ全体</span></label>
+        <label><input type="radio" name="mode" value="scroll-area"><span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H3v16h5M16 4h5v16h-5M12 5v14M9 8l3-3 3 3M9 16l3 3 3-3"/></svg>スクロール領域</span></label>
+        <label><input type="radio" name="mode" value="pagination"><span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h12v14H8zM4 7v14h12M11 10h6m-3-3 3 3-3 3"/></svg>ページ送り</span></label>
+      </fieldset>
       <p id="capture-mode-description" class="note" aria-live="polite"></p>
       <p id="scroll-area-note" class="note" hidden>縦スクロールする表などの領域を撮影します。領域全体を画面内に表示して選んでください。横に隠れている部分は含みません。</p>
       <section id="pagination-setting" class="capture-setting" hidden>
@@ -64,12 +64,12 @@
       <p id="capture-delay-note" class="note" hidden>待ち時間中にメニューやツールチップを表示できます。範囲選択などは待ち時間の後に始まります。</p>
       <div class="output-settings">
       <div>
-      <label for="output-format">出力形式</label>
-      <select id="output-format">
-        <option value="png">PNG</option>
-        <option value="jpeg">JPEG</option>
-        <option value="pdf">PDF</option>
-      </select>
+      <fieldset class="choices" id="output-format">
+        <legend>出力形式</legend>
+        <label><input type="radio" name="format" value="png" checked><span>PNG</span></label>
+        <label><input type="radio" name="format" value="jpeg"><span>JPEG</span></label>
+        <label><input type="radio" name="format" value="pdf"><span>PDF</span></label>
+      </fieldset>
 
       </div>
       <div>
@@ -85,7 +85,7 @@
       </div>
       </div>
       </div>
-      </div>
+      </form>
       <div class="quick-options">
       <section class="capture-setting" aria-label="撮影オプション">
         <label class="toggle" for="auto-mask">
@@ -215,7 +215,7 @@
         <button id="cancel-capture" type="button">撮影をキャンセル</button>
         <p class="note">実行中の処理が終わり次第、撮影を中止します。</p>
       </section>
-      <button id="capture" type="button">撮影して出力</button>
+      <button id="capture" type="button" aria-keyshortcuts="Control+Enter Meta+Enter"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4l2-3h6l2 3h4q1 0 1 1v11q0 1-1 1H3q-1 0-1-1V8q0-1 1-1ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>撮影して出力<kbd aria-hidden="true"></kbd></button>
       <output id="status" aria-live="polite">形式と撮影範囲を選んでください。</output>
 
     </footer>

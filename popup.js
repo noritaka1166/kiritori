@@ -106,8 +106,10 @@ draftClearConfirm.addEventListener("click", async () => {
 const siteSettingsEnabled = document.querySelector("#site-settings-enabled");
 const siteSettingsStatus = document.querySelector("#site-settings-status");
 let siteHost = null;
-const mode = document.querySelector("#capture-mode");
-const format = document.querySelector("#output-format");
+const captureSettingsForm = document.querySelector("#capture-settings");
+captureSettingsForm.addEventListener("submit", event => event.preventDefault());
+const mode = captureSettingsForm.elements.namedItem("mode");
+const format = captureSettingsForm.elements.namedItem("format");
 const paginationSetting = document.querySelector("#pagination-setting");
 const paginationLimit = document.querySelector("#pagination-limit");
 const paginationScope = document.querySelector("#pagination-scope");
@@ -455,8 +457,17 @@ function updateControls() {
   splitSetting.hidden = !["full", "scroll-area"].includes(mode.value) || destination.value === "copy";
 }
 
-mode.addEventListener("change", () => { updateControls(); persistSettingsFromControls(); });
-format.addEventListener("change", () => { updateControls(); persistSettingsFromControls(); });
+for (const group of document.querySelectorAll(".choices")) {
+  group.addEventListener("change", () => { updateControls(); persistSettingsFromControls(); });
+}
+captureButton.querySelector("kbd").textContent = navigator.platform.startsWith("Mac") ? "⌘ ↵" : "Ctrl ↵";
+document.addEventListener("keydown", event => {
+  if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey ||
+      event.repeat || event.isComposing || event.defaultPrevented || document.querySelector("dialog[open]") ||
+      event.target.closest?.("input:not([type=radio]):not([type=checkbox]), select, textarea, [contenteditable]")) return;
+  event.preventDefault();
+  captureButton.click();
+});
 captureDelay.addEventListener("change", () => { updateControls(); persistSettingsFromControls(); });
 captureDelaySeconds.addEventListener("change", () => { captureDelaySeconds.value = String(Math.max(1, normalizeCaptureDelay(captureDelaySeconds.value))); persistSettingsFromControls(); });
 paginationLimit.addEventListener("change", persistSettingsFromControls);
