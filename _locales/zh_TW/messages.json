@@ -1,4 +1,7 @@
 {
+  "copied_save_failed": {
+    "message": "已複製到剪貼簿，但檔案儲存失敗。"
+  },
   "horizontal_tools": {
     "message": "切換為橫向工具列"
   },

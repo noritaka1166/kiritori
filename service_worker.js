@@ -8,6 +8,7 @@ import "./i18n.js";
 import { draftStore } from "./draft-store.js";
 import {
   updateCountdownOverlay,
+  updateCopyNotice,
   selectPaginationButton,
   cancelPaginationSelection,
   paginationSnapshot,
@@ -439,6 +440,7 @@ async function startCapture(options, targetTab, requestId) {
     while (true) {
       const result = await handleCapture(options, captureTab, job);
       if (!result.retry) {
+        if (job.notifyCopy) await showCopyNotice(job.tabId, result.message);
         reportCapture(job, { active: false, phase: "completed", cancellable: false, message: result.message });
         return result;
       }
@@ -453,6 +455,12 @@ async function startCapture(options, targetTab, requestId) {
     const cancelled = error?.name === "CaptureCancelled";
     const failureContext = { mode: job.mode, phase: job.phase, currentFrame: job.currentFrame };
     reportCapture(job, { active: false, phase: cancelled ? "cancelled" : "error", cancellable: false, message: explainError(error) });
+    if (!cancelled && job.notifyCopy) {
+      const message = job.copyCompleted
+        ? kiriT("コピーしましたが、ファイルの保存に失敗しました。")
+        : kiriT(describeFailure(error, failureContext.phase).reason);
+      await showCopyNotice(job.tabId, message, true);
+    }
     if (!cancelled) await rememberFailure(error, failureContext);
     throw error;
   } finally {
@@ -534,6 +542,7 @@ async function prepareCaptureTab(tab, options, job) {
   }
   await ensureOffscreenDocument();
   throwIfCancelled(job);
+  await executeInTab(tab.id, updateCopyNotice);
   await executeInTab(tab.id, restoreStaleScrollAreaState);
   throwIfCancelled(job);
 }
@@ -967,6 +976,7 @@ async function finalizeCapture(options, job, state) {
   // HTTP pages without the Clipboard API need a focused extension page.
   const needsEditor = options.preview === false && wantsCopy(options) &&
     !await executeInTab(job.tabId, () => typeof navigator.clipboard?.write === "function");
+  job.notifyCopy = options.preview === false && wantsCopy(options) && !needsEditor;
   if (options.preview !== false || needsEditor) {
     const previewResult = await processCapturePreview(options, job, state);
     if (previewResult?.retry) return previewResult;
@@ -980,6 +990,7 @@ async function finalizeCapture(options, job, state) {
   }
   reportCapture(job, { phase: "saving", cancellable: false });
   const copied = await copyCaptureArtifact(options, artifact, job.tabId, state.copied);
+  job.copyCompleted = copied;
   const saved = await saveCaptureFiles(options, artifact.files, job);
   return {
     message: successMessage(options, saved, copied) +
@@ -1006,6 +1017,11 @@ async function processCapturePreview(options, job, state) {
     const urls = preview.pages ? preview.pages.map((page) => page.url) : [preview.url];
     await offscreenMessage({ type: "release", urls }).catch(() => undefined);
   }
+}
+
+async function showCopyNotice(tabId, message, failed = false) {
+  // Closing the source tab after copying must not turn a success into a failure.
+  await executeInTab(tabId, updateCopyNotice, [message, failed]).catch(() => undefined);
 }
 
 function wantsCopy(options) {

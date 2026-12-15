@@ -1,4 +1,7 @@
 {
+  "copied_save_failed": {
+    "message": "Copied to the clipboard, but saving the file failed."
+  },
   "horizontal_tools": {
     "message": "Switch to horizontal toolbar"
   },

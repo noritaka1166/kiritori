@@ -52,6 +52,8 @@ For full-page or scrollable-area PNG, JPEG, and PDF output, you can split the ed
 
 **Select an element** to highlight a card, image or other element. Click or press Enter to capture its bounding rectangle within the viewport, including any overlapping content. Use ↑ for the parent, ↓ to go back, or Esc to cancel.
 
+When copying without preview, a confirmation appears at the bottom of the source page for three seconds. For Save and copy, it appears after both operations finish.
+
 Keep the source tab or editor focused while copying. If the source page lacks the Clipboard API, the editor opens even when preview is off. No draft is created for this fallback.
 
 ## File names and storage

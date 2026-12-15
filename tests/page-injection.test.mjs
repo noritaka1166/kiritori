@@ -128,3 +128,42 @@ test("Escape and matching popup cancellation remove the element overlay", async 
     assert.equal(picker.window.__kiritoriElementPicker, undefined);
   }
 });
+
+test("copy notices replace each other, expire, and disappear before a new capture", async () => {
+  const hosts = new Set();
+  const timers = new Map();
+  function element() {
+    return {
+      style: {}, content: [], setAttribute(k, v) { this[k] = v; },
+      attachShadow() { return this.shadow = element(); },
+      append(item) { this.content.push(item); },
+      remove() { hosts.delete(this); }
+    };
+  }
+  const context = vm.createContext({
+    document: { createElement: element, documentElement: { append: host => hosts.add(host) } },
+    setTimeout(fn, ms) { timers.set(fn, ms); return fn; },
+    clearTimeout(fn) { timers.delete(fn); },
+    requestAnimationFrame(fn) { fn(); }
+  });
+  const show = vm.runInContext(`(${selection.updateCopyNotice})`, context);
+  await show("Copied");
+  const [host] = hosts;
+  assert.match(host.style.cssText, /pointer-events:none/);
+  const [status] = host.shadow.content;
+  assert.equal(status.role, "status");
+  assert.match(status.content[1], /Copied/);
+  assert.deepEqual([...timers.values()], [3000]);
+  await show("Failed", true);
+  assert.equal(hosts.size, 1);
+  assert.equal([...hosts][0].shadow.content[0].role, "alert");
+  assert.deepEqual([...timers.values()], [5000]);
+  await show();
+  assert.equal(hosts.size, 0);
+  assert.equal(timers.size, 0);
+  await show("Copied");
+  const [expire] = timers.keys();
+  expire();
+  assert.equal(hosts.size, 0);
+  assert.equal(context.__kiriToriCopyNotice, undefined);
+});

@@ -851,3 +851,48 @@ export function selectCaptureElement(jobId, instruction) {
     } catch { cancel(); }
   });
 }
+
+// Called without a message before the next capture, even if its mode changed.
+export async function updateCopyNotice(message, failed = false) {
+  const key = "__kiriToriCopyNotice";
+  const previous = globalThis[key];
+  if (previous) {
+    clearTimeout(previous.timer);
+    previous.host.remove();
+    delete globalThis[key];
+  }
+  if (!message) {
+    if (previous) {
+      // Let the removal reach the compositor before capturing another frame.
+      await new Promise(resolve => {
+        const timer = setTimeout(resolve, 150);
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          clearTimeout(timer);
+          resolve();
+        }));
+      });
+    }
+    return;
+  }
+
+  const host = document.createElement("div");
+  host.style.cssText = "all:initial!important;position:fixed!important;bottom:24px!important;left:50%!important;transform:translateX(-50%)!important;max-width:calc(100vw - 32px)!important;width:max-content!important;z-index:2147483647!important;pointer-events:none!important;";
+  const shadow = host.attachShadow({ mode: "closed" });
+  const notice = document.createElement("div");
+  notice.style.cssText = "display:flex;align-items:center;gap:10px;padding:12px 16px;border:1px solid #ffffff40;border-radius:12px;box-shadow:0 5px 20px #0003;background:#172847;color:white;font:500 14px/1.5 system-ui,sans-serif;overflow-wrap:anywhere;";
+  notice.setAttribute("role", failed ? "alert" : "status");
+  const icon = document.createElement("span");
+  icon.setAttribute("aria-hidden", "true");
+  icon.style.cssText = "flex:none;width:22px;text-align:center;line-height:22px;border-radius:50%;color:#14233c;font-weight:800;";
+  icon.style.background = failed ? "#ffb7ad" : "#7de6c0";
+  icon.textContent = failed ? "!" : "✓";
+  notice.append(icon);
+  shadow.append(notice);
+  document.documentElement.append(host);
+  notice.append("KiriTori · " + message);
+  const timer = setTimeout(() => {
+    host.remove();
+    if (globalThis[key]?.host === host) delete globalThis[key];
+  }, failed ? 5000 : 3000);
+  globalThis[key] = { host, timer };
+}

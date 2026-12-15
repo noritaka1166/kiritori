@@ -1,4 +1,7 @@
 {
+  "copied_save_failed": {
+    "message": "コピーしましたが、ファイルの保存に失敗しました。"
+  },
   "horizontal_tools": {
     "message": "ツールバーを横向きにする"
   },
