@@ -370,6 +370,7 @@ export async function selectElementsToHide(jobId, labels) {
 
 export function cancelManualSelection(jobId) {
   window.__kiritoriManualCancelJob = jobId;
+  if (window.__kiritoriElementPicker?.jobId === jobId) window.__kiritoriElementPicker.cancel();
   if (window.__kiritoriManualHide?.jobId === jobId) void window.__kiritoriManualHide.cancel();
   if (window.__kiritoriScrollSelector?.jobId === jobId) void window.__kiritoriScrollSelector.cancel();
 }
@@ -734,3 +735,119 @@ export function activatePaginationArea(jobId, locator) {
   return true;
 }
 
+
+export function selectCaptureElement(jobId, instruction) {
+  if (window.__kiritoriManualCancelJob === jobId) return null;
+  return new Promise(resolve => {
+    const host = document.createElement("div");
+    host.style.cssText = "all:initial!important;position:fixed!important;inset:0!important;z-index:2147483647!important;pointer-events:none!important";
+    const shadow = host.attachShadow({ mode: "closed" });
+    const glass = document.createElement("div");
+    const box = document.createElement("div");
+    const hint = document.createElement("div");
+    glass.style.cssText = "position:fixed;inset:0;pointer-events:auto;cursor:crosshair";
+    box.style.cssText = "position:fixed;display:none;outline:2px solid #1a73e8;background:#1a73e825;pointer-events:none";
+    hint.style.cssText = "position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#202124;color:white;padding:10px;border-radius:8px;font:14px system-ui;pointer-events:none";
+    hint.textContent = instruction;
+    shadow.append(glass, box, hint);
+    document.documentElement.appendChild(host);
+    const path = [];
+    let target;
+    let port;
+    let timer;
+    let settled = false;
+
+    function pick(event) {
+      glass.style.pointerEvents = "none";
+      const node = document.elementFromPoint(event.clientX, event.clientY);
+      glass.style.pointerEvents = "auto";
+      return node === document.body || node === document.documentElement || node === host ? null : node;
+    }
+
+    function highlight() {
+      box.style.display = "none";
+      if (!target?.isConnected) return null;
+      const rect = target.getBoundingClientRect();
+      const viewportWidth = document.documentElement.clientWidth;
+      const viewportHeight = document.documentElement.clientHeight;
+      const x = Math.max(0, Math.floor(rect.left));
+      const y = Math.max(0, Math.floor(rect.top));
+      const width = Math.min(viewportWidth, Math.ceil(rect.right)) - x;
+      const height = Math.min(viewportHeight, Math.ceil(rect.bottom)) - y;
+      if (width <= 0 || height <= 0) return null;
+      Object.assign(box.style, { display: "block", left: x+"px", top: y+"px", width: width+"px", height: height+"px" });
+      return { region: { x, y, width, height }, viewportWidth, viewportHeight };
+    }
+
+    function finish(result) {
+      if (settled) return;
+      settled = true;
+      clearInterval(timer);
+      port?.disconnect();
+      window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("scroll", reset, true);
+      window.removeEventListener("resize", reset);
+      host.remove();
+      delete window.__kiritoriElementPicker;
+      if (!result) return resolve(null);
+      const fallback = setTimeout(resolve, 300, result);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        clearTimeout(fallback);
+        resolve(result);
+      }));
+    }
+
+    function reset() {
+      path.length = 0;
+      target = null;
+      highlight();
+    }
+
+    function onKey(event) {
+      if (!["Escape", "Enter", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (event.key === "Escape") return finish(null);
+      if (event.key === "Enter") {
+        const result = highlight();
+        if (result) finish(result);
+        return;
+      }
+      const parent = target?.parentElement;
+      if (event.key === "ArrowUp" && parent && parent !== document.body && parent !== document.documentElement) {
+        path.push(target);
+        target = parent;
+      } else if (event.key === "ArrowDown" && path.length) {
+        target = path.pop();
+      }
+      highlight();
+    }
+
+    glass.addEventListener("mousemove", event => {
+      path.length = 0;
+      target = pick(event);
+      highlight();
+    });
+    glass.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      const hit = pick(event);
+      if (!path.length || path[0] !== hit) target = hit;
+      const result = highlight();
+      if (result) finish(result);
+    });
+    window.addEventListener("keydown", onKey, true);
+    window.addEventListener("scroll", reset, true);
+    window.addEventListener("resize", reset);
+    const cancel = () => finish(null);
+    window.__kiritoriElementPicker = { jobId, cancel };
+    try {
+      port = chrome.runtime.connect({ name: "kiritori-selector" });
+      port.onDisconnect.addListener(cancel);
+      port.postMessage({ type: "hello", jobId });
+      timer = setInterval(() => {
+        try { port.postMessage({ type: "heartbeat" }); } catch { cancel(); }
+      }, 20_000);
+    } catch { cancel(); }
+  });
+}

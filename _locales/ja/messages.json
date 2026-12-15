@@ -1,4 +1,16 @@
 {
+  "element_mode": {
+    "message": "要素を選択"
+  },
+  "element_menu": {
+    "message": "要素を選択して撮影"
+  },
+  "element_description": {
+    "message": "要素をクリックして、画面内に見えている部分を撮影します。"
+  },
+  "element_hint": {
+    "message": "クリックで撮影 · ↑で親要素 · ↓で戻る · Escでキャンセル"
+  },
   "m_0104628a4f37ac21": {
     "message": "ページの内容は外部へ送信しません。"
   },

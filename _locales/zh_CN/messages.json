@@ -1,4 +1,16 @@
 {
+  "element_mode": {
+    "message": "选择元素"
+  },
+  "element_menu": {
+    "message": "选择元素并截图"
+  },
+  "element_description": {
+    "message": "点击元素截取屏幕内可见的部分。"
+  },
+  "element_hint": {
+    "message": "点击截图 · ↑ 父元素 · ↓ 返回 · Esc 取消"
+  },
   "m_0104628a4f37ac21": {
     "message": "页面内容不会发送到外部。"
   },

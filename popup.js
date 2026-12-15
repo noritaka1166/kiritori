@@ -168,7 +168,7 @@ async function refreshFailures() {
     failureHistory.hidden = failures.length === 0;
     failureCount.textContent = kiriT("$1件", failures.length);
     failureStatus.textContent = "";
-    const modes = { viewport: kiriT("表示中の範囲"), region: kiriT("選択範囲"), full: kiriT("ページ全体"), "scroll-area": kiriT("スクロール領域"), pagination: kiriT("ページ送りをしながら撮影") };
+    const modes = { viewport: kiriT("表示中の範囲"), region: kiriT("選択範囲"), element: kiriT("要素を選択"), full: kiriT("ページ全体"), "scroll-area": kiriT("スクロール領域"), pagination: kiriT("ページ送りをしながら撮影") };
     const phases = { preparing: kiriT("準備中"), countdown: kiriT("撮影待機中"), selecting: kiriT("要素選択中"), capturing: kiriT("撮影中"), processing: kiriT("画像処理中"), editing: kiriT("編集中"), saving: kiriT("出力中") };
     for (const failure of failures) {
       const item = document.createElement("li");
@@ -324,7 +324,7 @@ function applySettings(captureSettings) {
 
 function applySavedSettings(captureSettings) {
   const settings = { ...defaults, ...captureSettings };
-  setSelectValueIfValid(mode, settings.mode, ["viewport", "region", "full", "scroll-area", "pagination"]);
+  setSelectValueIfValid(mode, settings.mode, ["viewport", "region", "element", "full", "scroll-area", "pagination"]);
   format.value = selectValue(settings.format, ["png", "jpeg", "pdf"], defaults.format);
   const delay = normalizeCaptureDelay(settings.captureDelay);
   captureDelay.value = [0, 3, 5].includes(delay) ? String(delay) : "custom";
@@ -416,6 +416,7 @@ function updateControls() {
   const modeDescriptions = {
     viewport: "今画面に表示されている部分を撮影します。",
     region: "画面上で選んだ範囲を撮影します。",
+    element: "要素をクリックして、画面内に見えている部分を撮影します。",
     full: "ページ全体を縦にスクロールして撮影します。",
     "scroll-area": "表など、ページ内で個別にスクロールする領域を撮影します。",
     pagination: "次のページに進みながら複数ページを撮影します。"

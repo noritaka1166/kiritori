@@ -1,4 +1,16 @@
 {
+  "element_mode": {
+    "message": "Select an element"
+  },
+  "element_menu": {
+    "message": "Capture an element"
+  },
+  "element_description": {
+    "message": "Click an element to capture its visible portion."
+  },
+  "element_hint": {
+    "message": "Click to capture · ↑ Parent · ↓ Back · Esc Cancel"
+  },
   "m_0104628a4f37ac21": {
     "message": "Page content never leaves your device."
   },

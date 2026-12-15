@@ -1,4 +1,16 @@
 {
+  "element_mode": {
+    "message": "選取元素"
+  },
+  "element_menu": {
+    "message": "選取元素並截圖"
+  },
+  "element_description": {
+    "message": "點選元素擷取畫面中可見的部分。"
+  },
+  "element_hint": {
+    "message": "點選截圖 · ↑ 父元素 · ↓ 返回 · Esc 取消"
+  },
   "m_0104628a4f37ac21": {
     "message": "頁面內容不會發送到外部。"
   },

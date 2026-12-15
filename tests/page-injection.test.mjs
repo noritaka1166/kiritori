@@ -68,3 +68,63 @@ test("scroll-area operations ignore absent or unrelated capture state", () => {
   assert.equal(inject(capture.restoreScrollableArea, { window }, "other"), false);
   assert.equal(window.__kiritoriScrollCapture.jobId, "one");
 });
+
+function elementPicker() {
+  const listeners = {};
+  const window = {
+    addEventListener(name, fn) { listeners[name] = fn; },
+    removeEventListener(name) { delete listeners[name]; }
+  };
+  let removed = false;
+  const parentElement = { isConnected: true, getBoundingClientRect: () => ({ left: -7, top: 10.4, right: 830, bottom: 625 }) };
+  const child = { isConnected: true, parentElement, getBoundingClientRect: () => ({ left: 10.3, top: 20, right: 50.2, bottom: 40 }) };
+  const document = {
+    documentElement: { clientWidth: 800, clientHeight: 600, appendChild() {} },
+    elementFromPoint: () => child,
+    createElement: () => ({
+      style: {}, attachShadow: () => ({ append() {} }),
+      addEventListener: window.addEventListener,
+      remove() { removed = true; }
+    })
+  };
+  const port = { postMessage() {}, disconnect() {}, onDisconnect: { addListener() {} } };
+  const result = inject(selection.selectCaptureElement, {
+    window, document, chrome: { runtime: { connect: () => port } },
+    requestAnimationFrame: fn => fn(), setTimeout, clearTimeout, setInterval, clearInterval
+  }, "job", "Select");
+  const event = { preventDefault() {}, stopPropagation() {}, stopImmediatePropagation() {} };
+  listeners.mousemove(event);
+  return { result, window, listeners, key: key => listeners.keydown({ ...event, key }), click: () => listeners.click(event), removed: () => removed };
+}
+
+test("element click captures the selected parent clipped to the viewport", async () => {
+  const picker = elementPicker();
+  picker.key("ArrowUp");
+  picker.click();
+  const result = await picker.result;
+  assert.deepEqual({ ...result.region }, { x: 0, y: 10, width: 800, height: 590 });
+  assert.ok(picker.removed());
+  assert.equal(picker.listeners.keydown, undefined);
+});
+
+test("ArrowDown returns to the child and Enter rounds out fractional bounds", async () => {
+  const picker = elementPicker();
+  picker.key("ArrowUp");
+  picker.key("ArrowDown");
+  picker.key("Enter");
+  assert.deepEqual({ ...(await picker.result).region }, { x: 10, y: 20, width: 41, height: 20 });
+});
+
+test("Escape and matching popup cancellation remove the element overlay", async () => {
+  for (const escape of [true, false]) {
+    const picker = elementPicker();
+    const cancel = id => inject(selection.cancelManualSelection, { window: picker.window }, id);
+    cancel("other");
+    assert.ok(!picker.removed());
+    if (escape) picker.key("Escape");
+    else cancel("job");
+    assert.equal(await picker.result, null);
+    assert.ok(picker.removed());
+    assert.equal(picker.window.__kiritoriElementPicker, undefined);
+  }
+});

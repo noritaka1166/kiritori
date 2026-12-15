@@ -10,6 +10,7 @@ import {
   paginationSnapshot,
   clickPaginationButton,
   readPageInfo,
+  selectCaptureElement,
   selectElementsToHide,
   cancelManualSelection,
   restoreStaleScrollAreaState,
@@ -295,6 +296,12 @@ function registerContextMenus() {
       contexts: ["all"]
     });
     chrome.contextMenus.create({
+      id: "local-capture-element",
+      parentId: "local-capture-root",
+      title: kiriT("要素を選択して撮影"),
+      contexts: ["all"]
+    });
+    chrome.contextMenus.create({
       id: "local-capture-full",
       parentId: "local-capture-root",
       title: kiriT("ページ全体を撮影"),
@@ -321,6 +328,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   const modeByMenuId = {
     "local-capture-viewport": "viewport",
     "local-capture-region": "region",
+    "local-capture-element": "element",
     "local-capture-full": "full",
     "local-capture-scroll-area": "scroll-area",
     "local-capture-pagination": "pagination"
@@ -390,6 +398,7 @@ function captureStatusDescription(job) {
 }
 
 function selectionStatusDescription(job) {
+  if (job.selectionKind === "element") return kiriT("要素選択中");
   if (job.mode === "scroll-area" && job.selectionKind === "scroll-area") return kiriT("スクロール領域を選択中");
   return kiriT("隠す要素を選択中");
 }
@@ -472,7 +481,7 @@ async function handleCapture(options, targetTab, job) {
 }
 
 function validateCaptureOptions(options) {
-  if (!options || !["viewport", "region", "full", "scroll-area", "pagination"].includes(options.mode)) {
+  if (!options || !["viewport", "region", "element", "full", "scroll-area", "pagination"].includes(options.mode)) {
     throw new Error("撮影範囲を選び直してください。");
   }
   if (!["png", "jpeg", "pdf"].includes(options.format)) {
@@ -904,6 +913,16 @@ async function captureViewportOrRegion(tab, options, job, state) {
     const region = await executeInTab(tab.id, selectRegion, [kiriT("ドラッグして範囲を選択 · Escでキャンセル")]);
     if (!region) throw createCaptureCancelled("範囲選択をキャンセルしました。");
     state.meta.region = region;
+  } else if (options.mode === "element") {
+    reportCapture(job, { phase: "selecting", selectionKind: "element", cancellable: true });
+    throwIfCancelled(job);
+    const selection = await executeInTab(tab.id, selectCaptureElement, [
+      job.id, kiriT("クリックで撮影 · ↑で親要素 · ↓で戻る · Escでキャンセル")
+    ]);
+    throwIfCancelled(job);
+    if (!selection) throw createCaptureCancelled("範囲選択をキャンセルしました。");
+    state.meta = { ...page, ...selection, mode: "region" };
+    reportCapture(job, { phase: "capturing", selectionKind: null, cancellable: false });
   }
   options.fileStem = makeFileStem(state.meta, options.filenamePattern);
   await offscreenMessage({ type: "begin", meta: state.meta, options });
@@ -1311,7 +1330,7 @@ async function rememberFailure(error, context = {}) {
   const details = describeFailure(error, context.phase);
   const failure = {
     time: new Date().toISOString(),
-    mode: ["viewport", "region", "full", "scroll-area", "pagination"].includes(context.mode) ? context.mode : null,
+    mode: ["viewport", "region", "element", "full", "scroll-area", "pagination"].includes(context.mode) ? context.mode : null,
     phase: ["preparing", "countdown", "selecting", "capturing", "processing", "editing", "saving"].includes(context.phase) ? context.phase : null,
     currentFrame: Number.isInteger(context.currentFrame) && context.currentFrame > 0 ? context.currentFrame : 0,
     ...details

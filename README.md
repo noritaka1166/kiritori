@@ -44,6 +44,8 @@ Use the page context menu to choose a capture mode, including paginated capture,
 
 For full-page or scrollable-area PNG, JPEG, and PDF output, you can split the edited image by screen height. PNG and JPEG produce numbered files; PDF produces multiple pages. Set the capture limit from 1 to 200 screens (default 80); reaching it outputs the portion captured. The limits of 80 million pixels and 32,000 pixels on either side still apply, including when split output is selected. Some browser-internal pages and Chrome Web Store pages cannot be captured.
 
+**Select an element** to highlight a card, image or other element. Click or press Enter to capture its bounding rectangle within the viewport, including any overlapping content. Use ↑ for the parent, ↓ to go back, or Esc to cancel.
+
 ## File names and storage
 
 Choose the order of the date, site name, and page title for file names. The site name is the domain and the timestamp uses local time. Files can be saved in a relative folder under Chrome's Downloads directory, such as `Screenshots/Research`. Change the location of Downloads in Chrome's settings.
