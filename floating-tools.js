@@ -162,7 +162,7 @@ export function attachFloatingTools(panel) {
     const button = event.target.closest(".toolbar button");
     if (!button || button.disabled) return;
     tip.textContent = button.textContent.trim();
-    const key = button.dataset.tool && button.getAttribute("aria-keyshortcuts");
+    const key = button.dataset.shortcut;
     if (key) {
       const shortcut = document.createElement("span");
       shortcut.textContent = kiriT("ショートカット");

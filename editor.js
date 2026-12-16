@@ -52,7 +52,7 @@ const mosaicBlockLabel = document.querySelector("#mosaic-block-label");
 const inlineText = document.querySelector("#inline-text");
 const undoButton = document.querySelector("#undo");
 const redoButton = document.querySelector("#redo");
-const isMac = /Mac|iPhone|iPad/.test(navigator.userAgentData?.platform || navigator.platform || "");
+const isMac = /Mac|iPhone|iPad/i.test(navigator.userAgentData?.platform || navigator.platform || "");
 document.querySelector("#undo-shortcut").textContent = isMac ? "⌘Z" : "Ctrl+Z";
 document.querySelector("#redo-shortcut").textContent = isMac ? "⇧⌘Z" : "Ctrl+Shift+Z";
 const resetButton = document.querySelector("#reset");
@@ -832,7 +832,7 @@ canvas.addEventListener("pointerup", (event) => {
 });
 canvas.addEventListener("pointercancel", () => { drag = null; cancelDragPreview(); clearOverlay(); if (sourceImage) renderObjectSelection(currentState()); });
 
-const shortcuts = attachShortcutSettings(toolButtons);
+const shortcuts = attachShortcutSettings(toolButtons, isMac);
 for (const button of toolButtons) {
   button.addEventListener("click", () => selectTool(button.dataset.tool));
 }
@@ -919,7 +919,7 @@ resetButton.addEventListener("click", () => {
 
 document.addEventListener("keydown", (event) => {
   if (document.querySelector("dialog[open]")) return;
-  if (event.isComposing || event.key === "Process" || event.altKey || (!event.metaKey && !event.ctrlKey) || event.target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+  if (event.defaultPrevented || event.isComposing || event.key === "Process" || event.altKey || (!event.metaKey && !event.ctrlKey) || event.target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
   const key = event.key.toLowerCase();
   let direction = null;
   if (key === "z") direction = event.shiftKey ? "redo" : "undo";

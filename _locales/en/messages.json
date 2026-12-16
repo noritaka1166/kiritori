@@ -6,7 +6,10 @@
     "message": "Shortcut"
   },
   "shortcut_help": {
-    "message": "Choose one letter or digit per tool. Settings are saved on this device."
+    "message": "Select a field and press a key. Try ⌘, Ctrl, Alt or Shift combinations, or F1–F24. Delete clears a binding. The OS or browser may intercept Fn and other keys."
+  },
+  "shortcut_invalid": {
+    "message": "This key is unavailable. Try another key."
   },
   "shortcut_reset": {
     "message": "Restore defaults"

@@ -6,7 +6,10 @@
     "message": "快速鍵"
   },
   "shortcut_help": {
-    "message": "每個工具可選擇一個字母或數字。設定儲存在此裝置。"
+    "message": "選取欄位後按鍵。支援 ⌘、Ctrl、Alt、Shift 組合鍵及 F1–F24。按 Delete 清除。系統或瀏覽器可能會攔截 Fn 等按鍵。"
+  },
+  "shortcut_invalid": {
+    "message": "此按鍵無法使用，請按其他鍵。"
   },
   "shortcut_reset": {
     "message": "還原預設值"

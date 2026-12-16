@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { editorCommand, shiftCrop, toolKeys, duplicateKeys, readBindings } from "../editor-shortcuts.js";
+import { editorCommand, shiftCrop, toolKeys, duplicateKeys, readBindings, shortcutKey, displayKey } from "../editor-shortcuts.js";
 
 test("ツールのキーは重複せず、英字の大小にかかわらず切り替えられる", () => {
   for (const [tool, key] of Object.entries(toolKeys)) {
@@ -47,4 +47,25 @@ test("設定が破損した場合と重複した場合は既定値に戻す", ()
   assert.deepEqual([...duplicateKeys(invalid)], ["V"]);
   assert.deepEqual(readBindings(JSON.stringify(invalid)), toolKeys);
   assert.deepEqual(readBindings("{"), toolKeys);
+});
+
+test("修飾キーとファンクションキーの登録と実行で同じ表記を使う", () => {
+  const event = { key: "K", metaKey: true, shiftKey: true };
+  const combo = shortcutKey(event);
+  assert.equal(combo, "Shift+Meta+K");
+  assert.equal(displayKey(combo, true), "⇧⌘K");
+  const saved = readBindings(JSON.stringify({ crop: combo, select: "F24", rect: "Fn+F8" }));
+  assert.deepEqual(editorCommand(event, saved), { tool: "crop" });
+  assert.deepEqual(editorCommand({ key: "F24" }, saved), { tool: "select" });
+  assert.deepEqual(editorCommand({ key: "F8", getModifierState: m => m === "Fn" }, saved), { tool: "rect" });
+  assert.equal(editorCommand({ key: "F8" }, saved), undefined);
+  assert.equal(shortcutKey({ key: "√", code: "KeyV", altKey: true }), "Alt+V");
+});
+
+test("取り消し・やり直しと修飾キー単独を割り当てない", () => {
+  for (const key of ["Meta", "Control", "Fn", "F25", "Tab", "Delete", "ArrowLeft"]) {
+    assert.equal(shortcutKey({ key }), "");
+  }
+  assert.equal(shortcutKey({ key: "z", ctrlKey: true }), "");
+  assert.equal(shortcutKey({ key: "Z", metaKey: true, shiftKey: true }), "");
 });

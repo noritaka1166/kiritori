@@ -6,7 +6,10 @@
     "message": "快捷键"
   },
   "shortcut_help": {
-    "message": "每个工具可选择一个字母或数字。设置保存在本机。"
+    "message": "选择输入框后按键。支持 ⌘、Ctrl、Alt、Shift 组合键及 F1–F24。按 Delete 清除。系统或浏览器可能会拦截 Fn 等按键。"
+  },
+  "shortcut_invalid": {
+    "message": "此按键不可用，请按其他键。"
   },
   "shortcut_reset": {
     "message": "恢复默认设置"
