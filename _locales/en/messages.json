@@ -1,4 +1,25 @@
 {
+  "shortcut_settings": {
+    "message": "Keyboard shortcuts"
+  },
+  "shortcut_label": {
+    "message": "Shortcut"
+  },
+  "shortcut_help": {
+    "message": "Choose one letter or digit per tool. Settings are saved on this device."
+  },
+  "shortcut_reset": {
+    "message": "Restore defaults"
+  },
+  "shortcut_none": {
+    "message": "None"
+  },
+  "shortcut_duplicate": {
+    "message": "Duplicate keys ($1)."
+  },
+  "nudge_hint": {
+    "message": "Move 1 px with the arrow keys or 10 px with Shift + arrows."
+  },
   "interface_theme": {
     "message": "Appearance"
   },

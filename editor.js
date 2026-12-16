@@ -1,3 +1,4 @@
+import { editorCommand, shiftCrop, attachShortcutSettings } from "./editor-shortcuts.js";
 import { writeClipboardPng } from "./image-clipboard.js";
 import { attachFloatingTools } from "./floating-tools.js";
 import { appendHistory, navigateHistoryStacks, historyForDraft } from "./editor-history.js";
@@ -285,6 +286,9 @@ function selectTool(next) {
   updateToolSettings(true);
   hint.textContent = "";
   toolGuide.textContent = labels[tool];
+  if (tool === "select" || tool === "crop") {
+    toolGuide.textContent += " " + kiriT("矢印キーで1px、Shift＋矢印キーで10px移動します。");
+  }
   if (sourceImage) renderObjectSelection(currentState());
 }
 
@@ -828,7 +832,51 @@ canvas.addEventListener("pointerup", (event) => {
 });
 canvas.addEventListener("pointercancel", () => { drag = null; cancelDragPreview(); clearOverlay(); if (sourceImage) renderObjectSelection(currentState()); });
 
-for (const button of toolButtons) button.addEventListener("click", () => selectTool(button.dataset.tool));
+const shortcuts = attachShortcutSettings(toolButtons);
+for (const button of toolButtons) {
+  button.addEventListener("click", () => selectTool(button.dataset.tool));
+}
+
+let lastNudge;
+document.addEventListener("keydown", event => {
+  if (!history.length || terminal || submitted || drag || inlineEdit || document.querySelector("dialog[open]")) return;
+  const command = editorCommand(event, shortcuts);
+  if (!command) return;
+  if (command.tool) {
+    event.preventDefault();
+    selectTool(command.tool);
+    workspace.focus({ preventScroll: true });
+    return;
+  }
+  const state = currentState();
+  const item = selectedObject(state);
+  if (command.remove) {
+    if (!item) return;
+    event.preventDefault();
+    objectDelete.click();
+    return;
+  }
+  let next;
+  if (item) {
+    next = movedObjectState({ base: state, index: selectedIndex, start: { x: 0, y: 0 }, handle: "move" }, command);
+  } else if (tool === "crop") {
+    const crop = shiftCrop(state.crop, command, sourceImage);
+    if (!crop && state.crop.width === sourceImage.naturalWidth && state.crop.height === sourceImage.naturalHeight) return;
+    event.preventDefault();
+    if (!crop) return;
+    next = { ...state, crop };
+  } else return;
+  event.preventDefault();
+  // Keep one undo step for a held key, even when the step size changes.
+  if (event.repeat && lastNudge?.state === state && lastNudge.key === event.key &&
+      lastNudge.index === selectedIndex && lastNudge.tool === tool) history.pop();
+  addState(next);
+  lastNudge = { state: next, key: event.key, index: selectedIndex, tool };
+});
+document.addEventListener("keyup", event => {
+  if (event.key === lastNudge?.key) lastNudge = null;
+});
+window.addEventListener("blur", () => { lastNudge = null; });
 toolsPanel.addEventListener("keydown", event => {
   const index = toolButtons.indexOf(event.target);
   if (index < 0 || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
@@ -870,6 +918,7 @@ resetButton.addEventListener("click", () => {
 });
 
 document.addEventListener("keydown", (event) => {
+  if (document.querySelector("dialog[open]")) return;
   if (event.isComposing || event.key === "Process" || event.altKey || (!event.metaKey && !event.ctrlKey) || event.target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
   const key = event.key.toLowerCase();
   let direction = null;
@@ -933,6 +982,7 @@ function deselectObject() {
 
 objectDeselect.addEventListener("click", deselectObject);
 document.addEventListener("keydown", (event) => {
+  if (document.querySelector("dialog[open]")) return;
   if (event.key !== "Escape" || event.isComposing || tool !== "select" || selectedIndex === null || submitted || terminal) return;
   event.preventDefault();
   deselectObject();

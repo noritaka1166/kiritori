@@ -1,4 +1,25 @@
 {
+  "shortcut_settings": {
+    "message": "ショートカット設定"
+  },
+  "shortcut_label": {
+    "message": "ショートカット"
+  },
+  "shortcut_help": {
+    "message": "ツールごとに英数字を1つ選べます。設定はこの端末に保存されます。"
+  },
+  "shortcut_reset": {
+    "message": "初期設定に戻す"
+  },
+  "shortcut_none": {
+    "message": "割り当てなし"
+  },
+  "shortcut_duplicate": {
+    "message": "キーが重複しています（$1）。"
+  },
+  "nudge_hint": {
+    "message": "矢印キーで1px、Shift＋矢印キーで10px移動します。"
+  },
   "interface_theme": {
     "message": "表示テーマ"
   },

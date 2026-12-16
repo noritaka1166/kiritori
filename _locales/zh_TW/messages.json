@@ -1,4 +1,25 @@
 {
+  "shortcut_settings": {
+    "message": "快速鍵設定"
+  },
+  "shortcut_label": {
+    "message": "快速鍵"
+  },
+  "shortcut_help": {
+    "message": "每個工具可選擇一個字母或數字。設定儲存在此裝置。"
+  },
+  "shortcut_reset": {
+    "message": "還原預設值"
+  },
+  "shortcut_none": {
+    "message": "未指派"
+  },
+  "shortcut_duplicate": {
+    "message": "按鍵重複（$1）。"
+  },
+  "nudge_hint": {
+    "message": "方向鍵移動 1 像素，Shift + 方向鍵移動 10 像素。"
+  },
   "interface_theme": {
     "message": "外觀"
   },

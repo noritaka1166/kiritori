@@ -162,8 +162,19 @@ export function attachFloatingTools(panel) {
     const button = event.target.closest(".toolbar button");
     if (!button || button.disabled) return;
     tip.textContent = button.textContent.trim();
+    const key = button.dataset.tool && button.getAttribute("aria-keyshortcuts");
+    if (key) {
+      const shortcut = document.createElement("span");
+      shortcut.textContent = kiriT("ショートカット");
+      const badge = document.createElement("kbd");
+      badge.textContent = key;
+      shortcut.append(badge);
+      tip.append(shortcut);
+    }
     if (settings.hidden && button === active()) {
-      tip.textContent += " · " + settings.querySelector("#tool-guide").textContent;
+      const guide = document.createElement("div");
+      guide.textContent = settings.querySelector("#tool-guide").textContent;
+      tip.append(guide);
     }
     tip.hidden = false;
     const box = button.getBoundingClientRect();

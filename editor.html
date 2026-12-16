@@ -29,6 +29,12 @@
         </button>
       </div>
       <div class="actions">
+        <button id="shortcut-open" type="button" title="ショートカット設定" aria-label="ショートカット設定" aria-haspopup="dialog">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <rect x="2" y="5" width="20" height="14" rx="3"/>
+            <path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8"/>
+          </svg>
+        </button>
         <button id="retake" type="button" title="撮り直す" disabled>
           <svg class="" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/></svg><span>撮り直す</span>
         </button>
@@ -42,6 +48,19 @@
         </button>
       </div>
     </header>
+    <dialog id="shortcut-dialog" aria-labelledby="shortcut-title" aria-describedby="shortcut-help">
+      <form id="shortcut-form">
+        <h2 id="shortcut-title">ショートカット設定</h2>
+        <p id="shortcut-help">ツールごとに英数字を1つ選べます。設定はこの端末に保存されます。</p>
+        <div id="shortcut-list"></div>
+        <p id="shortcut-error" role="alert" hidden></p>
+        <div class="shortcut-actions">
+          <button type="button" id="shortcut-reset">初期設定に戻す</button>
+          <button type="button" id="shortcut-cancel">キャンセル</button>
+          <button type="submit" class="primary" id="shortcut-save">保存</button>
+        </div>
+      </form>
+    </dialog>
     <main>
       <output id="hint" class="hint" aria-live="polite">画像を読み込んでいます…</output>
       <aside id="tools-panel" aria-label="編集ツール">
@@ -125,7 +144,7 @@
             <label id="object-length-label">長さ <input id="object-length" type="number" min="4" max="100000" step="1"></label>
             <label id="object-text-label" class="object-text">文字 <input id="object-text" type="text" maxlength="200"></label>
             <button id="object-deselect" type="button">選択解除</button>
-            <button id="object-delete" type="button">選択した要素を削除</button>
+            <button id="object-delete" type="button" aria-keyshortcuts="Delete Backspace">選択した要素を削除 <kbd>Del</kbd></button>
           </section>
         </section>
       </aside>
