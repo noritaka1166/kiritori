@@ -243,7 +243,10 @@
     "message": "This preset name is taken."
   },
   "presets_delete": {
-    "message": "Delete “$1”?"
+    "message": "Delete the capture preset “$1”?"
+  },
+  "preset_delete_note": {
+    "message": "Your current capture settings will stay the same."
   },
   "copied_save_failed": {
     "message": "Copied to the clipboard, but saving the file failed."

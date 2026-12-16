@@ -296,6 +296,14 @@
         </div>
       </form>
     </dialog>
+    <dialog id="preset-delete-dialog" aria-labelledby="preset-delete-title" aria-describedby="preset-delete-note">
+      <h2 id="preset-delete-title"></h2>
+      <p id="preset-delete-note">現在の撮影設定は変わりません。</p>
+      <form method="dialog" class="dialog-actions">
+        <button value="cancel" autofocus>キャンセル</button>
+        <button value="delete" id="preset-delete-confirm">削除</button>
+      </form>
+    </dialog>
     <dialog id="draft-clear-dialog" aria-labelledby="draft-clear-title" aria-describedby="draft-clear-description">
       <h2 id="draft-clear-title">下書きをすべて削除しますか？</h2>
       <p id="draft-clear-description">保存された下書きはすべて削除され、復元できません。</p>

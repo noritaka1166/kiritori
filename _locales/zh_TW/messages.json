@@ -243,7 +243,10 @@
     "message": "預設名稱已存在。"
   },
   "presets_delete": {
-    "message": "刪除「$1」？"
+    "message": "要刪除截圖預設「$1」嗎？"
+  },
+  "preset_delete_note": {
+    "message": "目前的截圖設定不會改變。"
   },
   "copied_save_failed": {
     "message": "已複製到剪貼簿，但檔案儲存失敗。"

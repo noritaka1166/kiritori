@@ -243,7 +243,10 @@
     "message": "同じ名前のプリセットがあります。"
   },
   "presets_delete": {
-    "message": "「$1」を削除しますか？"
+    "message": "撮影プリセット「$1」を削除しますか？"
+  },
+  "preset_delete_note": {
+    "message": "現在の撮影設定は変わりません。"
   },
   "copied_save_failed": {
     "message": "コピーしましたが、ファイルの保存に失敗しました。"

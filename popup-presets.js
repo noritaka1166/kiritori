@@ -27,6 +27,7 @@ export function createPresetControls(storage, read, apply, valid) {
   const name = document.querySelector("#preset-name");
   const save = document.querySelector("#preset-save");
   const remove = document.querySelector("#preset-delete");
+  const confirmation = document.querySelector("#preset-delete-dialog");
   const error = document.querySelector("#preset-error");
   let items = [];
   let busy = false;
@@ -105,9 +106,13 @@ export function createPresetControls(storage, read, apply, valid) {
   });
   remove.addEventListener("click", () => {
     const item = items.find(item => item.id === target.value);
-    if (item && confirm(kiriT("「$1」を削除しますか？", item.name))) {
-      void commit(items.filter(other => other !== item));
-    }
+    if (!item || busy) return;
+    document.querySelector("#preset-delete-title").textContent = kiriT("撮影プリセット「$1」を削除しますか？", item.name);
+    confirmation.returnValue = "";
+    confirmation.addEventListener("close", () => {
+      if (confirmation.returnValue === "delete") void commit(items.filter(other => other !== item));
+    }, { once: true });
+    confirmation.showModal();
   });
   return { load, sync };
 }

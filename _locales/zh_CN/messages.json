@@ -243,7 +243,10 @@
     "message": "预设名称已存在。"
   },
   "presets_delete": {
-    "message": "删除“$1”？"
+    "message": "要删除截图预设“$1”吗？"
+  },
+  "preset_delete_note": {
+    "message": "当前截图设置不会改变。"
   },
   "copied_save_failed": {
     "message": "已复制到剪贴板，但文件保存失败。"

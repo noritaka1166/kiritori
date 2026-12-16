@@ -83,13 +83,13 @@ output[aria-live="polite"] { display: block; }
 .draft-row .draft-open { border-color: #91b5f7; color: #185abc; }
 .draft-row .draft-remove { border-color: transparent; background: transparent; color: #68788f; }
 .draft-row .draft-remove:hover { background: #fff2f0; color: #a3221a; }
-:is(#draft-clear-dialog, #preset-dialog, #reset-dialog, #summary-dialog) { width: min(310px, calc(100% - 32px)); padding: 18px; border: 1px solid #8191aa; border-radius: 12px; color: #1e293b; box-shadow: 0 8px 24px #233d6a33; }
-:is(#draft-clear-dialog, #preset-dialog, #reset-dialog, #summary-dialog)::backdrop { background: #10182880; }
-:is(#draft-clear-dialog, #preset-dialog, #reset-dialog, #summary-dialog) h2 { margin: 0; font-size: 15px; }
-:is(#draft-clear-dialog, #preset-dialog, #reset-dialog, #summary-dialog) p { color: #52647c; font-size: 13px; line-height: 1.5; }
+:is(#draft-clear-dialog, #preset-dialog, #reset-dialog, #summary-dialog, #preset-delete-dialog) { width: min(310px, calc(100% - 32px)); padding: 18px; border: 1px solid #8191aa; border-radius: 12px; color: #1e293b; box-shadow: 0 8px 24px #233d6a33; }
+:is(#draft-clear-dialog, #preset-dialog, #reset-dialog, #summary-dialog, #preset-delete-dialog)::backdrop { background: #10182880; }
+:is(#draft-clear-dialog, #preset-dialog, #reset-dialog, #summary-dialog, #preset-delete-dialog) h2 { margin: 0; font-size: 15px; }
+:is(#draft-clear-dialog, #preset-dialog, #reset-dialog, #summary-dialog, #preset-delete-dialog) p { color: #52647c; font-size: 13px; line-height: 1.5; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .dialog-actions button { min-height: 34px; padding: 6px 10px; border: 1px solid #d0d9e7; background: #fff; color: #37527a; }
-.dialog-actions #draft-clear-confirm { border-color: #b3261e; background: #b3261e; color: #fff; }
+.dialog-actions #draft-clear-confirm, .dialog-actions #preset-delete-confirm { border-color: #b3261e; background: #b3261e; color: #fff; }
 .dialog-actions button:disabled { opacity: .6; }
 
 .capture-availability:not([hidden]) { margin-bottom: 12px; padding: 10px 12px; border: 1px solid #e6c68d; border-radius: 9px; background: #fff8e8; color: #714c10; font-size: 13px; line-height: 1.45; }
@@ -164,3 +164,5 @@ label[for="capture-delay"] { display: inline-block; width: 43%; vertical-align: 
 #summary-details { display:grid; grid-template-columns: auto 1fr; gap: 10px; font-size: 13px; }
 #summary-details dd { margin: 0; overflow-wrap: anywhere; font-weight: 650; }
 #status:empty { display:none; }
+
+#preset-delete-title { overflow-wrap: anywhere; line-height: 1.5; }
