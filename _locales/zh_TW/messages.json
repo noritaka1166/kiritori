@@ -1,4 +1,22 @@
 {
+  "key_conflict": {
+    "message": "$1 與$2衝突，請按其他鍵。"
+  },
+  "key_disabled": {
+    "message": "已停用衝突的快速鍵（$1）。"
+  },
+  "key_capture": {
+    "message": "截圖快速鍵"
+  },
+  "key_history": {
+    "message": "復原或重做"
+  },
+  "key_clipboard": {
+    "message": "複製等編輯操作"
+  },
+  "key_browser": {
+    "message": "瀏覽器操作"
+  },
   "shortcut_settings": {
     "message": "快速鍵設定"
   },

@@ -1,4 +1,22 @@
 {
+  "key_conflict": {
+    "message": "$1 conflicts with $2. Try another key."
+  },
+  "key_disabled": {
+    "message": "Conflicting shortcuts disabled ($1)."
+  },
+  "key_capture": {
+    "message": "the capture shortcut"
+  },
+  "key_history": {
+    "message": "undo or redo"
+  },
+  "key_clipboard": {
+    "message": "standard editing commands"
+  },
+  "key_browser": {
+    "message": "a browser shortcut"
+  },
   "shortcut_settings": {
     "message": "Keyboard shortcuts"
   },

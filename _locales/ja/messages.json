@@ -1,4 +1,22 @@
 {
+  "key_conflict": {
+    "message": "$1 は$2と競合します。別のキーを押してください。"
+  },
+  "key_disabled": {
+    "message": "競合する割り当てを無効にしました（$1）。"
+  },
+  "key_capture": {
+    "message": "撮影ショートカット"
+  },
+  "key_history": {
+    "message": "履歴操作"
+  },
+  "key_clipboard": {
+    "message": "コピーなどの編集操作"
+  },
+  "key_browser": {
+    "message": "ブラウザの操作"
+  },
   "shortcut_settings": {
     "message": "ショートカット設定"
   },

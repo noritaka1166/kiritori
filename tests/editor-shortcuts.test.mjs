@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { editorCommand, shiftCrop, toolKeys, duplicateKeys, readBindings, shortcutKey, displayKey } from "../editor-shortcuts.js";
+import { commandKey, editorCommand, shiftCrop, toolKeys, duplicateKeys, readBindings, shortcutKey, displayKey } from "../editor-shortcuts.js";
 
 test("ツールのキーは重複せず、英字の大小にかかわらず切り替えられる", () => {
   for (const [tool, key] of Object.entries(toolKeys)) {
@@ -68,4 +68,31 @@ test("取り消し・やり直しと修飾キー単独を割り当てない", ()
   }
   assert.equal(shortcutKey({ key: "z", ctrlKey: true }), "");
   assert.equal(shortcutKey({ key: "Z", metaKey: true, shiftKey: true }), "");
+});
+
+test("標準操作は登録できず、古い設定が残っていても発火しない", () => {
+  for (const mod of ["ctrlKey", "metaKey"]) {
+    for (const key of ["a", "c", "v", "x", "w", "s", "p", "t", "r", "l", "f", "1", "z", "y"]) {
+      const event = { key, [mod]: true };
+      assert.equal(shortcutKey(event), "");
+      assert.equal(editorCommand(event, { crop: (mod === "ctrlKey" ? "Control+" : "Meta+") + key.toUpperCase() }), undefined);
+    }
+    for (const key of ["t", "n", "r", "v", "z"]) {
+      assert.equal(shortcutKey({ key, [mod]: true, shiftKey: true }), "");
+    }
+  }
+  assert.equal(shortcutKey({ key: "F5" }), "");
+  assert.equal(shortcutKey({ key: "F8" }), "F8");
+});
+
+test("撮影キーと標準操作だけを解除し、別のツールに移した既定キーを保持する", () => {
+  assert.equal(commandKey("⌘⇧8"), "Shift+Meta+8");
+  assert.equal(commandKey("Command+Shift+8"), "Shift+Meta+8");
+  assert.equal(commandKey("Ctrl+Shift+7"), "Control+Shift+7");
+  const blocked = [];
+  const saved = readBindings(JSON.stringify({ crop: "Meta+C", rect: "C", line: "Control+Shift+7" }), blocked, commandKey("Ctrl+Shift+7"));
+  assert.equal(saved.crop, "");
+  assert.equal(saved.line, "");
+  assert.equal(saved.rect, "C");
+  assert.deepEqual(blocked, ["Meta+C", "Control+Shift+7"]);
 });

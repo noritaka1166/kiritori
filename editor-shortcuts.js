@@ -35,13 +35,27 @@ const mainKey = /^(?:[A-Z0-9]|F(?:[1-9]|1[0-9]|2[0-4])|Home|End|PageUp|PageDown|
 function allowed(key) {
   const parts = key.split("+");
   const main = parts.pop();
-  if (!mainKey.test(main) || modifiers.filter(m => parts.includes(m)).join("+") !== parts.join("+")) return false;
-  // Keep undo and redo available in the editor.
-  return !((main === "Z" || main === "Y") && !parts.includes("Alt") &&
-    (parts.includes("Control") || parts.includes("Meta")));
+  return mainKey.test(main) && modifiers.filter(m => parts.includes(m)).join("+") === parts.join("+");
 }
 
-export function shortcutKey(event) {
+// Match complete combinations so an extra modifier can still be used.
+const browserKeys = new Set([
+  "F1", "F3", "F5", "F6", "F7", "F11", "F12", "Shift+F3", "Shift+F5", "Shift+F6",
+  "Alt+F4", "Alt+Home", "Control+F4", "Control+F5", "Control+PageUp", "Control+PageDown",
+  "Meta+,", "Meta+[", "Meta+]", "Meta+Q", "Meta+M", "Meta+H", "Meta+W",
+  "Alt+Meta+I", "Alt+Meta+J", "Alt+Meta+U", "Alt+Meta+C", "Alt+Meta+F",
+  "Control+Meta+F", "Control+Insert", "Shift+Insert", "Alt+D", "Alt+E", "Alt+F"
+]);
+
+export function conflictReason(key) {
+  if (/^(?:Control|Meta|Control\+Shift|Shift\+Meta)\+[ZY]$/.test(key)) return "履歴操作";
+  if (/^(?:Control|Meta)\+[ACVX]$/.test(key) || /^(?:Control\+Shift|Shift\+Meta)\+V$/.test(key)) return "コピーなどの編集操作";
+  if (browserKeys.has(key) || /^(?:Control|Meta)\+(?:[0-9DFGHJKLNOPRSTUW=\-])$/.test(key) ||
+      /^(?:Control\+Shift|Shift\+Meta)\+[BCDFGIJMNORTW=]$/.test(key)) return "ブラウザの操作";
+  return "";
+}
+
+function eventKey(event) {
   if (event.isComposing || event.key === "Process") return "";
   let main = event.key;
   // Option can produce a different character, e.g. Option+V on a Mac.
@@ -51,6 +65,11 @@ export function shortcutKey(event) {
   const flags = [event.ctrlKey, event.altKey, event.shiftKey, event.metaKey, event.getModifierState?.("Fn")];
   const key = [...modifiers.filter((_, i) => flags[i]), main].join("+");
   return allowed(key) ? key : "";
+}
+
+export function shortcutKey(event) {
+  const key = eventKey(event);
+  return conflictReason(key) ? "" : key;
 }
 
 export function displayKey(key, mac) {
@@ -63,15 +82,27 @@ export function duplicateKeys(bindings) {
   return new Set(keys.filter((key, index) => keys.indexOf(key) !== index));
 }
 
-export function readBindings(raw) {
+export function readBindings(raw, blocked = [], captureKey = "") {
   let saved;
   try { saved = JSON.parse(raw); } catch { return { ...toolKeys }; }
   const bindings = { ...toolKeys };
   for (const tool of Object.keys(bindings)) {
     const key = saved?.[tool];
-    if (typeof key === "string" && (!key || allowed(key))) bindings[tool] = key;
+    if (typeof key !== "string" || (key && !allowed(key))) continue;
+    if (key && (key === captureKey || conflictReason(key))) {
+      blocked.push(key);
+      bindings[tool] = "";
+    } else bindings[tool] = key;
   }
   return duplicateKeys(bindings).size ? { ...toolKeys } : bindings;
+}
+
+// Chrome may return Mac symbols or localized accelerator names.
+export function commandKey(shortcut) {
+  const flags = { "⌘": "Meta", "⌥": "Alt", "⇧": "Shift", "⌃": "Control", Cmd: "Meta", Command: "Meta", Ctrl: "Control", Option: "Alt" };
+  const parts = shortcut.replace(/[⌘⌥⇧⌃]/g, symbol => flags[symbol] + "+").split("+").map(part => flags[part] || part);
+  const main = parts.pop();
+  return [...modifiers.filter(m => parts.includes(m)), main].join("+");
 }
 
 export function attachShortcutSettings(buttons, mac) {
@@ -83,6 +114,16 @@ export function attachShortcutSettings(buttons, mac) {
   const error = document.querySelector("#shortcut-error");
   const save = document.querySelector("#shortcut-save");
   const fields = new Map();
+  let captureKey = mac ? "Shift+Meta+8" : "Control+Shift+8";
+  const blocked = [];
+
+  function warnConflict(key) {
+    const reason = key && (key === captureKey ? "撮影ショートカット" : conflictReason(key));
+    if (!reason) return false;
+    error.hidden = false;
+    error.textContent = kiriT("$1 は$2と競合します。別のキーを押してください。", displayKey(key, mac), kiriT(reason));
+    return true;
+  }
 
   function setField(field, key) {
     field.dataset.binding = key;
@@ -105,7 +146,8 @@ export function attachShortcutSettings(buttons, mac) {
       event.preventDefault();
       if (event.repeat || modifiers.includes(event.key)) return;
       const clear = ["Backspace", "Delete"].includes(event.key);
-      const key = shortcutKey(event);
+      const key = eventKey(event);
+      if (warnConflict(key)) return;
       if (!key && !clear) {
         error.hidden = false;
         error.textContent = kiriT("このキーは使えません。別のキーを押してください。");
@@ -145,12 +187,34 @@ export function attachShortcutSettings(buttons, mac) {
     validate();
   }
 
-  apply(readBindings(localStorage.getItem(storageKey)));
+  function reload() {
+    blocked.length = 0;
+    apply(readBindings(localStorage.getItem(storageKey), blocked, captureKey));
+  }
+
+  async function refreshCommand() {
+    try {
+      const commands = await chrome.commands.getAll();
+      const capture = commands.find(command => command.name === "capture-current-settings");
+      if (capture) captureKey = commandKey(capture.shortcut || "");
+    } catch {
+      // Keep the last known shortcut if Chrome cannot provide the command list.
+    }
+    reload();
+  }
+
+  reload();
+  void refreshCommand();
   window.addEventListener("storage", event => {
-    if (event.key === storageKey || event.key === null) apply(readBindings(localStorage.getItem(storageKey)));
+    if (event.key === storageKey || event.key === null) reload();
   });
-  document.querySelector("#shortcut-open").addEventListener("click", () => {
+  document.querySelector("#shortcut-open").addEventListener("click", async () => {
+    await refreshCommand();
     fill(bindings);
+    if (blocked.length) {
+      error.hidden = false;
+      error.textContent = kiriT("競合する割り当てを無効にしました（$1）。", blocked.map(key => displayKey(key, mac)).join(", "));
+    }
     dialog.showModal();
   });
   document.querySelector("#shortcut-reset").addEventListener("click", () => fill(toolKeys));
@@ -160,6 +224,7 @@ export function attachShortcutSettings(buttons, mac) {
     validate();
     if (save.disabled) return;
     const values = pending();
+    if (Object.values(values).some(warnConflict)) return;
     try {
       localStorage.setItem(storageKey, JSON.stringify(values));
     } catch {

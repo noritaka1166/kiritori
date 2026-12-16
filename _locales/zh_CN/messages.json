@@ -1,4 +1,22 @@
 {
+  "key_conflict": {
+    "message": "$1 与$2冲突，请按其他键。"
+  },
+  "key_disabled": {
+    "message": "已禁用冲突的快捷键（$1）。"
+  },
+  "key_capture": {
+    "message": "截图快捷键"
+  },
+  "key_history": {
+    "message": "撤销或重做"
+  },
+  "key_clipboard": {
+    "message": "复制等编辑操作"
+  },
+  "key_browser": {
+    "message": "浏览器操作"
+  },
   "shortcut_settings": {
     "message": "快捷键设置"
   },
