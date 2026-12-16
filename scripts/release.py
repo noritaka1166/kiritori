@@ -44,6 +44,8 @@ def release():
             entry.external_attr = 0o100644 << 16
             archive.writestr(entry, path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
     with zipfile.ZipFile(temp) as archive:
+        if "manifest.json" not in archive.namelist() or json.loads(archive.read("manifest.json")) != manifest:
+            raise ValueError("Missing or invalid root manifest.json")
         if archive.testzip() is not None:
             raise ValueError("Corrupt archive")
     temp.replace(target)

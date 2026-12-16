@@ -25,9 +25,8 @@ jobs:
         run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./manifest.json').version")"
       - name: Test and build
         run: python3 scripts/release.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
-          name: KiriTori-extension
+          archive: false
           path: dist/KiriTori-*.zip
           if-no-files-found: error
-          compression-level: 0
