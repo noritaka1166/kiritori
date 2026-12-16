@@ -1,4 +1,16 @@
 {
+  "interface_theme": {
+    "message": "外观"
+  },
+  "theme_system": {
+    "message": "跟随系统"
+  },
+  "theme_light": {
+    "message": "浅色"
+  },
+  "theme_dark": {
+    "message": "深色"
+  },
   "presets": {
     "message": "截图预设"
   },

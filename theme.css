@@ -1,0 +1,99 @@
+@media (forced-colors: none) {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --ink: #edf3ff;
+    --muted: #b2c1d9;
+    --surface: #192335;
+    --raised: #24324a;
+    --line: #36465f;
+    --control: #667c9c;
+    --accent: #355cd9;
+    --link: #a6c4ff;
+    --focus: #8fdcff;
+    --danger: #ffaaa7;
+    background: #0e1625;
+    color: var(--ink);
+
+    & :focus-visible:not(#inline-text), & .choices input:focus-visible + span { box-shadow: 0 0 0 2px #0e1625; }
+    & header, & .primary-settings, & .quick-options, & .settings-group, & .capture-footer,
+    & dialog, & main > .toolbar, & .editor-panel, & #tool-settings, & #tool-rail, & #hint {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+    & h1, & label, & .choices legend, & .settings-group summary, & .editor-panel summary,
+    & header .brand strong, & .header .editor-zoom select, & #tool-rail button:where(:enabled) { color: var(--ink); }
+    & header p, & header .brand span, & .note, & #status, & .failure-note, & .failure-meta,
+    & #capture-mode-description, & .destination-folder-summary, & .folder-input, & .draft-date,
+    & .draft-row .draft-remove, & dialog p, & .hint, & #tool-guide, & #tool-settings > label,
+    & .toolbar label, & .toolbar kbd, & .tools legend, & .palette strong, & .custom-picker,
+    & .palette-status, & .remove-color, & .object-controls label, & .workspace-scroll-control,
+    & .preview-scroll-control, & .page figcaption, & #tool-rail #move-tools, & #tool-rail #rotate-tools {
+      color: var(--muted);
+    }
+    & :is(#preset-dialog, #draft-clear-dialog) { background: var(--surface); color: var(--ink); }
+    & :is(#preset-dialog, #draft-clear-dialog) p { color: var(--muted); }
+    & select, & .preset-bar select, & input:not(#inline-text), & .zoom-control select,
+    & .editor-zoom select, & #color, & .choices span {
+      background-color: #121d30;
+      border-color: var(--control);
+      color: var(--ink);
+    }
+    & .toggle input { accent-color: #91b4ff; }
+    & #settings-content { scrollbar-color: var(--control) transparent; }
+    & #settings-content select, & #preset-target { appearance: auto; background-image: none; padding-right: 6px; }
+    & header p svg { color: #63dbb7; }
+    & .tools, & #tool-rail .tools, & .settings-group-content, & #mask-editor, & .draft-row { border-color: var(--line); }
+    & .choices label:hover span, & .preset-bar button:hover, & button:hover:where(:not(:disabled, .swatch, .primary)) {
+      background-color: #304365;
+      border-color: var(--link);
+    }
+    & .choices :checked + span, & .choices label:hover :checked + span {
+      background: #203966;
+      border-color: #83aaff;
+      color: #deebff;
+      box-shadow: inset 0 0 0 1px #83aaff;
+    }
+    & .preset-bar button, & #mask-options button, & .capture-progress button, & .dialog-actions button,
+    & .draft-row button, & #draft-clear, & .failure-history button, & button:where(:not(.primary, .swatch, .remove-color, [aria-pressed=true])) {
+      background-color: var(--raised);
+      border-color: var(--control);
+      color: var(--ink);
+    }
+    & .preset-bar button, & .pagination-details summary, & #mask-editor summary, & .destination-folder-summary button,
+    & .draft-row .draft-open, & #current-tool-name, & .object-controls strong, & #mask-options button { color: var(--link); }
+    & #mask-options, & .capture-progress, & .object-controls, & .header .editor-zoom { background: #111d31; border-color: var(--line); }
+    & #mask-options #mask-save, & #preset-save { color: white; background: var(--accent); }
+    & #capture { background: linear-gradient(108deg,#315fde,#5742cf); }
+    & #capture:hover:not(:disabled), & .header .actions #export:hover:not(:disabled) { background: #405de0; }
+    & #capture:disabled, & .actions button:disabled, & .toolbar button:disabled, & .capture-progress button:disabled {
+      color: #a2b1ca;
+      background: #2b364c;
+      border-color: var(--line);
+    }
+    & .failure-history, & .draft-row .draft-remove:hover, & .header #cancel:hover:not(:disabled),
+    & #tool-rail #reset:hover:not(:disabled), & #object-delete {
+      background: #41242e;
+      color: var(--danger);
+      border-color: #8c4852;
+    }
+    & .failure-history li { border-color: #75434e; }
+    & .failure-history summary, & .failure-history li strong, & .failure-history button,
+    & #failure-status, & #mask-error, & #mask-warning, & #preset-delete, & #preset-dialog #preset-error { color: var(--danger); }
+    & .capture-availability:not([hidden]), & .warning { background: #382d1b; color: #ffdb94; border-color: #916b32; }
+    & .workspace, & .pages-scroll {
+      background: radial-gradient(#32415b 0.9px,transparent 1px) 0 0/14px 14px, #0a1120;
+      border-color: var(--line);
+    }
+    & #tool-rail #collapse-tools, & .settings-title button { background: var(--raised); }
+    & #tool-rail button:hover:not(:disabled, [aria-pressed=true]), & .header button:hover:not(:disabled, .primary),
+    & .failure-history button:hover, & .draft-row button:hover, & #draft-clear:hover, & .capture-progress button:hover:not(:disabled) {
+      background: #304365;
+      color: var(--link);
+    }
+    & .header .actions #export:hover:not(:disabled) { color: white; }
+    & .header .actions #export:disabled, & #tool-rail button:disabled { color: #93a4bf; opacity: 1; }
+    & .header .actions #export:disabled { background: #2b364c; }
+    & .swatch[aria-pressed=true] { outline-color: var(--focus); }
+  }
+}

@@ -1,4 +1,16 @@
 {
+  "interface_theme": {
+    "message": "表示テーマ"
+  },
+  "theme_system": {
+    "message": "システム設定に合わせる"
+  },
+  "theme_light": {
+    "message": "ライト"
+  },
+  "theme_dark": {
+    "message": "ダーク"
+  },
   "presets": {
     "message": "撮影プリセット"
   },

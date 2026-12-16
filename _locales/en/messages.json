@@ -1,4 +1,16 @@
 {
+  "interface_theme": {
+    "message": "Appearance"
+  },
+  "theme_system": {
+    "message": "Use system setting"
+  },
+  "theme_light": {
+    "message": "Light"
+  },
+  "theme_dark": {
+    "message": "Dark"
+  },
   "presets": {
     "message": "Capture presets"
   },

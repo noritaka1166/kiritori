@@ -6,6 +6,8 @@
     <title>KiriTori</title>
     <link rel="stylesheet" href="popup.css">
     <link rel="stylesheet" href="interface.css">
+    <link rel="stylesheet" href="theme.css">
+    <script src="theme.js"></script>
   </head>
   <body>
       <header>
@@ -129,6 +131,12 @@
       <details class="settings-group" id="advanced-settings">
         <summary>詳細設定</summary>
         <div class="settings-group-content">
+          <label for="interface-theme">表示テーマ</label>
+          <select id="interface-theme">
+            <option value="system">システム設定に合わせる</option>
+            <option value="light">ライト</option>
+            <option value="dark">ダーク</option>
+          </select>
       <section class="capture-setting" aria-label="サイトごとの撮影設定">
         <label class="toggle" for="site-settings-enabled">
           <input id="site-settings-enabled" type="checkbox" disabled>
