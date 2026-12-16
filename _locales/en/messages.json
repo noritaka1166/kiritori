@@ -903,7 +903,7 @@
     "message": "Image processing and optional clipboard writing"
   },
   "m_9cd713021a60161a": {
-    "message": "Save the visible area, a selection, or a full scrolling page locally."
+    "message": "Capture full pages, regions, or elements. Annotate, automatically mask sensitive data, and save images or PDFs locally."
   },
   "m_71bced0d6a9190ef": {
     "message": "Capture using the current settings"
