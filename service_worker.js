@@ -740,6 +740,7 @@ async function captureVisibleFrame(tab, job) {
     if (!Array.isArray(masks?.rects) || !(masks.width > 0 && masks.height > 0)) {
       throw new Error("画像処理に失敗しました。");
     }
+    await assertTabStillActive(tab.id, tab.windowId);
     throwIfCancelled(job);
   }
   const image = await chrome.tabs.captureVisibleTab(tab.windowId, { format: "png" });
@@ -798,12 +799,12 @@ async function findNextPaginationSnapshot(tab, job, previousSnapshot, attempt = 
 }
 
 async function captureFullPage(tab, options, job, state) {
-  const prepared = await executeInTab(tab.id, prepareFullPage);
-  state.meta = { ...prepared, mode: "full" };
-  options.fileStem = makeFileStem(state.meta, options.filenamePattern);
-  await offscreenMessage({ type: "begin", meta: state.meta, options });
-  job.offscreenStarted = true;
   try {
+    const prepared = await executeInTab(tab.id, prepareFullPage);
+    state.meta = { ...prepared, mode: "full" };
+    options.fileStem = makeFileStem(state.meta, options.filenamePattern);
+    await offscreenMessage({ type: "begin", meta: state.meta, options });
+    job.offscreenStarted = true;
     await captureFullPageFrames(tab, job, state);
   } finally {
     await executeInTab(tab.id, restoreFullPage).catch(() => undefined);
@@ -1356,6 +1357,15 @@ function describeFailure(error, phase) {
   }
   if (/スクロール領域がページ内から見つかりません/.test(message)) {
     return { reason: "撮影中にスクロール領域が見つからなくなりました。", advice: "ページを開いたまま、もう一度撮影してください。" };
+  }
+  if (/マスキング位置を確認できない/.test(message)) {
+    return { reason: "撮影サイズが変わり、マスキング位置を確認できないため中止しました。", advice: "ページを再読み込みして、もう一度撮影してください。" };
+  }
+  if (/out of memory|allocation failed|画像処理用Canvas/i.test(message)) {
+    return { reason: "画像処理用のメモリを確保できませんでした。", advice: "不要なタブを閉じるか、撮影範囲を小さくしてお試しください。" };
+  }
+  if (/receiving end does not exist|message (port|channel) closed|extension context invalidated/i.test(message)) {
+    return { reason: "撮影処理の通信が切れました。", advice: "ページを再読み込みして、もう一度撮影してください。" };
   }
   if (/ページが長すぎ|ページ画像が大きすぎ|編集画像が大きすぎ/i.test(message)) {
     return { reason: "ページまたは画像が大きすぎます。", advice: "表示中の範囲や選択範囲で分けて撮影してください。画像サイズの上限は8,000万画素です。" };

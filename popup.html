@@ -197,6 +197,7 @@
       </div>
           <p class="note">画像をコピーするときはPNGとしてコピーします。PDFはコピーできません。</p>
           <p class="note">右クリックの「KiriTori」またはショートカットでも実行できます。</p>
+          <button id="settings-reset" type="button" aria-haspopup="dialog" disabled>設定を初期化</button>
         </div>
       </details>
       <details class="settings-group" id="drafts-group">
@@ -231,6 +232,16 @@
       <output id="status" aria-live="polite">形式と撮影範囲を選んでください。</output>
 
     </footer>
+    <dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-description">
+      <h2 id="reset-title">設定を初期化しますか？</h2>
+      <p id="reset-description">撮影・サイト別設定、マスキングルール、テーマ、編集キー、登録色、ツールバーの配置を初期化します。自動マスキングはオフ、下書き保存は7日になります。既存の下書きと失敗履歴は残ります。</p>
+      <label class="toggle"><input type="checkbox" id="reset-presets"><span>撮影プリセットも削除する</span></label>
+      <p id="reset-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button id="reset-cancel" type="button" autofocus>キャンセル</button>
+        <button id="reset-confirm" type="button">設定を初期化</button>
+      </div>
+    </dialog>
     <dialog id="preset-dialog" aria-labelledby="preset-title">
       <form id="preset-form">
         <h2 id="preset-title">撮影プリセット</h2>

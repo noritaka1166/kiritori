@@ -1,4 +1,34 @@
 {
+  "reset_settings": {
+    "message": "重設設定"
+  },
+  "reset_prompt": {
+    "message": "要重設設定嗎？"
+  },
+  "reset_presets": {
+    "message": "同時刪除截圖預設"
+  },
+  "reset_details": {
+    "message": "重設截圖和網站設定、遮罩規則、主題、編輯快速鍵、已儲存顏色及工具列配置。自動遮罩將關閉，草稿保留期恢復為7天。保留現有草稿和失敗記錄。"
+  },
+  "reset_failed": {
+    "message": "無法重設設定。"
+  },
+  "mask_geometry": {
+    "message": "截圖尺寸已變更，無法確認遮罩位置，已停止截圖。"
+  },
+  "capture_memory": {
+    "message": "無法為影像處理配置記憶體。"
+  },
+  "memory_advice": {
+    "message": "請關閉不需要的分頁或縮小截圖範圍後重試。"
+  },
+  "capture_disconnected": {
+    "message": "截圖程序連線已中斷。"
+  },
+  "disconnect_advice": {
+    "message": "請重新載入網頁後再截圖。"
+  },
   "key_conflict": {
     "message": "$1 與$2衝突，請按其他鍵。"
   },

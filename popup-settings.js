@@ -77,3 +77,15 @@ export function normalizeFolder(value) {
     .filter(Boolean)
     .join("/");
 }
+
+export async function resetSettings(storage, legacy, removePresets) {
+  const keys = [
+    "captureSettings", "siteCaptureSettings", "draftRetentionDays",
+    "customAnnotationColors", "editorToolbarPosition"
+  ];
+  if (removePresets) keys.push("capturePresets");
+  await storage.remove(keys);
+  for (const key of ["interfaceTheme", "editorToolKeys", "capture-folder", "remove-ads"]) {
+    legacy.removeItem(key);
+  }
+}

@@ -1,4 +1,34 @@
 {
+  "reset_settings": {
+    "message": "Reset settings"
+  },
+  "reset_prompt": {
+    "message": "Reset settings?"
+  },
+  "reset_presets": {
+    "message": "Also delete capture presets"
+  },
+  "reset_details": {
+    "message": "Reset capture and site settings, masking rules, theme, editor shortcuts, saved colors and toolbar layout. Auto-masking will be off and draft retention set to 7 days. Existing drafts and failure history are kept."
+  },
+  "reset_failed": {
+    "message": "Could not reset settings."
+  },
+  "mask_geometry": {
+    "message": "Capture stopped because the image size changed and mask positions could not be verified."
+  },
+  "capture_memory": {
+    "message": "Could not allocate memory for image processing."
+  },
+  "memory_advice": {
+    "message": "Close unused tabs or try a smaller capture area."
+  },
+  "capture_disconnected": {
+    "message": "Lost connection to the capture process."
+  },
+  "disconnect_advice": {
+    "message": "Reload the page and capture again."
+  },
   "key_conflict": {
     "message": "$1 conflicts with $2. Try another key."
   },

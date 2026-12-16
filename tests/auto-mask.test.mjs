@@ -20,7 +20,7 @@ function scan(data, fields = [], settings) {
     }),
     querySelectorAll: () => fields.map(field => ({ ...field, getBoundingClientRect: () => visible }))
   };
-  const result = vm.runInNewContext(`(${collectMaskRects})(settings)`, { settings, document, NodeFilter: { SHOW_TEXT: 4 } });
+  const result = vm.runInNewContext(`(${collectMaskRects})(settings)`, { settings, document, window: { innerWidth: 800, innerHeight: 600 }, NodeFilter: { SHOW_TEXT: 4 } });
   return { found, result };
 }
 
@@ -94,4 +94,11 @@ test("custom patterns match original text and ordinary fields without built-ins"
 test("invalid, empty and repeated-group custom patterns are rejected", () => {
   for (const source of ["", "[", "a*", "(a+)+", "(foo)\\1", "a".repeat(201)]) assert.ok(patternError(source));
   for (const source of ["EMP-\\d{6}", "営業部|総務部", "[A-Z]+-\\d+"]) assert.equal(patternError(source), "");
+});
+
+test("撮影範囲と縦横比が異なるフレームを黒塗り前に拒否する", () => {
+  const masks = { width: 1000, height: 600, rects: [] };
+  assert.throws(() => maskFrame({ width: 1000, height: 513 }, masks), /マスキング位置/);
+  const image = { width: 1250, height: 750 };
+  assert.equal(maskFrame(image, masks), image);
 });

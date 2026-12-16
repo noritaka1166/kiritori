@@ -100,3 +100,17 @@ test("only the initiating popup closes after the worker resolves the capture tab
   assert.equal(closed, 1);
   assert.equal(rendered, 4);
 });
+
+test("画像処理との通信が準備中に切れてもページを復元する", async () => {
+  const source = await readFile(new URL("../service_worker.js", import.meta.url), "utf8");
+  const fn = source.slice(source.indexOf("async function captureFullPage("), source.indexOf("async function captureFullPageFrames("));
+  const calls = [];
+  const capture = vm.runInNewContext(`(${fn.trim()})`, {
+    prepareFullPage: "prepare", restoreFullPage: "restore",
+    executeInTab: async (id, action) => { calls.push([id, action]); return {}; },
+    makeFileStem: () => "test",
+    offscreenMessage: async () => { throw new Error("message port closed"); }
+  });
+  await assert.rejects(capture({ id: 3 }, {}, {}, {}), /message port closed/);
+  assert.deepEqual(calls, [[3, "prepare"], [3, "restore"]]);
+});

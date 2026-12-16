@@ -14,12 +14,14 @@ KiriTori は、ユーザーが指定したウェブページを撮影、編集�
 
 - **ページの内容と撮影画像:** ユーザーが撮影を開始したとき、対象タブの表示内容やページ情報にアクセスし、撮影範囲の選択、スクロール撮影、ページ送り、ファイル名の作成などに利用します。画像には個人情報や機密情報が含まれる場合があります。撮影と画像処理はブラウザー内で行います。
 - **編集下書き:** 編集画面の元画像、編集内容、ページタイトルと URL などの情報、出力設定、更新日時を端末内に保存して、編集の復元に利用します。URL には検索語や識別子などが含まれる場合があります。元画像には、塗りつぶしやぼかしを適用する前の内容が含まれます。
-- **設定:** 撮影や出力の設定、撮影プリセットの名前と設定、マスキング対象とカスタムルール（対象名と正規表現）、下書きの保存期間、登録した色、編集ツールバーの位置と向きを端末内に保存します。サイト別設定を有効にした場合は、設定を適用するためにサイトのホスト名も保存します。
+- **設定:** 撮影や出力の設定、撮影プリセットの名前と設定、マスキング対象とカスタムルール（対象名と正規表現）、下書きの保存期間、表示テーマ、編集ツールのショートカット、登録した色、編集ツールバーの位置と向きを端末内に保存します。サイト別設定を有効にした場合は、設定を適用するためにサイトのホスト名も保存します。
 - **失敗履歴:** 撮影の失敗を確認できるよう、日時、撮影範囲、処理段階、利用可能な原因と対処方法を端末内に最大 10 件保存します。撮影画像、ページの URL・タイトル、エラーの原文は失敗履歴に記録しません。
 
 ### 保存期間と削除
 
 編集下書きは初期設定で 7 日間保存されます。ポップアップの「編集下書き」で、保存しない、または 1 日・7 日・30 日を選べます。保存期間は下書きの更新時から計算され、設定の変更はその後に開く編集画面から適用されます。期限が過ぎた下書きは、次に KiriTori を開いたときに削除されます。出力後も、期限切れまたは削除まで下書きは残ります。
+
+「詳細設定」の「設定を初期化」で、端末内の撮影設定、サイト別設定、マスキングルール、表示・編集設定を削除できます。撮影プリセットは削除を選択した場合だけ削除されます。既存の下書きと失敗履歴は残ります。
 
 下書きはポップアップから個別に削除するか、すべて削除できます。失敗履歴もポップアップから削除できます。サイト別設定は、対象サイトで「このサイトの設定を保存」をオフにすると削除されます。拡張機能を削除すると、拡張機能内の保存データも削除されます。
 
@@ -47,12 +49,14 @@ When automatic masking is enabled, KiriTori checks page text and certain form fi
 
 - **Page content and captures:** When you initiate a capture, KiriTori accesses the target tab's visible content and page information to select the capture area, capture scrolling content, navigate pages, and create file names. Captures may contain personal or sensitive information. Capturing and image processing take place in your browser.
 - **Editing drafts:** KiriTori stores the original image, edits, information such as the page title and URL, output settings, and update time on your device so you can restore your work. URLs may contain search terms, identifiers, or other information. The original image contains content from before any fill or blur was applied.
-- **Settings:** Capture and output settings, preset names and settings, masking choices and custom rules (names and regular expressions), draft retention preferences, saved colors, and the editor toolbar position and orientation are stored on your device. If you enable site-specific settings, the site's hostname is also stored to apply those settings.
+- **Settings:** Capture and output settings, preset names and settings, masking choices and custom rules (names and regular expressions), draft retention preferences, display theme, editor shortcut assignments, saved colors, and the editor toolbar position and orientation are stored on your device. If you enable site-specific settings, the site's hostname is also stored to apply those settings.
 - **Failure history:** Up to 10 entries are stored on your device to help you understand capture failures. These include the time, capture scope, processing stage, and available reasons and suggestions. Captures, page URLs and titles, and raw error messages are not recorded in this history.
 
 ### Retention and deletion
 
 Editing drafts are retained for 7 days by default. Under **Editing drafts** in the popup, you can choose not to save drafts or retain them for 1, 7, or 30 days. Retention is calculated from the last draft update; changes to the setting apply to editors opened afterward. Expired drafts are deleted the next time KiriTori opens. Drafts remain after output until they expire or are deleted.
+
+Under **Advanced settings**, **Reset settings** removes local capture preferences, site settings, masking rules, display and editor preferences. Capture presets are removed only if selected. Existing drafts and failure history are retained.
 
 You can delete individual drafts or all drafts from the popup, and clear failure history there as well. To remove a site's settings, turn off **Save settings for this site** on that site. Removing the extension also removes its stored extension data.
 

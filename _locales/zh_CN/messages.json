@@ -1,4 +1,34 @@
 {
+  "reset_settings": {
+    "message": "重置设置"
+  },
+  "reset_prompt": {
+    "message": "要重置设置吗？"
+  },
+  "reset_presets": {
+    "message": "同时删除截图预设"
+  },
+  "reset_details": {
+    "message": "重置截图和网站设置、遮盖规则、主题、编辑快捷键、已保存颜色及工具栏布局。自动遮盖将关闭，草稿保留期恢复为7天。现有草稿和失败记录将保留。"
+  },
+  "reset_failed": {
+    "message": "无法重置设置。"
+  },
+  "mask_geometry": {
+    "message": "截图尺寸已改变，无法确认遮盖位置，已停止截图。"
+  },
+  "capture_memory": {
+    "message": "无法为图像处理分配内存。"
+  },
+  "memory_advice": {
+    "message": "请关闭不需要的标签页或缩小截图区域后重试。"
+  },
+  "capture_disconnected": {
+    "message": "截图进程连接已断开。"
+  },
+  "disconnect_advice": {
+    "message": "请刷新页面后重新截图。"
+  },
   "key_conflict": {
     "message": "$1 与$2冲突，请按其他键。"
   },

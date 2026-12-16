@@ -3,7 +3,7 @@ import { createMaskControls } from "./popup-masks.js";
 import { capturePageRestriction } from "./capture-availability.js";
 import { createCaptureStatusTracker } from "./capture-status.js";
 import { shouldShowCaptureProgress, getProgressMessage } from "./popup-progress.js";
-import { defaults, siteKey, createSettingsStore, normalizeFolder, normalizeCaptureDelay, normalizePaginationLimit, normalizePaginationWait, normalizeMaxFrames, normalizeScrollWait } from "./popup-settings.js";
+import { resetSettings, defaults, siteKey, createSettingsStore, normalizeFolder, normalizeCaptureDelay, normalizePaginationLimit, normalizePaginationWait, normalizeMaxFrames, normalizeScrollWait } from "./popup-settings.js";
 
 kiriLocalizeDocument();
 // Chrome sizes extension popups from their content. Wait until that sizing settles
@@ -159,6 +159,38 @@ const failureList = document.querySelector("#failure-list");
 const failureStatus = document.querySelector("#failure-status");
 const clearFailures = document.querySelector("#clear-failures");
 
+const resetButton = document.querySelector("#settings-reset");
+const resetDialog = document.querySelector("#reset-dialog");
+const resetConfirm = document.querySelector("#reset-confirm");
+const resetCancel = document.querySelector("#reset-cancel");
+const resetPresets = document.querySelector("#reset-presets");
+const resetError = document.querySelector("#reset-error");
+let resetting = false;
+
+resetButton.addEventListener("click", () => {
+  resetPresets.checked = false;
+  resetError.hidden = true;
+  resetDialog.showModal();
+});
+resetCancel.addEventListener("click", () => resetDialog.close());
+resetDialog.addEventListener("cancel", event => { if (resetting) event.preventDefault(); });
+resetConfirm.addEventListener("click", async () => {
+  if (resetting || resetButton.disabled) return;
+  resetting = true;
+  resetPresets.disabled = resetCancel.disabled = resetConfirm.disabled = true;
+  try {
+    await settingsStore.wait();
+    await resetSettings(chrome.storage.local, localStorage, resetPresets.checked);
+    location.reload();
+  } catch {
+    resetting = false;
+    resetPresets.disabled = resetCancel.disabled = false;
+    updateCaptureButton();
+    resetError.textContent = kiriT("設定を初期化できませんでした。");
+    resetError.hidden = false;
+  }
+});
+
 const settingsStore = createSettingsStore(chrome.storage.local);
 const presets = createPresetControls(chrome.storage.local, currentSettings, (settings) => {
   applySettings(settings);
@@ -223,6 +255,8 @@ clearFailures.addEventListener("click", async () => {
 });
 
 function updateCaptureButton() {
+  resetButton.disabled = !settingsLoaded || captureBusy || pendingRequestId !== null;
+  resetConfirm.disabled = resetting || resetButton.disabled;
   const invalidMask = autoMask.checked && !masks.valid();
   captureButton.disabled = invalidMask || !settingsLoaded || captureBusy || pendingRequestId !== null || captureRestricted;
 }

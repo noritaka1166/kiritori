@@ -1,4 +1,34 @@
 {
+  "reset_settings": {
+    "message": "設定を初期化"
+  },
+  "reset_prompt": {
+    "message": "設定を初期化しますか？"
+  },
+  "reset_presets": {
+    "message": "撮影プリセットも削除する"
+  },
+  "reset_details": {
+    "message": "撮影・サイト別設定、マスキングルール、テーマ、編集キー、登録色、ツールバーの配置を初期化します。自動マスキングはオフ、下書き保存は7日になります。既存の下書きと失敗履歴は残ります。"
+  },
+  "reset_failed": {
+    "message": "設定を初期化できませんでした。"
+  },
+  "mask_geometry": {
+    "message": "撮影サイズが変わり、マスキング位置を確認できないため中止しました。"
+  },
+  "capture_memory": {
+    "message": "画像処理用のメモリを確保できませんでした。"
+  },
+  "memory_advice": {
+    "message": "不要なタブを閉じるか、撮影範囲を小さくしてお試しください。"
+  },
+  "capture_disconnected": {
+    "message": "撮影処理の通信が切れました。"
+  },
+  "disconnect_advice": {
+    "message": "ページを再読み込みして、もう一度撮影してください。"
+  },
   "key_conflict": {
     "message": "$1 は$2と競合します。別のキーを押してください。"
   },

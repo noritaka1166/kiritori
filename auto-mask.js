@@ -1,7 +1,7 @@
 // Injected independently into the top frame. Only geometry leaves the page.
 export function collectMaskRects(settings) {
-  const width = document.documentElement.clientWidth;
-  const height = document.documentElement.clientHeight;
+  const width = window.innerWidth;
+  const height = window.innerHeight;
   const rects = [];
   const email = /[\w.!#$%&'*+/=?^`{|}~-]{1,64}@[\w-]+(?:\.[\w-]+)+/;
   const ipv4 = /(?<!\d)\d{1,3}(?:\.\d{1,3}){3}(?!\d)/;
@@ -57,7 +57,14 @@ export function collectMaskRects(settings) {
 
 // Apply opaque masks before cropping, stitching, previewing or encoding.
 export function maskFrame(bitmap, masks) {
-  if (!masks?.rects.length) return bitmap;
+  if (!masks) return bitmap;
+  // The viewport must scale uniformly. A clipped frame would move the masks.
+  const scale = bitmap.width / masks.width;
+  const roundingTolerance = 1 + masks.height / masks.width;
+  if (!(masks.width > 0 && masks.height > 0) || Math.abs(bitmap.height - masks.height * scale) > roundingTolerance) {
+    throw new Error("撮影サイズが変わり、マスキング位置を確認できないため中止しました。");
+  }
+  if (!masks.rects.length) return bitmap;
   const canvas = document.createElement("canvas");
   canvas.width = bitmap.width;
   canvas.height = bitmap.height;
