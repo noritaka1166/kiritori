@@ -1,3 +1,4 @@
+import { createPresetControls } from "./popup-presets.js";
 import { createMaskControls } from "./popup-masks.js";
 import { capturePageRestriction } from "./capture-availability.js";
 import { createCaptureStatusTracker } from "./capture-status.js";
@@ -159,6 +160,10 @@ const failureStatus = document.querySelector("#failure-status");
 const clearFailures = document.querySelector("#clear-failures");
 
 const settingsStore = createSettingsStore(chrome.storage.local);
+const presets = createPresetControls(chrome.storage.local, currentSettings, (settings) => {
+  applySettings(settings);
+  persistSettingsFromControls();
+}, () => !autoMask.checked || masks.valid());
 let settingsLoaded = false;
 let captureBusy = false;
 let pendingRequestId = null;
@@ -322,7 +327,9 @@ function currentSettings() {
 }
 
 function saveSettings() {
-  return settingsStore.save(currentSettings(), siteSettingsEnabled.checked ? siteHost : null);
+  const settings = currentSettings();
+  presets.sync(settings);
+  return settingsStore.save(settings, siteSettingsEnabled.checked ? siteHost : null);
 }
 
 function persistSettingsFromControls() {
@@ -339,6 +346,7 @@ function applySettings(captureSettings) {
     applyLegacySettings();
   }
   updateControls();
+  presets.sync(currentSettings());
 }
 
 function applySavedSettings(captureSettings) {
@@ -357,7 +365,7 @@ function applySavedSettings(captureSettings) {
   maxFramesInput.value = normalizeMaxFrames(settings.maxFrames);
   setSelectValueIfValid(scrollSpeed, settings.scrollSpeed, ["fast", "normal", "slow", "custom"]);
   scrollWaitInput.value = normalizeScrollWait(settings.scrollWaitMs);
-  folder.value = settings.folder || defaults.folder;
+  folder.value = settings.folder ?? defaults.folder;
   removeAds.checked = settings.removeAds === true;
   manualHide.checked = settings.manualHide === true;
   autoMask.checked = settings.autoMask === true;
@@ -402,6 +410,7 @@ async function loadSettings() {
   siteSettingsEnabled.disabled = !siteHost;
   siteSettingsEnabled.checked = hasProfile;
   siteSettingsStatus.textContent = siteHost ? kiriT("対象サイト: $1", siteHost) : kiriT("このページではサイト別設定を使えません。");
+  presets.load(data.capturePresets);
   applySettings(hasProfile ? profiles[siteHost] : data.captureSettings);
 }
 

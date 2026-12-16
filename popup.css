@@ -83,10 +83,10 @@ output[aria-live="polite"] { display: block; }
 .draft-row .draft-open { border-color: #91b5f7; color: #185abc; }
 .draft-row .draft-remove { border-color: transparent; background: transparent; color: #68788f; }
 .draft-row .draft-remove:hover { background: #fff2f0; color: #a3221a; }
-#draft-clear-dialog { width: min(310px, calc(100% - 32px)); padding: 18px; border: 1px solid #8191aa; border-radius: 12px; color: #1e293b; box-shadow: 0 8px 24px #233d6a33; }
-#draft-clear-dialog::backdrop { background: #10182880; }
-#draft-clear-dialog h2 { margin: 0; font-size: 15px; }
-#draft-clear-dialog p { color: #52647c; font-size: 13px; line-height: 1.5; }
+:is(#draft-clear-dialog, #preset-dialog) { width: min(310px, calc(100% - 32px)); padding: 18px; border: 1px solid #8191aa; border-radius: 12px; color: #1e293b; box-shadow: 0 8px 24px #233d6a33; }
+:is(#draft-clear-dialog, #preset-dialog)::backdrop { background: #10182880; }
+:is(#draft-clear-dialog, #preset-dialog) h2 { margin: 0; font-size: 15px; }
+:is(#draft-clear-dialog, #preset-dialog) p { color: #52647c; font-size: 13px; line-height: 1.5; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .dialog-actions button { min-height: 34px; padding: 6px 10px; border: 1px solid #d0d9e7; background: #fff; color: #37527a; }
 .dialog-actions #draft-clear-confirm { border-color: #b3261e; background: #b3261e; color: #fff; }
@@ -138,3 +138,11 @@ label[for="capture-delay"] { display: inline-block; width: 43%; vertical-align: 
   #capture-delay, label[for="capture-delay"] { display: block; width: 100%; }
   header p { font-size: 11px; }
 }
+
+.preset-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-bottom: 10px; }
+.preset-bar select { min-width: 0; background-color: white; text-overflow: ellipsis; font-weight: 650; }
+.preset-bar button { padding: 0 12px; background: #e2eaff; color: #1f42ae; }
+.preset-bar button:hover { background: #d4e0ff; }
+#preset-form .dialog-actions { margin-top: 16px; flex-wrap: wrap; }
+#preset-delete, #preset-error { color: #af261b; margin-right: auto; }
+#preset-save { background: #2444ce; color: white; border-color: #2444ce; }

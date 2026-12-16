@@ -1,4 +1,34 @@
 {
+  "presets": {
+    "message": "Capture presets"
+  },
+  "presets_manage": {
+    "message": "Save & manage"
+  },
+  "presets_note": {
+    "message": "Save current capture, output and masking settings on this device for use on any site."
+  },
+  "presets_target": {
+    "message": "Save to preset"
+  },
+  "presets_name": {
+    "message": "Preset name"
+  },
+  "presets_new": {
+    "message": "Create new"
+  },
+  "presets_overwrite": {
+    "message": "Overwrite"
+  },
+  "presets_required": {
+    "message": "Enter a preset name."
+  },
+  "presets_duplicate": {
+    "message": "This preset name is taken."
+  },
+  "presets_delete": {
+    "message": "Delete “$1”?"
+  },
   "copied_save_failed": {
     "message": "Copied to the clipboard, but saving the file failed."
   },

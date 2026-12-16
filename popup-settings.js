@@ -43,7 +43,7 @@ export function createSettingsStore(storage) {
   let pending = Promise.resolve();
   return {
     async load() {
-      return storage.get(["captureSettings", "siteCaptureSettings"]);
+      return storage.get(["captureSettings", "siteCaptureSettings", "capturePresets"]);
     },
     save(snapshot, host) {
       pending = pending.catch(() => undefined).then(async () => {

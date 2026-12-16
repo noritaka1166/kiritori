@@ -1,4 +1,34 @@
 {
+  "presets": {
+    "message": "截圖預設"
+  },
+  "presets_manage": {
+    "message": "儲存與管理"
+  },
+  "presets_note": {
+    "message": "在此裝置儲存目前的截圖、輸出與遮罩設定，可在所有網站使用。"
+  },
+  "presets_target": {
+    "message": "儲存至預設"
+  },
+  "presets_name": {
+    "message": "預設名稱"
+  },
+  "presets_new": {
+    "message": "新增"
+  },
+  "presets_overwrite": {
+    "message": "覆寫"
+  },
+  "presets_required": {
+    "message": "請輸入預設名稱。"
+  },
+  "presets_duplicate": {
+    "message": "預設名稱已存在。"
+  },
+  "presets_delete": {
+    "message": "刪除「$1」？"
+  },
   "copied_save_failed": {
     "message": "已複製到剪貼簿，但檔案儲存失敗。"
   },

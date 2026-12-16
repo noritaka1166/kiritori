@@ -21,6 +21,10 @@
         <button id="clear-failures" type="button">履歴を削除</button>
         <output id="failure-status" aria-live="polite"></output>
       </details>
+      <div class="preset-bar">
+        <select id="preset-picker" aria-label="撮影プリセット" disabled></select>
+        <button id="preset-open" type="button" disabled>保存・管理</button>
+      </div>
       <form class="primary-settings" id="capture-settings">
       <fieldset class="choices" id="capture-mode" aria-describedby="capture-mode-description">
         <legend>撮影範囲</legend>
@@ -219,6 +223,22 @@
       <output id="status" aria-live="polite">形式と撮影範囲を選んでください。</output>
 
     </footer>
+    <dialog id="preset-dialog" aria-labelledby="preset-title">
+      <form id="preset-form">
+        <h2 id="preset-title">撮影プリセット</h2>
+        <p>現在の撮影・出力・マスキング設定をこの端末に保存します。全サイトで利用できます。</p>
+        <label for="preset-target">保存先のプリセット</label>
+        <select id="preset-target"></select>
+        <label for="preset-name">プリセット名</label>
+        <input id="preset-name" autocomplete="off" required>
+        <p id="preset-error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button type="button" id="preset-delete">削除</button>
+          <button type="button" id="preset-cancel">キャンセル</button>
+          <button type="submit" id="preset-save">保存</button>
+        </div>
+      </form>
+    </dialog>
     <dialog id="draft-clear-dialog" aria-labelledby="draft-clear-title" aria-describedby="draft-clear-description">
       <h2 id="draft-clear-title">下書きをすべて削除しますか？</h2>
       <p id="draft-clear-description">保存された下書きはすべて削除され、復元できません。</p>

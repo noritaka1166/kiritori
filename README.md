@@ -40,6 +40,8 @@ Drag to draw a **Rectangle**, **Ellipse**, or **Line** using the selected color 
 
 Choose an additional post-scroll wait: Fast (200 ms), Normal (600 ms), Slow (1500 ms), or a custom value from 0 to 10000 ms. The wait applies to page and scrollable-area capture, including context menu and shortcut capture. Scroll settling and Chrome capture limits can make the actual interval longer.
 
+Use **Save & manage** to save the current capture, output and masking settings as a named preset on this device. Selecting a preset applies it to the current site when site settings are enabled, or to shared settings otherwise. To update a preset, choose it under **Save & manage** and select **Overwrite**. Deleting a preset keeps your current settings.
+
 Under **Advanced settings**, enable **Save settings for this site** to store capture options locally per hostname. They are used when reopening the popup and for shortcuts; context menu choices override only the capture mode. Uncheck to remove the site settings and return to the shared defaults. Subdomains are separate.
 
 The popup closes automatically when capture starts. Reopen it from the toolbar to check progress or cancel when available.
