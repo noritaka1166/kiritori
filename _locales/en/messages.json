@@ -1,4 +1,136 @@
 {
+  "guide_title": {
+    "message": "Your first capture"
+  },
+  "guide_mode": {
+    "message": "Choose an area. Try the visible area first."
+  },
+  "guide_capture": {
+    "message": "Check the destination and masking, then capture."
+  },
+  "guide_preview": {
+    "message": "Edit the preview and save or copy the image."
+  },
+  "whats_new": {
+    "message": "What's new"
+  },
+  "new_backup": {
+    "message": "Transfer presets and masking rules to another computer."
+  },
+  "new_summary": {
+    "message": "Check output settings above the capture button."
+  },
+  "new_keys": {
+    "message": "Press ? in the editor to view shortcuts."
+  },
+  "notice_duration": {
+    "message": "Save and copy notifications"
+  },
+  "off_label": {
+    "message": "Off"
+  },
+  "notice_2": {
+    "message": "2 seconds"
+  },
+  "notice_10": {
+    "message": "10 seconds"
+  },
+  "transfer_link": {
+    "message": "Export or import settings"
+  },
+  "guide_link": {
+    "message": "Quick guide"
+  },
+  "capture_summary": {
+    "message": "Capture summary"
+  },
+  "key_help": {
+    "message": "Keyboard shortcut list"
+  },
+  "transfer_title": {
+    "message": "Transfer settings"
+  },
+  "transfer_scope": {
+    "message": "Transfer capture settings, presets, site preferences, masking rules, display and editor settings, notifications and draft retention. Images, drafts and failure history are excluded."
+  },
+  "export_settings": {
+    "message": "Export"
+  },
+  "backup_note": {
+    "message": "The JSON file contains site names and custom rules. Keep it in a safe place."
+  },
+  "backup_save": {
+    "message": "Download settings"
+  },
+  "import_settings": {
+    "message": "Import"
+  },
+  "import_note": {
+    "message": "Select a JSON file you saved. You can review it before applying changes."
+  },
+  "settings_file": {
+    "message": "Settings file"
+  },
+  "backup_review": {
+    "message": "Review settings"
+  },
+  "backup_warning": {
+    "message": "This replaces your settings and presets. Export the current settings first if you want to keep a copy."
+  },
+  "backup_apply": {
+    "message": "Replace settings"
+  },
+  "summary_both": {
+    "message": "Save + copy"
+  },
+  "summary_mask": {
+    "message": "Mask on"
+  },
+  "summary_unmasked": {
+    "message": "Mask off"
+  },
+  "summary_preview": {
+    "message": "Preview"
+  },
+  "summary_direct": {
+    "message": "Direct"
+  },
+  "preview_label": {
+    "message": "Preview"
+  },
+  "on_label": {
+    "message": "On"
+  },
+  "summary_mask_label": {
+    "message": "Auto-masking"
+  },
+  "seconds_label": {
+    "message": "$1 s"
+  },
+  "backup_started": {
+    "message": "Download started."
+  },
+  "backup_failed": {
+    "message": "Could not export settings."
+  },
+  "backup_counts": {
+    "message": "Presets $1 · Sites $2"
+  },
+  "backup_invalid": {
+    "message": "Select a valid KiriTori settings file."
+  },
+  "backup_success": {
+    "message": "Settings imported. Reopen the extension."
+  },
+  "import_failed": {
+    "message": "Could not import settings."
+  },
+  "nudge_one": {
+    "message": "Move 1 px"
+  },
+  "nudge_ten": {
+    "message": "Move 10 px"
+  },
   "reset_settings": {
     "message": "Reset settings"
   },

@@ -29,6 +29,7 @@
         </button>
       </div>
       <div class="actions">
+        <button id="key-help-open" type="button" aria-label="ショートカット一覧" aria-keyshortcuts="?" title="ショートカット一覧">?</button>
         <button id="shortcut-open" type="button" title="ショートカット設定" aria-label="ショートカット設定" aria-haspopup="dialog">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <rect x="2" y="5" width="20" height="14" rx="3"/>
@@ -48,6 +49,14 @@
         </button>
       </div>
     </header>
+    <dialog id="key-help" aria-labelledby="key-help-title">
+      <h2 id="key-help-title">ショートカット一覧</h2>
+      <dl id="key-help-list"></dl>
+      <form method="dialog" class="shortcut-actions">
+        <button id="customize-keys" type="button">ショートカット設定</button>
+        <button class="primary">閉じる</button>
+      </form>
+    </dialog>
     <dialog id="shortcut-dialog" aria-labelledby="shortcut-title" aria-describedby="shortcut-help">
       <form id="shortcut-form">
         <h2 id="shortcut-title">ショートカット設定</h2>

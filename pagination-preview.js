@@ -1,3 +1,4 @@
+import { showCompletion } from "./completion-notice.js";
 import { closeCaptureView } from "./capture-view.js";
 
 kiriLocalizeDocument();
@@ -132,7 +133,8 @@ chrome.runtime.onMessage.addListener(message => {
   }
   terminal = true; clearInterval(heartbeat); save.disabled = true; cancel.disabled = false;
   cancel.textContent = kiriT("閉じる");
-  statusOutput.textContent = state.message || (state.phase === "completed" ? kiriT("出力しました。") : kiriT("撮影を終了しました。"));
+  if (state.phase === "completed") void showCompletion(statusOutput, state.message || kiriT("出力しました。"));
+  else statusOutput.textContent = state.message || kiriT("撮影を終了しました。");
 });
 window.addEventListener("beforeunload", () => clearInterval(heartbeat));
 async function initialize() {

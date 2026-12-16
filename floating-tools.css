@@ -283,3 +283,12 @@ main { padding: 14px 72px 24px; max-width: 1392px; }
   .header .brand { display: none; }
   .header .actions { justify-self: center; }
 }
+
+#key-help { width:min(480px,92vw); max-height:88vh; padding:20px; color:var(--ink); border:1px solid var(--line,#bbc8de); border-radius:16px; }
+#key-help::backdrop { background:#09152880; }
+#key-help h2 { margin:0; font-size:18px; }
+#key-help-list { display:grid; grid-template-columns:1fr auto; gap:7px 12px; align-items:center; font-size:14px; }
+#key-help-list dd { text-align:right; margin:0; }
+#key-help-list kbd { display:inline-block; padding:2px 7px; background:var(--raised,#edf2ff); color:var(--ink); border:1px solid var(--line,#c5d1ed); border-radius:5px; font:600 13px system-ui; }
+#key-help .shortcut-actions { justify-content:space-between; }
+.header #key-help-open { font-weight:750; font-size:17px; }

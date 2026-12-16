@@ -853,7 +853,7 @@ export function selectCaptureElement(jobId, instruction) {
 }
 
 // Called without a message before the next capture, even if its mode changed.
-export async function updateCopyNotice(message, failed = false) {
+export async function updateCopyNotice(message, failed = false, seconds = 3) {
   const key = "__kiriToriCopyNotice";
   const previous = globalThis[key];
   if (previous) {
@@ -893,6 +893,6 @@ export async function updateCopyNotice(message, failed = false) {
   const timer = setTimeout(() => {
     host.remove();
     if (globalThis[key]?.host === host) delete globalThis[key];
-  }, failed ? 5000 : 3000);
+  }, failed ? 5000 : seconds * 1000);
   globalThis[key] = { host, timer };
 }

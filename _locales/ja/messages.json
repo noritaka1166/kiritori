@@ -1,4 +1,136 @@
 {
+  "guide_title": {
+    "message": "はじめての撮影"
+  },
+  "guide_mode": {
+    "message": "撮影範囲を選びます。迷ったら「表示範囲」で試せます。"
+  },
+  "guide_capture": {
+    "message": "出力先とマスキングを確認し、撮影ボタンを押します。"
+  },
+  "guide_preview": {
+    "message": "プレビューで編集し、保存またはコピーします。"
+  },
+  "whats_new": {
+    "message": "新機能"
+  },
+  "new_backup": {
+    "message": "プリセットやマスキングルールを別のPCに移行できます。"
+  },
+  "new_summary": {
+    "message": "撮影ボタンの上で出力設定を確認できます。"
+  },
+  "new_keys": {
+    "message": "編集画面で「?」を押すとキーの一覧が開きます。"
+  },
+  "notice_duration": {
+    "message": "保存・コピーの完了通知"
+  },
+  "off_label": {
+    "message": "オフ"
+  },
+  "notice_2": {
+    "message": "2秒"
+  },
+  "notice_10": {
+    "message": "10秒"
+  },
+  "transfer_link": {
+    "message": "設定のエクスポート・インポート"
+  },
+  "guide_link": {
+    "message": "使い方"
+  },
+  "capture_summary": {
+    "message": "撮影前の確認"
+  },
+  "key_help": {
+    "message": "ショートカット一覧"
+  },
+  "transfer_title": {
+    "message": "設定の移行"
+  },
+  "transfer_scope": {
+    "message": "撮影設定、プリセット、サイト別設定、マスキングルール、表示・編集設定、通知、下書き保存期間を移行します。画像・下書き・失敗履歴は含みません。"
+  },
+  "export_settings": {
+    "message": "エクスポート"
+  },
+  "backup_note": {
+    "message": "JSONにはサイト名やカスタムルールが含まれます。安全な場所に保管してください。"
+  },
+  "backup_save": {
+    "message": "設定をダウンロード"
+  },
+  "import_settings": {
+    "message": "インポート"
+  },
+  "import_note": {
+    "message": "自分で保存したJSONを選択してください。反映前に内容を確認できます。"
+  },
+  "settings_file": {
+    "message": "設定ファイル"
+  },
+  "backup_review": {
+    "message": "設定内容を確認"
+  },
+  "backup_warning": {
+    "message": "現在の設定とプリセットを置き換えます。元の設定が必要な場合は先にエクスポートしてください。"
+  },
+  "backup_apply": {
+    "message": "設定を置き換える"
+  },
+  "summary_both": {
+    "message": "保存＋コピー"
+  },
+  "summary_mask": {
+    "message": "マスクあり"
+  },
+  "summary_unmasked": {
+    "message": "マスクなし"
+  },
+  "summary_preview": {
+    "message": "確認あり"
+  },
+  "summary_direct": {
+    "message": "即出力"
+  },
+  "preview_label": {
+    "message": "プレビュー"
+  },
+  "on_label": {
+    "message": "オン"
+  },
+  "summary_mask_label": {
+    "message": "自動マスキング"
+  },
+  "seconds_label": {
+    "message": "$1秒"
+  },
+  "backup_started": {
+    "message": "ダウンロードを開始しました。"
+  },
+  "backup_failed": {
+    "message": "設定をエクスポートできませんでした。"
+  },
+  "backup_counts": {
+    "message": "プリセット $1 件・サイト別設定 $2 件"
+  },
+  "backup_invalid": {
+    "message": "有効なKiriTori設定ファイルを選んでください。"
+  },
+  "backup_success": {
+    "message": "設定を取り込みました。拡張機能を開き直してください。"
+  },
+  "import_failed": {
+    "message": "設定を取り込めませんでした。"
+  },
+  "nudge_one": {
+    "message": "1px移動"
+  },
+  "nudge_ten": {
+    "message": "10px移動"
+  },
   "reset_settings": {
     "message": "設定を初期化"
   },

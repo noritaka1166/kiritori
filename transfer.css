@@ -1,0 +1,14 @@
+body { margin: 0; font: 15px/1.65 system-ui, sans-serif; background: var(--page, #f2f5fb); color: var(--ink); }
+:root[data-theme=dark] { --page: #0e1625; }
+main { max-width: 640px; margin: 5vh auto; padding: 0 20px; }
+main header { display:flex; align-items:center; gap:10px; font-size:20px; font-weight:750; background:transparent; }
+h1 { font-size:26px; margin-bottom:6px; }
+h2 { margin:0; font-size:18px; }
+p { margin: 8px 0 16px; }
+section { padding:22px; background:var(--surface, white); border:1px solid var(--line,#d6deeb); border-radius:16px; margin:16px 0; }
+button, input::file-selector-button { font:600 14px system-ui; border:none; border-radius:8px; padding:11px 16px; background:var(--accent); color:white; cursor:pointer; }
+#cancel { background:transparent; color:var(--ink); }
+input { max-width:100%; }
+summary { cursor:pointer; color:var(--link,#2346cf); }
+pre { max-height:240px; overflow:auto; font-size:13px; }
+output { display:block; font-weight:600; }

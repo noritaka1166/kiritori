@@ -31,8 +31,8 @@
     & .preview-scroll-control, & .page figcaption, & #tool-rail #move-tools, & #tool-rail #rotate-tools {
       color: var(--muted);
     }
-    & :is(#preset-dialog, #draft-clear-dialog, #reset-dialog) { background: var(--surface); color: var(--ink); }
-    & :is(#preset-dialog, #draft-clear-dialog, #reset-dialog) p { color: var(--muted); }
+    & :is(#preset-dialog, #draft-clear-dialog, #reset-dialog, #summary-dialog) { background: var(--surface); color: var(--ink); }
+    & :is(#preset-dialog, #draft-clear-dialog, #reset-dialog, #summary-dialog) p { color: var(--muted); }
     & select, & .preset-bar select, & input:not(#inline-text), & .zoom-control select,
     & .editor-zoom select, & #color, & .choices span {
       background-color: #121d30;

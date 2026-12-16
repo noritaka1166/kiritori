@@ -23,6 +23,25 @@
         <button id="clear-failures" type="button">履歴を削除</button>
         <output id="failure-status" aria-live="polite"></output>
       </details>
+      <section id="welcome" hidden>
+        <div id="guide" hidden>
+          <strong>はじめての撮影</strong>
+          <ol>
+            <li>撮影範囲を選びます。迷ったら「表示範囲」で試せます。</li>
+            <li>出力先とマスキングを確認し、撮影ボタンを押します。</li>
+            <li>プレビューで編集し、保存またはコピーします。</li>
+          </ol>
+        </div>
+        <div id="updates" hidden>
+          <strong><span>新機能</span> <span class="version"></span></strong>
+          <ul>
+            <li>プリセットやマスキングルールを別のPCに移行できます。</li>
+            <li>撮影ボタンの上で出力設定を確認できます。</li>
+            <li>編集画面で「?」を押すとキーの一覧が開きます。</li>
+          </ul>
+        </div>
+        <button type="button" id="welcome-close">閉じる</button>
+      </section>
       <div class="preset-bar">
         <select id="preset-picker" aria-label="撮影プリセット" disabled></select>
         <button id="preset-open" type="button" disabled>保存・管理</button>
@@ -131,6 +150,14 @@
       <details class="settings-group" id="advanced-settings">
         <summary>詳細設定</summary>
         <div class="settings-group-content">
+          <label for="notice-seconds">保存・コピーの完了通知</label>
+          <select id="notice-seconds" disabled>
+            <option value="0">オフ</option>
+            <option value="2">2秒</option>
+            <option value="3" selected>3秒</option>
+            <option value="5">5秒</option>
+            <option value="10">10秒</option>
+          </select>
           <label for="interface-theme">表示テーマ</label>
           <select id="interface-theme">
             <option value="system">システム設定に合わせる</option>
@@ -197,6 +224,7 @@
       </div>
           <p class="note">画像をコピーするときはPNGとしてコピーします。PDFはコピーできません。</p>
           <p class="note">右クリックの「KiriTori」またはショートカットでも実行できます。</p>
+          <button id="open-transfer" type="button">設定のエクスポート・インポート</button>
           <button id="settings-reset" type="button" aria-haspopup="dialog" disabled>設定を初期化</button>
         </div>
       </details>
@@ -220,6 +248,10 @@
       </section>
         </div>
       </details>
+      <nav class="help-links">
+        <button id="show-guide" type="button">使い方</button>
+        <button id="show-updates" type="button"><span>新機能</span> <span class="version"></span></button>
+      </nav>
     </main>
     <footer class="capture-footer">
       <section id="capture-progress" class="capture-progress" hidden aria-live="polite">
@@ -228,10 +260,16 @@
         <button id="cancel-capture" type="button">撮影をキャンセル</button>
         <p class="note">実行中の処理が終わり次第、撮影を中止します。</p>
       </section>
+      <button id="capture-summary" type="button" aria-haspopup="dialog"></button>
       <button id="capture" type="button" aria-keyshortcuts="Control+Enter Meta+Enter"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4l2-3h6l2 3h4q1 0 1 1v11q0 1-1 1H3q-1 0-1-1V8q0-1 1-1ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>撮影して出力<kbd aria-hidden="true"></kbd></button>
-      <output id="status" aria-live="polite">形式と撮影範囲を選んでください。</output>
+      <output id="status" aria-live="polite"></output>
 
     </footer>
+    <dialog id="summary-dialog" aria-labelledby="summary-title">
+      <h2 id="summary-title">撮影前の確認</h2>
+      <dl id="summary-details"></dl>
+      <form method="dialog" class="dialog-actions"><button>閉じる</button></form>
+    </dialog>
     <dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-description">
       <h2 id="reset-title">設定を初期化しますか？</h2>
       <p id="reset-description">撮影・サイト別設定、マスキングルール、テーマ、編集キー、登録色、ツールバーの配置を初期化します。自動マスキングはオフ、下書き保存は7日になります。既存の下書きと失敗履歴は残ります。</p>

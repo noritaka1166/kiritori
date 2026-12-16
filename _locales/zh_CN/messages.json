@@ -1,4 +1,136 @@
 {
+  "guide_title": {
+    "message": "首次截图"
+  },
+  "guide_mode": {
+    "message": "选择截图区域。可以先试试可见区域。"
+  },
+  "guide_capture": {
+    "message": "确认输出位置和遮盖设置，然后截图。"
+  },
+  "guide_preview": {
+    "message": "在预览中编辑，保存或复制图片。"
+  },
+  "whats_new": {
+    "message": "新功能"
+  },
+  "new_backup": {
+    "message": "可将预设和遮盖规则迁移至其他电脑。"
+  },
+  "new_summary": {
+    "message": "可在截图按钮上方确认输出设置。"
+  },
+  "new_keys": {
+    "message": "在编辑器中按 ? 查看快捷键。"
+  },
+  "notice_duration": {
+    "message": "保存和复制完成通知"
+  },
+  "off_label": {
+    "message": "关闭"
+  },
+  "notice_2": {
+    "message": "2 秒"
+  },
+  "notice_10": {
+    "message": "10 秒"
+  },
+  "transfer_link": {
+    "message": "导出或导入设置"
+  },
+  "guide_link": {
+    "message": "使用指南"
+  },
+  "capture_summary": {
+    "message": "截图前确认"
+  },
+  "key_help": {
+    "message": "快捷键列表"
+  },
+  "transfer_title": {
+    "message": "迁移设置"
+  },
+  "transfer_scope": {
+    "message": "迁移截图设置、预设、网站设置、遮盖规则、显示和编辑设置、通知及草稿保留期。不包含图片、草稿和失败记录。"
+  },
+  "export_settings": {
+    "message": "导出"
+  },
+  "backup_note": {
+    "message": "JSON 包含网站名称和自定义规则，请妥善保管。"
+  },
+  "backup_save": {
+    "message": "下载设置"
+  },
+  "import_settings": {
+    "message": "导入"
+  },
+  "import_note": {
+    "message": "选择自己保存的 JSON，应用前可以查看内容。"
+  },
+  "settings_file": {
+    "message": "设置文件"
+  },
+  "backup_review": {
+    "message": "查看设置"
+  },
+  "backup_warning": {
+    "message": "将替换当前设置和预设。如需保留，请先导出。"
+  },
+  "backup_apply": {
+    "message": "替换设置"
+  },
+  "summary_both": {
+    "message": "保存并复制"
+  },
+  "summary_mask": {
+    "message": "开启遮盖"
+  },
+  "summary_unmasked": {
+    "message": "不遮盖"
+  },
+  "summary_preview": {
+    "message": "预览"
+  },
+  "summary_direct": {
+    "message": "直接输出"
+  },
+  "preview_label": {
+    "message": "预览"
+  },
+  "on_label": {
+    "message": "开启"
+  },
+  "summary_mask_label": {
+    "message": "自动遮盖"
+  },
+  "seconds_label": {
+    "message": "$1 秒"
+  },
+  "backup_started": {
+    "message": "下载已开始。"
+  },
+  "backup_failed": {
+    "message": "无法导出设置。"
+  },
+  "backup_counts": {
+    "message": "预设 $1 个 · 网站 $2 个"
+  },
+  "backup_invalid": {
+    "message": "请选择有效的 KiriTori 设置文件。"
+  },
+  "backup_success": {
+    "message": "设置已导入，请重新打开扩展程序。"
+  },
+  "import_failed": {
+    "message": "无法导入设置。"
+  },
+  "nudge_one": {
+    "message": "移动 1 像素"
+  },
+  "nudge_ten": {
+    "message": "移动 10 像素"
+  },
   "reset_settings": {
     "message": "重置设置"
   },

@@ -58,6 +58,12 @@ When copying without preview, a confirmation appears at the bottom of the source
 
 Keep the source tab or editor focused while copying. If the source page lacks the Clipboard API, the editor opens even when preview is off. No draft is created for this fallback.
 
+## Settings and help
+
+Reopen the first-run guide and release notes at the bottom of the popup. Select the summary above the capture button to check the output and masking targets. Press `?` in the editor for your current shortcuts.
+
+In **Advanced settings**, choose how long save and copy notifications appear or turn them off. **Export or import settings** opens a separate tab. Review your JSON backup before replacing settings and presets. Keep it private because it includes site names and masking rules. Images, drafts, failure history and Chrome’s capture shortcut are excluded.
+
 ## File names and storage
 
 Choose the order of the date, site name, and page title for file names. The site name is the domain and the timestamp uses local time. Files can be saved in a relative folder under Chrome's Downloads directory, such as `Screenshots/Research`. Change the location of Downloads in Chrome's settings.

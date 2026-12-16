@@ -154,6 +154,8 @@ test("copy notices replace each other, expire, and disappear before a new captur
   assert.equal(status.role, "status");
   assert.match(status.content[1], /Copied/);
   assert.deepEqual([...timers.values()], [3000]);
+  await show("Saved", false, 10);
+  assert.deepEqual([...timers.values()], [10000]);
   await show("Failed", true);
   assert.equal(hosts.size, 1);
   assert.equal([...hosts][0].shadow.content[0].role, "alert");

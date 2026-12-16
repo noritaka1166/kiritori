@@ -81,7 +81,7 @@ export function normalizeFolder(value) {
 export async function resetSettings(storage, legacy, removePresets) {
   const keys = [
     "captureSettings", "siteCaptureSettings", "draftRetentionDays",
-    "customAnnotationColors", "editorToolbarPosition"
+    "customAnnotationColors", "editorToolbarPosition", "noticeSeconds"
   ];
   if (removePresets) keys.push("capturePresets");
   await storage.remove(keys);

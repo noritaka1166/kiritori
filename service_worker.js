@@ -1,3 +1,4 @@
+import { noticeSeconds } from "./completion-notice.js";
 import { writeClipboardPng } from "./image-clipboard.js";
 import { maskSettings, hasMaskTargets, patternError } from "./mask-settings.js";
 import { collectMaskRects } from "./auto-mask.js";
@@ -325,7 +326,12 @@ function registerContextMenus() {
     });
   });
 }
-chrome.runtime.onInstalled.addListener(registerContextMenus);
+chrome.runtime.onInstalled.addListener(details => {
+  registerContextMenus();
+  if (details.reason === "update" && details.previousVersion !== chrome.runtime.getManifest().version) {
+    void chrome.storage.local.set({ previousVersion: details.previousVersion });
+  }
+});
 chrome.runtime.onStartup.addListener(registerContextMenus);
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
@@ -440,7 +446,7 @@ async function startCapture(options, targetTab, requestId) {
     while (true) {
       const result = await handleCapture(options, captureTab, job);
       if (!result.retry) {
-        if (job.notifyCopy) await showCopyNotice(job.tabId, result.message);
+        if (job.notifyPage) await showPageNotice(job.tabId, result.message);
         reportCapture(job, { active: false, phase: "completed", cancellable: false, message: result.message });
         return result;
       }
@@ -455,11 +461,11 @@ async function startCapture(options, targetTab, requestId) {
     const cancelled = error?.name === "CaptureCancelled";
     const failureContext = { mode: job.mode, phase: job.phase, currentFrame: job.currentFrame };
     reportCapture(job, { active: false, phase: cancelled ? "cancelled" : "error", cancellable: false, message: explainError(error) });
-    if (!cancelled && job.notifyCopy) {
+    if (!cancelled && job.notifyPage) {
       const message = job.copyCompleted
         ? kiriT("コピーしましたが、ファイルの保存に失敗しました。")
         : kiriT(describeFailure(error, failureContext.phase).reason);
-      await showCopyNotice(job.tabId, message, true);
+      await showPageNotice(job.tabId, message, true);
     }
     if (!cancelled) await rememberFailure(error, failureContext);
     throw error;
@@ -977,7 +983,7 @@ async function finalizeCapture(options, job, state) {
   // HTTP pages without the Clipboard API need a focused extension page.
   const needsEditor = options.preview === false && wantsCopy(options) &&
     !await executeInTab(job.tabId, () => typeof navigator.clipboard?.write === "function");
-  job.notifyCopy = options.preview === false && wantsCopy(options) && !needsEditor;
+  job.notifyPage = options.preview === false && !needsEditor;
   if (options.preview !== false || needsEditor) {
     const previewResult = await processCapturePreview(options, job, state);
     if (previewResult?.retry) return previewResult;
@@ -1020,9 +1026,11 @@ async function processCapturePreview(options, job, state) {
   }
 }
 
-async function showCopyNotice(tabId, message, failed = false) {
-  // Closing the source tab after copying must not turn a success into a failure.
-  await executeInTab(tabId, updateCopyNotice, [message, failed]).catch(() => undefined);
+async function showPageNotice(tabId, message, failed = false) {
+  // Closing the source tab after output must not turn a success into a failure.
+  const seconds = failed ? 5 : await noticeSeconds();
+  if (!seconds) return;
+  await executeInTab(tabId, updateCopyNotice, [message, failed, seconds]).catch(() => undefined);
 }
 
 function wantsCopy(options) {

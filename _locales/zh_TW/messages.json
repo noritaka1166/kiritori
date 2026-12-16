@@ -1,4 +1,136 @@
 {
+  "guide_title": {
+    "message": "首次截圖"
+  },
+  "guide_mode": {
+    "message": "選擇截圖範圍。可以先試試可見範圍。"
+  },
+  "guide_capture": {
+    "message": "確認輸出位置和遮罩設定，然後截圖。"
+  },
+  "guide_preview": {
+    "message": "在預覽中編輯，儲存或複製圖片。"
+  },
+  "whats_new": {
+    "message": "新功能"
+  },
+  "new_backup": {
+    "message": "可將預設和遮罩規則移至其他電腦。"
+  },
+  "new_summary": {
+    "message": "可在截圖按鈕上方確認輸出設定。"
+  },
+  "new_keys": {
+    "message": "在編輯器中按 ? 查看快速鍵。"
+  },
+  "notice_duration": {
+    "message": "儲存和複製完成通知"
+  },
+  "off_label": {
+    "message": "關閉"
+  },
+  "notice_2": {
+    "message": "2 秒"
+  },
+  "notice_10": {
+    "message": "10 秒"
+  },
+  "transfer_link": {
+    "message": "匯出或匯入設定"
+  },
+  "guide_link": {
+    "message": "使用指南"
+  },
+  "capture_summary": {
+    "message": "截圖前確認"
+  },
+  "key_help": {
+    "message": "快速鍵清單"
+  },
+  "transfer_title": {
+    "message": "移轉設定"
+  },
+  "transfer_scope": {
+    "message": "移轉截圖設定、預設、網站設定、遮罩規則、顯示和編輯設定、通知及草稿保留期。不含圖片、草稿和失敗記錄。"
+  },
+  "export_settings": {
+    "message": "匯出"
+  },
+  "backup_note": {
+    "message": "JSON 包含網站名稱和自訂規則，請妥善保管。"
+  },
+  "backup_save": {
+    "message": "下載設定"
+  },
+  "import_settings": {
+    "message": "匯入"
+  },
+  "import_note": {
+    "message": "選擇自己儲存的 JSON，套用前可查看內容。"
+  },
+  "settings_file": {
+    "message": "設定檔"
+  },
+  "backup_review": {
+    "message": "檢視設定"
+  },
+  "backup_warning": {
+    "message": "將取代目前設定和預設。如需保留，請先匯出。"
+  },
+  "backup_apply": {
+    "message": "取代設定"
+  },
+  "summary_both": {
+    "message": "儲存並複製"
+  },
+  "summary_mask": {
+    "message": "開啟遮罩"
+  },
+  "summary_unmasked": {
+    "message": "不遮罩"
+  },
+  "summary_preview": {
+    "message": "預覽"
+  },
+  "summary_direct": {
+    "message": "直接輸出"
+  },
+  "preview_label": {
+    "message": "預覽"
+  },
+  "on_label": {
+    "message": "開啟"
+  },
+  "summary_mask_label": {
+    "message": "自動遮罩"
+  },
+  "seconds_label": {
+    "message": "$1 秒"
+  },
+  "backup_started": {
+    "message": "已開始下載。"
+  },
+  "backup_failed": {
+    "message": "無法匯出設定。"
+  },
+  "backup_counts": {
+    "message": "預設 $1 個 · 網站 $2 個"
+  },
+  "backup_invalid": {
+    "message": "請選擇有效的 KiriTori 設定檔。"
+  },
+  "backup_success": {
+    "message": "已匯入設定，請重新開啟擴充功能。"
+  },
+  "import_failed": {
+    "message": "無法匯入設定。"
+  },
+  "nudge_one": {
+    "message": "移動 1 像素"
+  },
+  "nudge_ten": {
+    "message": "移動 10 像素"
+  },
   "reset_settings": {
     "message": "重設設定"
   },

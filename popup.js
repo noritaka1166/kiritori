@@ -1,3 +1,5 @@
+import { setupExtras, renderSummary } from "./popup-extras.js";
+import { showCompletion } from "./completion-notice.js";
 import { createPresetControls } from "./popup-presets.js";
 import { createMaskControls } from "./popup-masks.js";
 import { capturePageRestriction } from "./capture-availability.js";
@@ -266,6 +268,7 @@ function renderCaptureStatus(captureStatus) {
   captureBusy = Boolean(captureStatus?.active);
   const showProgress = shouldShowCaptureProgress(captureStatus);
   progressPanel.hidden = !showProgress;
+  document.querySelector("#capture-summary").hidden = showProgress;
   if (showProgress) {
     renderProgressState(captureStatus);
   } else {
@@ -283,6 +286,7 @@ function renderProgressState(captureStatus) {
 
 function renderInactiveCaptureStatus(captureStatus) {
   if (!captureStatus || captureStatus.active || !captureStatus.message) return;
+  if (captureStatus.phase === "completed") return void showCompletion(statusOutput, captureStatus.message);
   statusOutput.textContent = captureStatus.message;
 }
 
@@ -293,7 +297,8 @@ async function refreshCaptureStatus() {
     if (response?.ok) {
       const current = captureStatusTracker.current();
       if (current.jobId !== requested.jobId || current.revision !== requested.revision) return;
-      renderCaptureStatus(response.status);
+      if (response.status?.phase !== "completed") renderCaptureStatus(response.status);
+      else renderCaptureStatus({ ...response.status, message: "" });
     }
   } catch (error) {
     console.error("撮影状態を取得できませんでした。", error);
@@ -362,6 +367,7 @@ function currentSettings() {
 
 function saveSettings() {
   const settings = currentSettings();
+  renderSummary(settings);
   presets.sync(settings);
   return settingsStore.save(settings, siteSettingsEnabled.checked ? siteHost : null);
 }
@@ -505,6 +511,7 @@ function updateControls() {
   const folderPath = normalizeFolder(folder.value);
   destinationFolderPath.textContent = kiriT("保存先: $1", folderPath ? `Downloads / ${folderPath}` : "Downloads");
   splitSetting.hidden = !["full", "scroll-area"].includes(mode.value) || destination.value === "copy";
+  renderSummary(currentSettings());
 }
 
 for (const group of document.querySelectorAll(".choices")) {
@@ -539,6 +546,10 @@ changeDestinationFolder.addEventListener("click", () => {
 removeAds.addEventListener("change", persistSettingsFromControls);
 manualHide.addEventListener("change", persistSettingsFromControls);
 autoMask.addEventListener("change", () => { updateControls(); persistSettingsFromControls(); });
+document.querySelector("#capture-summary").addEventListener("click", () => {
+  renderSummary(currentSettings());
+  document.querySelector("#summary-dialog").showModal();
+});
 previewEdit.addEventListener("change", () => { preferredPreview = previewEdit.checked; persistSettingsFromControls(); });
 updateControls();
 const settingsReady = loadSettings()
@@ -566,7 +577,7 @@ captureButton.addEventListener("click", async () => {
       return;
     }
     if (!result?.ok) throw new Error(result?.error || kiriT("撮影に失敗しました。"));
-    statusOutput.textContent = result.message;
+    void showCompletion(statusOutput, result.message);
   } catch (error) {
     statusOutput.textContent = kiriT(error?.message || "撮影に失敗しました。");
   } finally {
@@ -586,4 +597,5 @@ try {
   draftListStatus.textContent = kiriT("下書きを読み込めませんでした。");
 }
 
-await Promise.all([refreshCaptureStatus(), refreshFailures()]);
+await Promise.all([settingsReady, refreshCaptureStatus(), refreshFailures()]);
+await setupExtras(settingsStore, () => captureBusy || pendingRequestId !== null);

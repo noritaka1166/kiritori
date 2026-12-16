@@ -79,7 +79,7 @@ test("capture delay accepts custom seconds and bounds invalid values", () => {
 test("初期化は設定のみ削除し、プリセットの削除は明示的に選択する", async () => {
   for (const removePresets of [false, true]) {
     const saved = new Set(["captureSettings", "siteCaptureSettings", "draftRetentionDays", "customAnnotationColors",
-      "editorToolbarPosition", "capturePresets", "captureFailureHistory", "other"]);
+      "editorToolbarPosition", "noticeSeconds", "capturePresets", "captureFailureHistory", "other"]);
     const legacy = new Set(["interfaceTheme", "editorToolKeys", "capture-folder", "remove-ads", "other"]);
     await settings.resetSettings({ remove: async keys => keys.forEach(key => saved.delete(key)) },
       { removeItem: key => legacy.delete(key) }, removePresets);

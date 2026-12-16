@@ -1,3 +1,4 @@
+import { showCompletion } from "./completion-notice.js";
 import { editorCommand, shiftCrop, attachShortcutSettings } from "./editor-shortcuts.js";
 import { writeClipboardPng } from "./image-clipboard.js";
 import { attachFloatingTools } from "./floating-tools.js";
@@ -833,6 +834,43 @@ canvas.addEventListener("pointerup", (event) => {
 canvas.addEventListener("pointercancel", () => { drag = null; cancelDragPreview(); clearOverlay(); if (sourceImage) renderObjectSelection(currentState()); });
 
 const shortcuts = attachShortcutSettings(toolButtons, isMac);
+const keyHelp = document.querySelector("#key-help");
+function showKeyHelp() {
+  const list = document.querySelector("#key-help-list");
+  list.replaceChildren();
+  function row(label, value) {
+    const term = document.createElement("dt");
+    const description = document.createElement("dd");
+    const key = document.createElement("kbd");
+    term.textContent = label;
+    key.textContent = value;
+    description.append(key);
+    list.append(term, description);
+  }
+  for (const button of toolButtons) row(button.textContent.trim(), button.dataset.shortcut || kiriT("割り当てなし"));
+  row(kiriT("元に戻す"), document.querySelector("#undo-shortcut").textContent);
+  row(kiriT("やり直す"), document.querySelector("#redo-shortcut").textContent);
+  row(kiriT("1px移動"), "← ↑ ↓ →");
+  row(kiriT("10px移動"), "Shift + ← ↑ ↓ →");
+  row(kiriT("選択した要素を削除"), "Delete / Backspace");
+  row(kiriT("選択解除"), "Esc");
+  row(kiriT("ショートカット一覧"), "?");
+  keyHelp.showModal();
+}
+document.querySelector("#key-help-open").onclick = showKeyHelp;
+document.querySelector("#customize-keys").onclick = () => {
+  keyHelp.close();
+  document.querySelector("#shortcut-open").click();
+};
+document.addEventListener("keydown", event => {
+  if (event.key !== "?" || event.defaultPrevented || event.isComposing || event.repeat ||
+      event.ctrlKey || event.altKey || event.metaKey || drag || inlineEdit ||
+      event.target.closest?.("input, textarea, select, [contenteditable]")) return;
+  if (keyHelp.open) keyHelp.close();
+  else if (!document.querySelector("dialog[open]")) showKeyHelp();
+  else return;
+  event.preventDefault();
+});
 for (const button of toolButtons) {
   button.addEventListener("click", () => selectTool(button.dataset.tool));
 }
@@ -1050,7 +1088,7 @@ exportButton.addEventListener("click", async () => {
       ? await chrome.runtime.sendMessage({ type: "draft:export", id: restoredDraftId, url: outputUrl, copied })
       : await chrome.runtime.sendMessage({ type: "capture:editor:commit", jobId, url: outputUrl, copied });
     if (!response?.ok) throw new Error(response?.error || kiriT("画像を出力できませんでした。"));
-    if (restoredDraftId) { draftClosed = true; await draftWrite.catch(() => undefined); terminal = true; hint.textContent = response.message || kiriT("出力しました。"); cancelButton.disabled = false; setCloseLabel(); }
+    if (restoredDraftId) { draftClosed = true; await draftWrite.catch(() => undefined); terminal = true; void showCompletion(hint, response.message || kiriT("出力しました。")); cancelButton.disabled = false; setCloseLabel(); }
   } catch (error) {
     submitted = false;
     setEditingDisabled(false);
@@ -1094,7 +1132,8 @@ chrome.runtime.onMessage.addListener((message) => {
   terminal = true;
   if (state.phase === "completed") draftClosed = true;
   clearInterval(heartbeat);
-  hint.textContent = state.message || (state.phase === "completed" ? kiriT("出力しました。") : kiriT("撮影を終了しました。"));
+  if (state.phase === "completed") void showCompletion(hint, state.message || kiriT("出力しました。"));
+  else hint.textContent = state.message || kiriT("撮影を終了しました。");
   cancelButton.disabled = false;
   setCloseLabel();
   setEditingDisabled(true);
