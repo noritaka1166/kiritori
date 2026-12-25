@@ -150,8 +150,25 @@ async function retakeCapture(job) {
   assertRetakeAllowed(job);
   job.editorCommitted = true;
   reportCapture(job, { phase: "processing", cancellable: false });
-  job.editorResolve?.({ retry: true, tab });
+  job.editorResolve?.({ retake: true, tab });
   return { ok: true };
+}
+
+async function openRetakeSettings(tab, options) {
+  try {
+    await chrome.storage.session.set({
+      retakeSettings: { tabId: tab.id, url: tab.url, options, expiresAt: Date.now() + 60000 }
+    });
+  } catch (error) {
+    console.warn("撮り直し設定を引き継げませんでした。", error);
+  }
+  try {
+    if (!chrome.action.openPopup) return;
+    const current = await chrome.tabs.get(tab.id);
+    if (current.active && current.url === tab.url) await chrome.action.openPopup({ windowId: current.windowId });
+  } catch (error) {
+    console.warn("撮影設定は拡張機能アイコンから開けます。", error);
+  }
 }
 
 function assertRetakeAllowed(job) {
@@ -442,20 +459,16 @@ async function startCapture(options, targetTab, requestId) {
   }
   reportCapture(job);
   try {
-    let captureTab = targetTab;
-    while (true) {
-      const result = await handleCapture(options, captureTab, job);
-      if (!result.retry) {
-        if (job.notifyPage) await showPageNotice(job.tabId, result.message);
-        reportCapture(job, { active: false, phase: "completed", cancellable: false, message: result.message });
-        return result;
-      }
-      captureTab = result.tab;
-      job.id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-      job.editorTabId = null;
-      job.editorCommitted = false;
-      reportCapture(job, { phase: "preparing", currentFrame: 0, cancellable: ["full", "scroll-area", "pagination"].includes(job.mode) });
+    const result = await handleCapture(options, targetTab, job);
+    if (result.retake) {
+      reportCapture(job, { active: false, phase: "idle", cancellable: false, message: "" });
+      activeCapture = null;
+      await openRetakeSettings(result.tab, job.editorOptions);
+      return { retake: true };
     }
+    if (job.notifyPage) await showPageNotice(job.tabId, result.message);
+    reportCapture(job, { active: false, phase: "completed", cancellable: false, message: result.message });
+    return result;
   } catch (error) {
     if (job.offscreenStarted) await offscreenMessage({ type: "discard" }).catch(() => undefined);
     const cancelled = error?.name === "CaptureCancelled";
@@ -986,7 +999,7 @@ async function finalizeCapture(options, job, state) {
   job.notifyPage = options.preview === false && !needsEditor;
   if (options.preview !== false || needsEditor) {
     const previewResult = await processCapturePreview(options, job, state);
-    if (previewResult?.retry) return previewResult;
+    if (previewResult?.retake) return previewResult;
   }
   throwIfCancelled(job);
   const artifact = await offscreenMessage({ type: "finish", copied: state.copied });
@@ -1013,10 +1026,10 @@ async function processCapturePreview(options, job, state) {
     if (options.mode === "pagination") state.meta.paginationWarning = state.paginationWarning;
     const edited = await openCaptureEditor(job, options, preview.url, state.meta, preview);
     throwIfCancelled(job);
-    if (edited.retry) {
+    if (edited.retake) {
       await offscreenMessage({ type: "discard" });
       job.offscreenStarted = false;
-      return { retry: true, tab: edited.tab };
+      return { retake: true, tab: edited.tab };
     }
     state.copied = edited.copied;
     if (!edited.unchanged) await offscreenMessage({ type: "replace-image", url: edited.url });
@@ -1089,7 +1102,7 @@ async function openCaptureEditor(job, options, previewUrl, meta, preview = null)
   const result = await choice;
   job.editorResolve = null;
   throwIfCancelled(job);
-  if (!result?.url && !result?.retry && !result?.unchanged) throw new Error("編集した画像を受け取れませんでした。");
+  if (!result?.url && !result?.retake && !result?.unchanged) throw new Error("編集した画像を受け取れませんでした。");
   return result;
 }
 
@@ -1145,6 +1158,7 @@ async function runQuickCapture(tab, modeOverride) {
     if (modeOverride) options.mode = modeOverride;
     captureStarted = true;
     const result = await startCapture(options, tab);
+    if (result.retake) return;
     setQuickFeedback(tab.id, "✓", `KiriTori: ${result.message}`, "#188038");
   } catch (error) {
     if (!captureStarted) await rememberFailure(error, { mode: modeOverride, phase: "preparing" });

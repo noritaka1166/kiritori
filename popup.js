@@ -451,7 +451,12 @@ async function loadSettings() {
   siteSettingsEnabled.checked = hasProfile;
   siteSettingsStatus.textContent = siteHost ? kiriT("対象サイト: $1", siteHost) : kiriT("このページではサイト別設定を使えません。");
   presets.load(data.capturePresets);
-  applySettings(hasProfile ? profiles[siteHost] : data.captureSettings);
+  const { retakeSettings } = await chrome.storage.session.get("retakeSettings").catch(() => ({}));
+  const expired = retakeSettings?.expiresAt <= Date.now();
+  const sameTab = retakeSettings && retakeSettings.tabId === tabs[0]?.id;
+  if (expired || sameTab) await chrome.storage.session.remove("retakeSettings").catch(() => undefined);
+  const retake = sameTab && !expired && retakeSettings.url === tabUrl;
+  applySettings(retake ? retakeSettings.options : (hasProfile ? profiles[siteHost] : data.captureSettings));
 }
 
 siteSettingsEnabled.addEventListener("change", async () => {
@@ -572,6 +577,7 @@ captureButton.addEventListener("click", async () => {
       requestId: pendingRequestId,
       options: currentSettings()
     });
+    if (result?.retake) return;
     if (result?.cancelled) {
       statusOutput.textContent = kiriT("撮影をキャンセルしました。");
       return;

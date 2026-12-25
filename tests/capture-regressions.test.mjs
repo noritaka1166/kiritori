@@ -114,3 +114,29 @@ test("画像処理との通信が準備中に切れてもページを復元す�
   await assert.rejects(capture({ id: 3 }, {}, {}, {}), /message port closed/);
   assert.deepEqual(calls, [[3, "prepare"], [3, "restore"]]);
 });
+
+test("retake releases the capture before opening settings without starting another capture", async () => {
+  const source = await readFile(new URL("../service_worker.js", import.meta.url), "utf8");
+  const start = source.slice(source.indexOf("async function startCapture("), source.indexOf("async function handleCapture("));
+  const open = source.slice(source.indexOf("async function openRetakeSettings("), source.indexOf("function assertRetakeAllowed("));
+  const tab = { id: 7, active: true, windowId: 3, url: "https://example.com/" };
+  const options = { mode: "region" };
+  const events = [];
+  const context = {
+    activeCapture: null, badgeTimers: new Map(),
+    reportCapture(job, changes) { Object.assign(job, changes); events.push(job.phase); },
+    async handleCapture(settings, target, job) {
+      job.editorOptions = settings;
+      events.push("capture");
+      return { retake: true, tab: target };
+    },
+    chrome: {
+      storage: { session: { async set({ retakeSettings }) { events.push(retakeSettings.options.mode); } } },
+      tabs: { async get() { return tab; } },
+      action: { async openPopup({ windowId }) { events.push(context.activeCapture, windowId); } }
+    }
+  };
+  const capture = vm.runInNewContext(start + open + "\nstartCapture", context);
+  assert.equal((await capture(options, tab)).retake, true);
+  assert.deepEqual(events, ["preparing", "capture", "idle", "region", null, 3]);
+});

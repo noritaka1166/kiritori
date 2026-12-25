@@ -42,7 +42,7 @@ Leave **Preview and edit before output** enabled to crop and annotate your captu
 
 The toolbar stays visible as you scroll. Use the button next to the dotted handle to rotate it. Drag the handle to a side for a vertical toolbar or to the top or bottom for a horizontal one. Drop in the middle to keep its orientation. Position and orientation are saved locally. Click the handle to switch sides or move it with the arrow keys. Horizontal tool settings open above or below the bar depending on space. Use the minus button to minimize and the bird icon to reopen. Reselect a tool to reopen its settings.
 
-In a fresh capture preview, **Retake** captures the original tab again with the same settings. Re-select any region or manually hidden elements. The original tab must still be on the same page. A saved editing draft is retained; retaking is unavailable from a restored draft.
+In a fresh capture preview, **Retake** returns to the original tab so you can review or change the settings before capturing again. If the popup does not open automatically, click the extension icon. Re-select any region or manually hidden elements. The original tab must still be on the same page. A saved editing draft is retained; retaking is unavailable from a restored draft.
 
 Choose a basic color or use the color picker for text and arrows. Save up to 12 custom colors locally for later use; remove a saved color with the adjacent × button. Select an existing annotation before choosing a color to change it.
 
