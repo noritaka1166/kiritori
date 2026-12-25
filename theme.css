@@ -41,7 +41,9 @@
     }
     & .toggle input { accent-color: #91b4ff; }
     & #settings-content { scrollbar-color: var(--control) transparent; }
-    & #settings-content select, & #preset-target { appearance: auto; background-image: none; padding-right: 6px; }
+    & select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23edf3ff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    }
     & header p svg { color: #63dbb7; }
     & .tools, & #tool-rail .tools, & .settings-group-content, & #mask-editor, & .draft-row { border-color: var(--line); }
     & .choices label:hover span, & .preset-bar button:hover, & button:hover:where(:not(:disabled, .swatch, .primary)) {

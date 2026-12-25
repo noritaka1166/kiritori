@@ -2,6 +2,16 @@
 :root { --accent: #2346cf; --ink: #132445; --focus: #082fb8; }
 html [hidden] { display: none !important; }
 html :is(button, input, select, summary, [tabindex]) { scroll-margin-block: 10px; }
+@media (forced-colors: none) {
+  select {
+    appearance: none;
+    padding-inline: 14px 36px;
+    text-overflow: ellipsis;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%231e293b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+  }
+}
 html :focus-visible:not(#inline-text), .choices input:focus-visible + span {
   outline: 3px solid var(--focus) !important;
   outline-offset: 2px;

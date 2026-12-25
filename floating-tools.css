@@ -31,10 +31,10 @@ body > header.header {
 .header .editor-zoom button { width: 34px; font-size: 19px; }
 .header .editor-zoom select {
   min-height: 32px;
-  padding: 4px;
+  padding-block: 4px;
   border: none;
   color: #233554;
-  background: transparent;
+  background-color: transparent;
   font-size: 14px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
@@ -205,7 +205,7 @@ main { padding: 14px 72px 24px; max-width: 1392px; }
   body > header.header { grid-template-columns: auto auto; padding: 6px; }
   .header .brand { display: none; }
   .header .editor-zoom button { width: 30px; min-width: 30px; padding: 0; }
-  .header .editor-zoom select { padding: 0; font-size: 13px; }
+  .header .editor-zoom select { padding-block: 0; font-size: 13px; }
   .header .actions button { padding: 0 5px; min-width: 30px; }
 }
 @media (forced-colors: active) {
