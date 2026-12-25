@@ -1,4 +1,7 @@
 {
+  "close_preview_prompt": {
+    "message": "撮影をキャンセルしてプレビューを閉じますか？ この撮影の下書きがある場合は削除されます。"
+  },
   "guide_title": {
     "message": "はじめての撮影"
   },

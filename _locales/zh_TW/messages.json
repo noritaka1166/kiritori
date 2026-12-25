@@ -1,4 +1,7 @@
 {
+  "close_preview_prompt": {
+    "message": "要取消擷取並關閉預覽嗎？本次擷取的草稿也會被刪除。"
+  },
   "guide_title": {
     "message": "首次截圖"
   },

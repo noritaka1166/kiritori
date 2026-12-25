@@ -1,4 +1,7 @@
 {
+  "close_preview_prompt": {
+    "message": "取消截图并关闭预览吗？本次截图的草稿也会被删除。"
+  },
   "guide_title": {
     "message": "首次截图"
   },

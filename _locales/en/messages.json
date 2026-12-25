@@ -1,4 +1,7 @@
 {
+  "close_preview_prompt": {
+    "message": "Cancel the capture and close the preview? Any draft for this capture will be deleted."
+  },
   "guide_title": {
     "message": "Your first capture"
   },

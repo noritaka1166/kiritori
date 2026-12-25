@@ -1102,8 +1102,9 @@ async function cancelActiveCapture() {
   try {
     const result = await chrome.runtime.sendMessage({ type: "capture:cancel", jobId });
     if (!result?.ok) throw new Error(result?.error || kiriT("キャンセルできませんでした。"));
-    await deleteDraft().catch(() => undefined);
     if (!terminal) hint.textContent = kiriT("キャンセルしています…");
+    await deleteDraft().catch(() => undefined);
+    await closeCaptureView(sourceTabId);
   } catch (error) {
     cancelButton.disabled = false;
     hint.textContent = kiriT(error?.message || "キャンセルできませんでした。");
@@ -1115,6 +1116,7 @@ cancelButton.addEventListener("click", async () => {
     await closeCaptureView(sourceTabId);
     return;
   }
+  if (!window.confirm(kiriT("撮影をキャンセルしてプレビューを閉じますか？ この撮影の下書きがある場合は削除されます。"))) return;
   await cancelActiveCapture();
 });
 
