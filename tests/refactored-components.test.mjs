@@ -46,10 +46,11 @@ test("undo, redo, new edits, and draft snapshots retain their existing format", 
   navigateHistoryStacks(history, redo, "redo");
   assert.equal(history.length, 2);
   const saved = historyForDraft(history, { index: 0 }, " updated ");
-  assert.equal(saved[1].operations[0].text, "updated");
+  assert.deepEqual(saved[1], history[1]);
+  assert.equal(saved.at(-1).operations[0].text, "updated");
   assert.equal(history[1].operations[0].text, "old");
-  assert.equal(historyForDraft(history, { index: 0 }, " ")[1].operations.length, 0);
-  assert.equal(historyForDraft(history, { index: null, item: { type: "text" } }, "new")[1].operations[1].text, "new");
+  assert.equal(historyForDraft(history, { index: 0 }, " ").at(-1).operations.length, 0);
+  assert.equal(historyForDraft(history, { index: null, item: { type: "text" } }, "new").at(-1).operations[1].text, "new");
   assert.deepEqual(appendHistory(history, { operations: [] }), []);
 });
 
@@ -78,4 +79,12 @@ test("saving progress reports completed files and keeps single-file output conci
   assert.equal(shouldShowCaptureProgress({ active: true, mode: "viewport", phase: "saving" }), true);
   assert.equal(getProgressMessage({ phase: "saving", totalFiles: 5, savedFiles: 2 }, translate), "5件中2件の保存が完了しました。");
   assert.equal(getProgressMessage({ phase: "saving", totalFiles: 1, savedFiles: 0 }, translate), "撮影した画像を出力しています…");
+});
+
+test("最初の文字入力中に保存された下書きでも元に戻せる", () => {
+  const initial = { operations: [] };
+  const saved = historyForDraft([initial], { index: null, item: { type: "text" } }, "メモ");
+  assert.equal(saved.at(-1).operations[0].text, "メモ");
+  navigateHistoryStacks(saved, [], "undo");
+  assert.deepEqual(saved.at(-1), initial);
 });

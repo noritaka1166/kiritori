@@ -111,3 +111,9 @@ test("文字クラスやエスケープの後も後方参照とグループの�
     assert.match(patternError(source), /後方参照/);
   }
 });
+
+test("隣り合う電話番号がカード候補と重なっても末尾まで隠す", () => {
+  const numbers = ["090-1234-5678", "080-9876-5432"];
+  const { found } = scan(numbers.join(" "));
+  for (const number of numbers) assert.ok(found.includes(number), JSON.stringify(found));
+});

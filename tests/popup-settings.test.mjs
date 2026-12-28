@@ -87,3 +87,7 @@ test("初期化は設定のみ削除し、プリセットの削除は明示的�
     assert.deepEqual([...legacy], ["other"]);
   }
 });
+
+test("保存フォルダーの空白を除いた後も相対パスを除外する", () => {
+  assert.equal(settings.normalizeFolder(" Team / .. / . / Captures "), "Team/Captures");
+});

@@ -13,11 +13,14 @@ export function historyForDraft(history, inlineEdit, text) {
   const saved = structuredClone(history);
   if (!inlineEdit) return saved;
   const value = text.trim().slice(0, 200);
-  const operations = saved.at(-1).operations;
+  const next = structuredClone(saved.at(-1));
+  const operations = next.operations;
   if (inlineEdit.index === null && value) operations.push({ ...inlineEdit.item, text: value });
   else if (inlineEdit.index !== null && operations[inlineEdit.index]) {
+    if (operations[inlineEdit.index].text === value) return saved;
     if (value) operations[inlineEdit.index].text = value;
     else operations.splice(inlineEdit.index, 1);
-  }
+  } else return saved;
+  saved.push(next);
   return saved;
 }

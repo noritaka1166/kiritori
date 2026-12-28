@@ -10,8 +10,7 @@ export function collectMaskRects(settings) {
   const enabled = key => !settings || settings.types.includes(key);
   const builtins = Object.entries({ email, ipv4, card, phone })
     .filter(([key]) => enabled(key))
-    .map(([, re]) => re.source);
-  const pattern = builtins.length ? new RegExp(builtins.join("|"), "g") : null;
+    .map(([, re]) => new RegExp(re.source, "g"));
   const custom = (settings?.rules || []).filter(rule => rule.enabled).map(rule => new RegExp(rule.source, "gu"));
   function* matches(text) {
     for (const re of custom) {
@@ -19,12 +18,14 @@ export function collectMaskRects(settings) {
         if (match[0].length) yield match;
       }
     }
-    if (!pattern) return;
+    if (!builtins.length) return;
     // Keep offsets aligned with the original UTF-16 text for Range.
     const normalized = text.replace(/[！-～]/g, c => String.fromCodePoint(c.codePointAt(0) - 0xfee0))
       .replace(/[‐‑–−ー]/g, "-").replace(/[\u00a0\u3000]/g, " ");
     if (!/[@0-9]/.test(normalized)) return;
-    for (const match of normalized.matchAll(pattern)) {
+    // A card candidate can consume the start of a neighboring phone number.
+    const hits = builtins.flatMap(re => [...normalized.matchAll(re)]);
+    for (const match of hits.sort((a, b) => a.index - b.index)) {
       const value = match[0];
       if (!value.includes("@") && value.includes(".") && value.split(".").some(part => Number(part) > 255)) continue;
       yield match;
