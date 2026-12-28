@@ -2,9 +2,12 @@
 
 This log covers tagged GitHub releases starting with v0.3.0. Dates use UTC.
 
-## [Unreleased](https://github.com/noritaka1166/kiritori/compare/v0.3.1...HEAD)
+## [Unreleased](https://github.com/noritaka1166/kiritori/compare/v0.3.2...HEAD)
+
+## [0.3.2](https://github.com/noritaka1166/kiritori/releases/tag/v0.3.2) — 2026-12-28
 
 - **Retake** now returns to the original tab so you can review or change capture settings before taking another screenshot.
+- Improved validation of custom masking patterns containing character classes and escaped characters.
 - Added localized screenshots and operation demos to the installation guides.
 - Added pull request checks, translation tests and CodeQL analysis. Tagged builds now publish the tested extension ZIP and its SHA-256 checksum to GitHub Releases.
 
