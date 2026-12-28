@@ -214,3 +214,9 @@ The popup keeps up to 10 recent capture failures locally, including the time, mo
 - `storage`: store capture preferences and share them with the popup, context menu, and shortcuts.
 
 [Privacy policy](PRIVACY.md)
+
+## Community and support
+
+[Questions](https://github.com/noritaka1166/kiritori/discussions/categories/q-a) · [Ideas](https://github.com/noritaka1166/kiritori/discussions/categories/ideas) · [Bug reports and feature requests](https://github.com/noritaka1166/kiritori/issues/new/choose)
+
+[Contributing](CONTRIBUTING.md) · [Report a vulnerability privately](SECURITY.md) · [Changelog](CHANGELOG.md)

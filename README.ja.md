@@ -290,3 +290,9 @@ Chrome 116 以降で、ZIPから手動でインストールする手順です。
 - `storage`: 撮影設定を端末内に保存し、ポップアップ・右クリック・ショートカットで共有します。
 
 [プライバシーポリシー](PRIVACY.md)
+
+## コミュニティとサポート
+
+[質問](https://github.com/noritaka1166/kiritori/discussions/categories/q-a) · [アイデアの相談](https://github.com/noritaka1166/kiritori/discussions/categories/ideas) · [バグ報告・機能要望](https://github.com/noritaka1166/kiritori/issues/new/choose)
+
+[開発への参加](CONTRIBUTING.md) · [脆弱性の非公開報告](SECURITY.md) · [変更履歴](CHANGELOG.md)

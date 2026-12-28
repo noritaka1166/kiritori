@@ -218,3 +218,9 @@ Chrome 内部页面、Chrome 网上应用店及其他扩展无法访问的页面
 - `storage`：在本机保存并共享截图设置。
 
 [隐私政策（日语、英语）](PRIVACY.md)
+
+## 社区与支持
+
+[提问](https://github.com/noritaka1166/kiritori/discussions/categories/q-a) · [讨论想法](https://github.com/noritaka1166/kiritori/discussions/categories/ideas) · [报告问题与功能请求](https://github.com/noritaka1166/kiritori/issues/new/choose)
+
+[参与开发](CONTRIBUTING.md) · [私下报告安全漏洞](SECURITY.md) · [更新日志](CHANGELOG.md)

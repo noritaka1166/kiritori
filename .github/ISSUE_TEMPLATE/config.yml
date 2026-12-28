@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ask a question / 質問
+    url: https://github.com/noritaka1166/kiritori/discussions/categories/q-a
+    about: Get help with installation, capture settings, editing or export.
+  - name: Discuss an idea / アイデア
+    url: https://github.com/noritaka1166/kiritori/discussions/categories/ideas
+    about: Explore a feature idea before filing a specific request.
+  - name: Report a vulnerability privately / 脆弱性の非公開報告
+    url: https://github.com/noritaka1166/kiritori/security/advisories/new
+    about: Use a private report for security concerns or possible data exposure.

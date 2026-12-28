@@ -1,0 +1,41 @@
+name: Bug report / バグ報告
+description: Report reproducible problems with KiriTori.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        日本語でも投稿できます。 This report is public. Use sample data and remove private URLs, names and screenshots.
+        [Report possible data exposure or vulnerabilities privately](https://github.com/noritaka1166/kiritori/security/advisories/new).
+  - type: input
+    id: environment
+    attributes:
+      label: KiriTori version, Chrome version and OS / 動作環境
+      description: Find KiriTori's version at chrome://extensions. Include the installation source.
+      placeholder: KiriTori 0.3.1 (Web Store), Chrome 140, macOS 15
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / 再現手順
+      description: Include capture mode, output format and relevant settings. A public example page is helpful.
+      placeholder: |
+        1. Open a long page.
+        2. Choose full-page capture and PDF output.
+        3. Start capture.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result / 期待した結果
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result / 実際の結果
+      description: Include any sanitized error message and how often this happens.
+    validations:
+      required: true

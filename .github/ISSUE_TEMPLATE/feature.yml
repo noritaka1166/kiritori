@@ -1,0 +1,27 @@
+name: Feature request / 機能要望
+description: Propose a specific improvement to KiriTori.
+title: "[Feature] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        日本語でも投稿できます。 For early ideas, start in [Discussions](https://github.com/noritaka1166/kiritori/discussions/categories/ideas).
+        Use fictional examples. This request is public.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do? / 利用場面と困りごと
+      description: Describe your current workflow and where it falls short.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired behavior / 希望する動作
+      description: Give an example of what success would look like.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Workarounds or related discussions / 代替手段・関連する議論

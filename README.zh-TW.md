@@ -214,3 +214,9 @@ Chrome 內部網頁、Chrome 線上應用程式商店及其他無法存取的頁
 - `storage` 用於在本機儲存設定，供彈出視窗、右鍵選單和快速鍵共用。
 
 [隱私權政策（日文、英文）](PRIVACY.md)
+
+## 社群與支援
+
+[提問](https://github.com/noritaka1166/kiritori/discussions/categories/q-a) · [討論構想](https://github.com/noritaka1166/kiritori/discussions/categories/ideas) · [回報問題與功能需求](https://github.com/noritaka1166/kiritori/issues/new/choose)
+
+[參與開發](CONTRIBUTING.md) · [私下回報安全漏洞](SECURITY.md) · [更新紀錄](CHANGELOG.md)
