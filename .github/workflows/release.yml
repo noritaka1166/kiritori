@@ -1,32 +1,38 @@
-name: Build extension ZIP
+name: Release
 
 on:
   workflow_dispatch:
   push:
-    tags:
-      - 'v*'
+    tags: ['v*']
 
 permissions:
   contents: read
 
+concurrency:
+  group: release-${{ github.event_name }}-${{ github.ref }}
+
 jobs:
-  package:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  github-release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: ci
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          node-version: '24'
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Check tag against manifest
-        if: github.ref_type == 'tag'
-        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./manifest.json').version")"
-      - name: Test and build
-        run: python3 scripts/release.py
-      - uses: actions/upload-artifact@v7
-        with:
-          archive: false
-          path: dist/KiriTori-*.zip
-          if-no-files-found: error
+          name: kiritori
+      - name: Verify and publish the tested ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          package="KiriTori-${GITHUB_REF_NAME#v}.zip"
+          test -s "$package"
+          sha256sum --check "$package.sha256"
+          gh release create "$GITHUB_REF_NAME" "$package" "$package.sha256" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "$GITHUB_REF_NAME" --generate-notes
