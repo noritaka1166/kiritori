@@ -109,8 +109,9 @@ export function attachFloatingTools(panel) {
       const gap = 8;
       const right = rect.left + panel.offsetWidth + gap;
       const left = rect.left - settings.offsetWidth - gap;
-      const x = right + settings.offsetWidth <= width - gap ? right :
-        left >= gap ? left : position.x < .5 ? width - settings.offsetWidth - gap : gap;
+      let x = position.x < .5 ? width - settings.offsetWidth - gap : gap;
+      if (right + settings.offsetWidth <= width - gap) x = right;
+      else if (left >= gap) x = left;
       settings.style.left = x + "px";
       settings.style.top = Math.min(rect.top, innerHeight - settings.offsetHeight - gap) + "px";
     }

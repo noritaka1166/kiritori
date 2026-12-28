@@ -101,9 +101,11 @@ export function createMaskControls(onChange, refresh) {
     show(enabled) { panel.hidden = !enabled; },
     valid() {
       const warning = document.querySelector("#mask-warning");
-      const message = !hasMaskTargets(settings) ? "マスキング対象を選択してください。" :
-        (name.value || source.value) && (!editing || name.value !== editing.name || source.value !== editing.source)
-          ? "ルールを保存するか、キャンセルしてください。" : "";
+      const pending = (name.value || source.value) &&
+        (!editing || name.value !== editing.name || source.value !== editing.source);
+      let message = "";
+      if (!hasMaskTargets(settings)) message = "マスキング対象を選択してください。";
+      else if (pending) message = "ルールを保存するか、キャンセルしてください。";
       warning.textContent = kiriT(message);
       warning.hidden = !message;
       return !message;

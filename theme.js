@@ -5,7 +5,8 @@
   function refresh() {
     const saved = localStorage.getItem(key);
     const mode = saved === "light" || saved === "dark" ? saved : "system";
-    document.documentElement.dataset.theme = mode === "system" ? (system.matches ? "dark" : "light") : mode;
+    const systemTheme = system.matches ? "dark" : "light";
+    document.documentElement.dataset.theme = mode === "system" ? systemTheme : mode;
     const picker = document.querySelector("#interface-theme");
     if (picker) picker.value = mode;
   }

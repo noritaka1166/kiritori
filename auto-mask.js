@@ -21,7 +21,7 @@ export function collectMaskRects(settings) {
     }
     if (!pattern) return;
     // Keep offsets aligned with the original UTF-16 text for Range.
-    const normalized = text.replace(/[！-～]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+    const normalized = text.replace(/[！-～]/g, c => String.fromCodePoint(c.codePointAt(0) - 0xfee0))
       .replace(/[‐‑–−ー]/g, "-").replace(/[\u00a0\u3000]/g, " ");
     if (!/[@0-9]/.test(normalized)) return;
     for (const match of normalized.matchAll(pattern)) {

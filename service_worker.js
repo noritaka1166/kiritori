@@ -470,34 +470,30 @@ async function startCapture(options, targetTab, requestId) {
     reportCapture(job, { active: false, phase: "completed", cancellable: false, message: result.message });
     return result;
   } catch (error) {
-    if (job.offscreenStarted) await offscreenMessage({ type: "discard" }).catch(() => undefined);
-    const cancelled = error?.name === "CaptureCancelled";
-    const failureContext = { mode: job.mode, phase: job.phase, currentFrame: job.currentFrame };
-    reportCapture(job, { active: false, phase: cancelled ? "cancelled" : "error", cancellable: false, message: explainError(error) });
-    if (!cancelled && job.notifyPage) {
-      const message = job.copyCompleted
-        ? kiriT("コピーしましたが、ファイルの保存に失敗しました。")
-        : kiriT(describeFailure(error, failureContext.phase).reason);
-      await showPageNotice(job.tabId, message, true);
-    }
-    if (!cancelled) await rememberFailure(error, failureContext);
+    await reportCaptureFailure(job, error);
     throw error;
   } finally {
     if (activeCapture === job) activeCapture = null;
   }
 }
 
+async function reportCaptureFailure(job, error) {
+  if (job.offscreenStarted) await offscreenMessage({ type: "discard" }).catch(() => undefined);
+  const cancelled = error?.name === "CaptureCancelled";
+  const failureContext = { mode: job.mode, phase: job.phase, currentFrame: job.currentFrame };
+  reportCapture(job, { active: false, phase: cancelled ? "cancelled" : "error", cancellable: false, message: explainError(error) });
+  if (!cancelled && job.notifyPage) {
+    const message = job.copyCompleted
+      ? kiriT("コピーしましたが、ファイルの保存に失敗しました。")
+      : kiriT(describeFailure(error, failureContext.phase).reason);
+    await showPageNotice(job.tabId, message, true);
+  }
+  if (!cancelled) await rememberFailure(error, failureContext);
+}
+
 async function handleCapture(options, targetTab, job) {
   options = validateCaptureOptions(options);
-  job.maskSettings = options.autoMask === true ? maskSettings(options.maskSettings) : null;
-  if (job.maskSettings) {
-    if (!hasMaskTargets(job.maskSettings)) throw new Error("マスキング対象を選択してください。");
-    for (const rule of job.maskSettings.rules) {
-      if (!rule.enabled) continue;
-      const error = patternError(rule.source);
-      if (error) throw new Error(error);
-    }
-  }
+  job.maskSettings = validatedMaskSettings(options);
   const tab = await resolveCaptureTab(targetTab);
   job.tabId = tab.id;
   clearTabBadgeTimer(tab.id);
@@ -519,6 +515,18 @@ async function handleCapture(options, targetTab, job) {
     await restoreCaptureEnvironment(tab, job, state);
   }
   return finalizeCapture(options, job, state);
+}
+
+function validatedMaskSettings(options) {
+  if (options.autoMask !== true) return null;
+  const settings = maskSettings(options.maskSettings);
+  if (!hasMaskTargets(settings)) throw new Error("マスキング対象を選択してください。");
+  for (const rule of settings.rules) {
+    if (!rule.enabled) continue;
+    const error = patternError(rule.source);
+    if (error) throw new Error(error);
+  }
+  return settings;
 }
 
 function validateCaptureOptions(options) {

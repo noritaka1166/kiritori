@@ -9,6 +9,7 @@ const scrollControl = document.querySelector("#preview-scroll-control");
 const scrollInput = document.querySelector("#preview-scroll");
 function updateScrollControl() {
   const max = Math.max(0, scrollArea.scrollWidth - scrollArea.clientWidth);
+  scrollArea.tabIndex = max > 0 || scrollArea.scrollHeight > scrollArea.clientHeight ? 0 : -1;
   scrollControl.hidden = max === 0;
   scrollInput.max = String(max);
   scrollInput.value = String(scrollArea.scrollLeft);
@@ -82,7 +83,8 @@ document.addEventListener("keydown", event => {
   if (!data || mode !== "single" || terminal || submitted || event.isComposing || event.defaultPrevented ||
       event.ctrlKey || event.metaKey || event.altKey || event.shiftKey ||
       event.target.closest?.("input, select, textarea, [contenteditable], #preview-scroll-area")) return;
-  const button = event.key === "ArrowLeft" ? previous : event.key === "ArrowRight" ? next : null;
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  const button = event.key === "ArrowLeft" ? previous : next;
   if (!button || button.disabled) return;
   event.preventDefault();
   button.click();

@@ -6,11 +6,12 @@ import re
 import subprocess
 import zipfile
 
+MANIFEST = "manifest.json"
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def release():
-    manifest = json.loads((ROOT / "manifest.json").read_text())
+    manifest = json.loads((ROOT / MANIFEST).read_text())
     sources = sorted(ROOT.glob("*.js"))
     for path in sources:
         subprocess.run(["node", "--check", path.name], cwd=ROOT, check=True)
@@ -19,7 +20,7 @@ def release():
         raise RuntimeError("No tests found")
     subprocess.run(["node", "--test", *tests], cwd=ROOT, check=True)
 
-    files = {"manifest.json", *manifest["icons"].values(), *manifest["action"]["default_icon"].values()}
+    files = {MANIFEST, *manifest["icons"].values(), *manifest["action"]["default_icon"].values()}
     files.add(manifest["background"]["service_worker"])
     files.add(manifest["action"]["default_popup"])
     for path in ROOT.glob("_locales/*/messages.json"):
@@ -28,8 +29,7 @@ def release():
     files.add(f'_locales/{manifest["default_locale"]}/messages.json')
     for path in [*sources, *ROOT.glob("*.html"), *ROOT.glob("*.css")]:
         files.add(path.name)
-        for ref in re.findall(r"""["'](?:\./)?((?:icons/[\w.-]+\.(?:svg|png)|[\w.-]+\.(?:css|html|js)))["']""", path.read_text()):
-            files.add(ref)
+        files.update(re.findall(r"""["'](?:\./)?((?:icons/[\w.-]+\.(?:svg|png)|[\w.-]+\.(?:css|html|js)))["']""", path.read_text()))
 
     out = ROOT / "dist"
     out.mkdir(exist_ok=True)
@@ -44,7 +44,7 @@ def release():
             entry.external_attr = 0o100644 << 16
             archive.writestr(entry, path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
     with zipfile.ZipFile(temp) as archive:
-        if "manifest.json" not in archive.namelist() or json.loads(archive.read("manifest.json")) != manifest:
+        if MANIFEST not in archive.namelist() or json.loads(archive.read(MANIFEST)) != manifest:
             raise ValueError("Missing or invalid root manifest.json")
         if archive.testzip() is not None:
             raise ValueError("Corrupt archive")

@@ -16,6 +16,7 @@ const workspaceScroll = document.querySelector("#workspace-scroll");
 const workspaceScrollControl = document.querySelector("#workspace-scroll-control");
 function updateWorkspaceScroll() {
   const max = Math.max(0, workspace.scrollWidth - workspace.clientWidth);
+  workspace.tabIndex = max > 0 || workspace.scrollHeight > workspace.clientHeight ? 0 : -1;
   workspaceScrollControl.hidden = max === 0;
   workspaceScroll.max = String(max);
   workspaceScroll.value = String(workspace.scrollLeft);
@@ -894,6 +895,10 @@ document.addEventListener("keydown", event => {
     objectDelete.click();
     return;
   }
+  nudgeSelection(event, command, state, item);
+});
+
+function nudgeSelection(event, command, state, item) {
   let next;
   if (item) {
     next = movedObjectState({ base: state, index: selectedIndex, start: { x: 0, y: 0 }, handle: "move" }, command);
@@ -910,7 +915,8 @@ document.addEventListener("keydown", event => {
       lastNudge.index === selectedIndex && lastNudge.tool === tool) history.pop();
   addState(next);
   lastNudge = { state: next, key: event.key, index: selectedIndex, tool };
-});
+}
+
 document.addEventListener("keyup", event => {
   if (event.key === lastNudge?.key) lastNudge = null;
 });

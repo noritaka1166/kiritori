@@ -376,31 +376,29 @@ async function finishRegularCapture(copied) {
   const needsFullPng = needsCopy || (needsSave && (options.format === "png" && !split));
   const pngBlob = needsFullPng ? await canvasBlob(canvas, "image/png") : null;
   const clipboard = !needsCopy || options.format === "pdf" ? null : { kind: "image", dataUrl: await blobToDataUrl(pngBlob) };
+  const files = needsSave
+    ? await createOutputFiles(canvas, options.format, { partCount, partHeight, split, pngBlob })
+    : [];
+  captureState = null;
+  return { files, clipboard };
+}
+
+async function createOutputFiles(canvas, format, parts) {
   const files = [];
   try {
-    if (needsSave && (options.format === "png" || options.format === "jpeg")) {
-      const type = options.format === "png" ? "image/png" : "image/jpeg";
-      const extension = options.format === "png" ? ".png" : ".jpg";
-      await createRasterFiles(canvas, {
-        partCount,
-        partHeight,
-        split,
-        pngBlob,
-        format: options.format,
-        type,
-        extension
-      }, files);
-    } else if (needsSave && options.format === "pdf") {
-      const blob = await makePdf(canvas, partHeight);
+    if (format === "png" || format === "jpeg") {
+      const type = format === "png" ? "image/png" : "image/jpeg";
+      const extension = format === "png" ? ".png" : ".jpg";
+      await createRasterFiles(canvas, { ...parts, format, type, extension }, files);
+    } else if (format === "pdf") {
+      const blob = await makePdf(canvas, parts.partHeight);
       files.push({ suffix: ".pdf", url: makeObjectUrl(blob) });
     }
+    return files;
   } catch (error) {
     revokeFiles(files);
     throw error;
   }
-
-  captureState = null;
-  return { files, clipboard };
 }
 
 function shouldSplitCaptureOutput(meta, options) {

@@ -30,7 +30,7 @@ export function shiftCrop(crop, delta, image) {
 }
 
 const modifiers = ["Control", "Alt", "Shift", "Meta", "Fn"];
-const mainKey = /^(?:[A-Z0-9]|F(?:[1-9]|1[0-9]|2[0-4])|Home|End|PageUp|PageDown|Insert|[.,;/=\\'`\[\]\-])$/;
+const mainKey = /^(?:[A-Z0-9]|F(?:[1-9]|1\d|2[0-4])|Home|End|PageUp|PageDown|Insert|[.,;/=\\'`[\]-])$/;
 
 function allowed(key) {
   const parts = key.split("+");
@@ -50,7 +50,7 @@ const browserKeys = new Set([
 export function conflictReason(key) {
   if (/^(?:Control|Meta|Control\+Shift|Shift\+Meta)\+[ZY]$/.test(key)) return "履歴操作";
   if (/^(?:Control|Meta)\+[ACVX]$/.test(key) || /^(?:Control\+Shift|Shift\+Meta)\+V$/.test(key)) return "コピーなどの編集操作";
-  if (browserKeys.has(key) || /^(?:Control|Meta)\+(?:[0-9DFGHJKLNOPRSTUW=\-])$/.test(key) ||
+  if (browserKeys.has(key) || /^(?:Control|Meta)\+(?:[0-9DFGHJKLNOPRSTUW=-])$/.test(key) ||
       /^(?:Control\+Shift|Shift\+Meta)\+[BCDFGIJMNORTW=]$/.test(key)) return "ブラウザの操作";
   return "";
 }
@@ -61,7 +61,7 @@ function eventKey(event) {
   // Option can produce a different character, e.g. Option+V on a Mac.
   if (/^[a-zA-Z]$/.test(main)) main = main.toUpperCase();
   else if (/^Key[A-Z]$/.test(event.code)) main = event.code.slice(3);
-  else if (/^Digit[0-9]$/.test(event.code)) main = event.code.slice(5);
+  else if (/^Digit\d$/.test(event.code)) main = event.code.slice(5);
   const flags = [event.ctrlKey, event.altKey, event.shiftKey, event.metaKey, event.getModifierState?.("Fn")];
   const key = [...modifiers.filter((_, i) => flags[i]), main].join("+");
   return allowed(key) ? key : "";

@@ -456,7 +456,8 @@ async function loadSettings() {
   const sameTab = retakeSettings && retakeSettings.tabId === tabs[0]?.id;
   if (expired || sameTab) await chrome.storage.session.remove("retakeSettings").catch(() => undefined);
   const retake = sameTab && !expired && retakeSettings.url === tabUrl;
-  applySettings(retake ? retakeSettings.options : (hasProfile ? profiles[siteHost] : data.captureSettings));
+  const saved = hasProfile ? profiles[siteHost] : data.captureSettings;
+  applySettings(retake ? retakeSettings.options : saved);
 }
 
 siteSettingsEnabled.addEventListener("change", async () => {

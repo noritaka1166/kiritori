@@ -26,7 +26,28 @@ export function patternError(source) {
   } catch {
     return "正規表現の構文を確認してください。";
   }
-  const structure = source.replace(/\\\\|\[(?:\\.|[^\]\\])*\]/gu, "_");
+  const structure = patternStructure(source);
   if (/\\(?:[1-9]|k<)|\)[+*?{]/u.test(structure)) return "後方参照やグループの繰り返しは使えません。";
   return "";
+}
+
+// Skip character classes and escaped literals while retaining backreferences.
+function patternStructure(source) {
+  let structure = "";
+  let inClass = false;
+  for (let i = 0; i < source.length; i++) {
+    const char = source[i];
+    if (char === "\\") {
+      const escaped = source[++i];
+      if (!inClass) structure += escaped === "\\" ? "_" : char + escaped;
+    } else if (inClass) {
+      inClass = char !== "]";
+    } else if (char === "[") {
+      inClass = true;
+      structure += "_";
+    } else {
+      structure += char;
+    }
+  }
+  return structure;
 }

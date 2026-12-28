@@ -102,3 +102,12 @@ test("撮影範囲と縦横比が異なるフレームを黒塗り前に拒否�
   const image = { width: 1250, height: 750 };
   assert.equal(maskFrame(image, masks), image);
 });
+
+test("文字クラスやエスケープの後も後方参照とグループの繰り返しを検出する", () => {
+  for (const source of [String.raw`[\])+]x`, String.raw`(a)\\1`, "[[)+]x"]) {
+    assert.equal(patternError(source), "");
+  }
+  for (const source of [String.raw`[\]](a)\1`, String.raw`\[(a)+\]`, String.raw`(?<id>a)\k<id>`]) {
+    assert.match(patternError(source), /後方参照/);
+  }
+});

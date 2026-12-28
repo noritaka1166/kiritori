@@ -130,7 +130,7 @@
             <button type="button" id="mask-save">追加</button>
             <button type="button" id="mask-cancel">キャンセル</button>
           </details>
-          <p id="mask-warning" role="status" hidden></p>
+          <output id="mask-warning" hidden></output>
           <p id="auto-mask-note" class="note">画像内の文字は対象外です。下書きは保存されません。プレビューで検出漏れを確認してください。</p>
         </div>
         <label class="toggle" for="preview-edit">
@@ -297,7 +297,7 @@
       </form>
     </dialog>
     <dialog id="preset-delete-dialog" aria-labelledby="preset-delete-title" aria-describedby="preset-delete-note">
-      <h2 id="preset-delete-title"></h2>
+      <h2 id="preset-delete-title">撮影プリセット</h2>
       <p id="preset-delete-note">現在の撮影設定は変わりません。</p>
       <form method="dialog" class="dialog-actions">
         <button value="cancel" autofocus>キャンセル</button>
