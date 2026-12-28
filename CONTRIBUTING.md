@@ -39,3 +39,25 @@ node --test tests/locales.test.mjs
 Target `main` and describe the problem, the change and how you tested it. Explain new permissions or changes to local data handling against the [privacy policy](PRIVACY.md). Use sanitized examples and leave generated files in `dist/` out of the commit.
 
 For user-visible changes, add a short entry under **Unreleased** in the [changelog](CHANGELOG.md). Maintainers can follow the [release guide (Japanese)](docs/release.md) to publish a build.
+
+## Capture E2E tests
+
+The separate `capture-e2e` CI job uses Node.js 24, Playwright Chromium and
+Poppler's `pdftocairo` (macOS: `brew install poppler`, Ubuntu: `sudo apt-get install poppler-utils`).
+Run locally from the repository root:
+
+```sh
+cd tests/e2e
+npm ci
+npx playwright install chromium
+npm test
+```
+
+Each case uses a fresh browser profile and a temporary extension copy with
+`<all_urls>` so that Chrome allows capture without a toolbar gesture. The
+packaged manifest is unchanged. The tests start at the popup's `capture:start`
+message and inspect downloaded files. The fixture is served by Playwright
+without an external site. Its rows vary in brightness to expose skipped or
+duplicated lines, including at the final overlapping frame. PDF pages are
+rendered at 96 dpi with a small tolerance for JPEG compression. DPR 2 simulates
+Retina output using Chromium's device scale factor.
