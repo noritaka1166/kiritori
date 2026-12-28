@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | 変更を検証する | PR を作成・更新するか、`main` に push | [CI](../.github/workflows/ci.yml) でビルドまで確認。成果物は保存しない |
 | 公開せずに ZIP を取得する | [Release](https://github.com/noritaka1166/kiritori/actions/workflows/release.yml) を手動実行 | Artifacts に ZIP と SHA-256 ファイルを保存 |
-| GitHub で公開する | `v<version>` タグを push | 上記の2ファイルを添付した GitHub Release とリリースノートを自動生成 |
+| GitHub で公開する | `v<version>` タグを push | 上記の2ファイルを添付し、CHANGELOG の該当バージョンの本文を GitHub Releases に掲載 |
 
 **Chrome ウェブストアへの提出は手動です。** GitHub で公開した場合は、同じリリースに添付された ZIP を提出に使います。
 
@@ -16,7 +16,16 @@
 
 ## GitHub Releases に公開する
 
-1. `manifest.json` の `version` を未公開のバージョンに更新し、変更をコミットして `main` に反映します。
+1. `manifest.json` の `version` を更新し、[CHANGELOG.md](../CHANGELOG.md) の Unreleased の内容を新しいバージョンの見出しに移します。Unreleased の比較リンクも新しいタグを起点に更新してください。
+
+   見出しは既存の `## [0.3.2](...)` と同じ形式で記載します。見出しの次の行から次の `## ` 見出しの直前までが公開本文です。小見出しには `###` を使えます。対象の見出しがない場合、重複している場合、本文が空の場合はタグの CI が失敗し、公開されません。
+
+   リポジトリ直下で本文をプレビューし、変更をコミットして `main` に反映します。
+
+   ```sh
+   node scripts/release-notes.mjs
+   ```
+
 2. ローカルで公開対象のコミットをチェックアウトし、次のコマンドでコミットとバージョンを確認します。
 
    ```sh

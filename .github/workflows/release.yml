@@ -32,7 +32,8 @@ jobs:
         run: |
           package="KiriTori-${GITHUB_REF_NAME#v}.zip"
           test -s "$package"
+          test -s release-notes.md
           sha256sum --check "$package.sha256"
           gh release create "$GITHUB_REF_NAME" "$package" "$package.sha256" \
             --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "$GITHUB_REF_NAME" --generate-notes
+            --title "$GITHUB_REF_NAME" --notes-file release-notes.md
