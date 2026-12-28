@@ -1,8 +1,14 @@
 # KiriTori
 
+[![从 Chrome 应用商店安装 KiriTori](https://img.shields.io/badge/Chrome_Web_Store-KiriTori-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/kiritori-%E2%80%94-screenshot-ann/aiibdpdkfncgjcmimiedhcchdpgpfcgb)
+[![Chrome 应用商店用户数](https://img.shields.io/chrome-web-store/users/aiibdpdkfncgjcmimiedhcchdpgpfcgb?label=Chrome%20users)](https://chromewebstore.google.com/detail/kiritori-%E2%80%94-screenshot-ann/aiibdpdkfncgjcmimiedhcchdpgpfcgb)
+[![CI](https://github.com/noritaka1166/kiritori/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/noritaka1166/kiritori/actions/workflows/ci.yml)
+[![最新版本](https://img.shields.io/github/v/release/noritaka1166/kiritori)](https://github.com/noritaka1166/kiritori/releases/latest)
+[![MIT 许可证](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 *轻松截取，自由编辑，留在本地。*
 
-![KiriTori icon](icons/icon-bird.svg)
+![KiriTori](docs/images/marquee-1400x560.png)
 
 [English](README.md) | [日本語](README.ja.md) | 简体中文 | [繁體中文](README.zh-TW.md)
 
@@ -12,6 +18,43 @@ KiriTori 是一款基于 Chrome Manifest V3 的本地截图扩展。截图与图
 
 ## 安装
 
+**[从 Chrome 应用商店安装 KiriTori](https://chromewebstore.google.com/detail/kiritori-%E2%80%94-screenshot-ann/aiibdpdkfncgjcmimiedhcchdpgpfcgb)**
+
+### 通过 ZIP 文件手动安装
+
+**[下载最新版本](https://github.com/noritaka1166/kiritori/releases/latest)**
+
+在 **Assets** 中选择 `KiriTori-<版本号>.zip`。如果没有此文件，可使用 **Source code (zip)**。
+
+<details>
+<summary>解压前验证 SHA-256（可选）</summary>
+
+仅适用于打包发布的 ZIP。将同版本的 `.zip.sha256` 文件保存到同一文件夹，在该文件夹中运行以下命令。请将 `0.3.1` 替换为下载的版本号。
+
+**macOS**
+
+```sh
+shasum -a 256 -c KiriTori-0.3.1.zip.sha256
+```
+
+**Linux**
+
+```sh
+sha256sum -c KiriTori-0.3.1.zip.sha256
+```
+
+**Windows (PowerShell)**
+
+```powershell
+$zip = 'KiriTori-0.3.1.zip'
+$expected = (Get-Content "$zip.sha256" -Raw -ErrorAction Stop).Split(' ')[0]
+(Get-FileHash $zip -Algorithm SHA256 -ErrorAction Stop).Hash -eq $expected -and $expected -match '^[a-f0-9]{64}$'
+```
+
+仅当结果为 `OK` 或 `True` 时才继续解压。
+
+</details>
+
 在 Chrome 116 或更高版本中手动安装：
 
 1. 解压 ZIP 文件，找到包含 `manifest.json` 的文件夹。
@@ -19,7 +62,27 @@ KiriTori 是一款基于 Chrome Manifest V3 的本地截图扩展。截图与图
 3. 点击「加载已解压的扩展程序」，选择上面的文件夹。
 4. 在普通网页中打开 KiriTori，选择「可见区域」，点击「截图并输出」。默认会打开预览。
 
+## 截图示例
+
+[查看带标注的编辑界面](docs/images/zh-CN/01-editor.png)
+
+<p>
+  <a href="docs/images/zh-CN/02-capture.png"><img src="docs/images/zh-CN/02-capture.png" width="49%" alt="选择截图范围"></a>
+  <a href="docs/images/zh-CN/03-privacy.png"><img src="docs/images/zh-CN/03-privacy.png" width="49%" alt="自动遮盖个人信息"></a>
+</p>
+<p>
+  <a href="docs/images/zh-CN/04-export.png"><img src="docs/images/zh-CN/04-export.png" width="49%" alt="图片与 PDF 保存设置"></a>
+  <a href="docs/images/zh-CN/05-shortcuts.png"><img src="docs/images/zh-CN/05-shortcuts.png" width="49%" alt="键盘快捷键"></a>
+</p>
+
 ## 截图与输出
+
+<details>
+<summary>观看演示（日文界面） · 选择元素并扩大截图范围</summary>
+
+![选择元素并扩大截图范围](docs/zenn/images/kiritori/element.gif)
+
+</details>
 
 截图范围有「可见区域」「选取范围」「页面元素」「整个页面」「可滚动区域」和「翻页截图」六种。使用「选取范围」时，在页面上拖动即可。支持 PNG、JPEG 和 PDF；文件可保存到 Downloads 下的子文件夹。也可将图片以 PNG 格式复制到剪贴板，PDF 仅支持保存为文件。
 
@@ -34,6 +97,13 @@ KiriTori 是一款基于 Chrome Manifest V3 的本地截图扩展。截图与图
 复制时请保持截图页面或编辑器处于活动状态。如果截图页面不支持剪贴板 API，即使关闭预览也会打开编辑器，此时不会保存草稿。
 
 ## 翻页截图
+
+<details>
+<summary>观看演示（日文界面） · 连续截取三页并在保存 PDF 前预览</summary>
+
+![连续截取三页并在保存 PDF 前预览](docs/zenn/images/kiritori/pages.gif)
+
+</details>
 
 选择「翻页截图」，指定每页的截图范围，再点击网页上的「下一页」按钮。如果只需截取可滚动区域，请先选好该区域。翻页后若无法确认该区域，程序会停止并保存已截取的页面。KiriTori 会依次拍摄各页：PNG、JPEG 保存为编号图片，PDF 保存为一个多页文件。可设置页数上限（1～50 页，默认 20 页）以及翻页后的等待时间（500～10000 毫秒，默认 1500 毫秒），并可在进度界面取消。
 
@@ -51,6 +121,13 @@ KiriTori 是一款基于 Chrome Manifest V3 的本地截图扩展。截图与图
 
 ## 自动遮盖个人信息
 
+<details>
+<summary>观看演示（日文界面） · 遮盖邮箱地址和员工编号</summary>
+
+![遮盖邮箱地址和员工编号](docs/zenn/images/kiritori/mask.gif)
+
+</details>
+
 开启自动遮盖后可单独选择邮箱、日本电话号码、疑似卡号、IPv4 和密码框，默认全选。匹配的普通输入框会整框遮盖。
 
 在自定义规则中输入名称和正则表达式（如员工编号 `EMP-\d{6}`）。规则保存在本地，可按网站设置。按原文区分大小写，使用 JavaScript Unicode 模式，不含两侧斜杠，最多200个字符。不支持空字符串匹配、反向引用或重复分组。
@@ -66,6 +143,13 @@ KiriTori 是一款基于 Chrome Manifest V3 的本地截图扩展。截图与图
 还可在拍摄前手动点击选择要隐藏的元素。支持选择多个元素、撤销上一次选择、使用上下方向键切换父子元素，以及完成或取消。拍摄结束或取消后元素会恢复。隐藏元素可能改变页面布局；无法单独选择 iframe 内元素时，可选择整个 iframe。
 
 ## 预览与编辑
+
+<details>
+<summary>观看演示（日文界面） · 添加红框、箭头和编号</summary>
+
+![添加红框、箭头和编号](docs/zenn/images/kiritori/edit.gif)
+
+</details>
 
 浮动工具栏在滚动时保持可见。点击点状手柄旁的按钮可切换方向。拖动手柄至左右边缘时纵向吸附，至上下边缘时横向吸附，在中间松开则保持当前方向。位置与方向保存在本机。点击手柄可切换左右或上下位置，也可用方向键移动。横向工具栏的设置面板根据空间在上方或下方展开。点击减号最小化，点击小鸟恢复。关闭设置后可再次选择同一工具打开。
 

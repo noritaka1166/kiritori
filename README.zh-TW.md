@@ -1,8 +1,14 @@
 # KiriTori
 
+[![從 Chrome 線上應用程式商店安裝 KiriTori](https://img.shields.io/badge/Chrome_Web_Store-KiriTori-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/kiritori-%E2%80%94-screenshot-ann/aiibdpdkfncgjcmimiedhcchdpgpfcgb)
+[![Chrome 線上應用程式商店使用者人數](https://img.shields.io/chrome-web-store/users/aiibdpdkfncgjcmimiedhcchdpgpfcgb?label=Chrome%20users)](https://chromewebstore.google.com/detail/kiritori-%E2%80%94-screenshot-ann/aiibdpdkfncgjcmimiedhcchdpgpfcgb)
+[![CI](https://github.com/noritaka1166/kiritori/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/noritaka1166/kiritori/actions/workflows/ci.yml)
+[![最新版本](https://img.shields.io/github/v/release/noritaka1166/kiritori)](https://github.com/noritaka1166/kiritori/releases/latest)
+[![MIT 授權條款](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 *輕鬆擷取，自由編輯，留在本機。*
 
-![KiriTori icon](icons/icon-bird.svg)
+![KiriTori](docs/images/marquee-1400x560.png)
 
 [English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | 繁體中文
 
@@ -12,6 +18,43 @@ KiriTori 是 Chrome 的螢幕截圖擴充功能。截圖與影像處理都在瀏
 
 ## 安裝
 
+**[從 Chrome 線上應用程式商店安裝 KiriTori](https://chromewebstore.google.com/detail/kiritori-%E2%80%94-screenshot-ann/aiibdpdkfncgjcmimiedhcchdpgpfcgb)**
+
+### 使用 ZIP 檔案手動安裝
+
+**[下載最新版本](https://github.com/noritaka1166/kiritori/releases/latest)**
+
+在 **Assets** 中選擇 `KiriTori-<版本號>.zip`。若沒有此檔案，可使用 **Source code (zip)**。
+
+<details>
+<summary>解壓縮前驗證 SHA-256（選用）</summary>
+
+僅適用於打包發行的 ZIP。將相同版本的 `.zip.sha256` 檔案儲存到同一資料夾，在該資料夾中執行以下指令。請將 `0.3.1` 換成下載的版本號。
+
+**macOS**
+
+```sh
+shasum -a 256 -c KiriTori-0.3.1.zip.sha256
+```
+
+**Linux**
+
+```sh
+sha256sum -c KiriTori-0.3.1.zip.sha256
+```
+
+**Windows (PowerShell)**
+
+```powershell
+$zip = 'KiriTori-0.3.1.zip'
+$expected = (Get-Content "$zip.sha256" -Raw -ErrorAction Stop).Split(' ')[0]
+(Get-FileHash $zip -Algorithm SHA256 -ErrorAction Stop).Hash -eq $expected -and $expected -match '^[a-f0-9]{64}$'
+```
+
+僅在結果為 `OK` 或 `True` 時繼續解壓縮。
+
+</details>
+
 在 Chrome 116 或更新版本中手動安裝：
 
 1. 解壓縮 ZIP 檔案，找到包含 `manifest.json` 的資料夾。
@@ -19,7 +62,27 @@ KiriTori 是 Chrome 的螢幕截圖擴充功能。截圖與影像處理都在瀏
 3. 點選載入未封裝的擴充功能，選擇上述資料夾。
 4. 在一般網頁開啟 KiriTori，選擇「可見區域」，按「截圖並輸出」。預設會開啟預覽。
 
+## 畫面範例
+
+[查看加上標註的編輯畫面](docs/images/zh-TW/01-editor.png)
+
+<p>
+  <a href="docs/images/zh-TW/02-capture.png"><img src="docs/images/zh-TW/02-capture.png" width="49%" alt="選擇截圖範圍"></a>
+  <a href="docs/images/zh-TW/03-privacy.png"><img src="docs/images/zh-TW/03-privacy.png" width="49%" alt="自動遮蔽個人資訊"></a>
+</p>
+<p>
+  <a href="docs/images/zh-TW/04-export.png"><img src="docs/images/zh-TW/04-export.png" width="49%" alt="圖片與 PDF 儲存設定"></a>
+  <a href="docs/images/zh-TW/05-shortcuts.png"><img src="docs/images/zh-TW/05-shortcuts.png" width="49%" alt="鍵盤快速鍵"></a>
+</p>
+
 ## 截圖與輸出
+
+<details>
+<summary>觀看示範（日文介面） · 選取元素並擴大截圖範圍</summary>
+
+![選取元素並擴大截圖範圍](docs/zenn/images/kiritori/element.gif)
+
+</details>
 
 - **可見區域**會擷取目前畫面。選擇**選取範圍**後，可在網頁上拖曳框選。
 - **頁面元素**會標示游標下的圖片或卡片。按一下或按 Enter 擷取畫面中可見的矩形範圍，包含遮擋的內容。按 ↑ 選擇上層元素，↓ 返回，Esc 取消。
@@ -34,6 +97,13 @@ KiriTori 是 Chrome 的螢幕截圖擴充功能。截圖與影像處理都在瀏
 複製時請讓截圖網頁或編輯器保持在前景。如果原網頁不支援剪貼簿 API，即使關閉預覽也會開啟編輯器，此時不會儲存草稿。
 
 ## 翻頁截圖
+
+<details>
+<summary>觀看示範（日文介面） · 連續擷取三頁並在儲存 PDF 前預覽</summary>
+
+![連續擷取三頁並在儲存 PDF 前預覽](docs/zenn/images/kiritori/pages.gif)
+
+</details>
 
 先選擇每一頁的擷取範圍。若要擷取可捲動區域，請先選好區域，再點選網頁上的「下一頁」按鈕。PNG、JPEG 會依序儲存為編號圖片，PDF 則會儲存為一份多頁檔案。頁數上限為 1～50 頁，預設 20 頁。翻頁後等待時間為 500～10000 毫秒，預設 1500 毫秒。
 
@@ -53,6 +123,13 @@ KiriTori 是 Chrome 的螢幕截圖擴充功能。截圖與影像處理都在瀏
 
 ## 自動遮蔽個人資訊
 
+<details>
+<summary>觀看示範（日文介面） · 遮蔽電子郵件地址和員工編號</summary>
+
+![遮蔽電子郵件地址和員工編號](docs/zenn/images/kiritori/mask.gif)
+
+</details>
+
 開啟後可分別選擇電子郵件地址、日本電話號碼、疑似信用卡號、IPv4 位址及密碼欄位。預設全選。一般文字欄位只要有內容符合條件，就會遮蔽整個欄位。
 
 自訂規則需填寫名稱和正規表示式，例如員工編號 `EMP-\d{6}`。規則儲存在本機，也可依網站設定。使用 JavaScript Unicode 模式比對原文，區分大小寫，無須加上前後斜線。最多 200 個字元，不支援可比對空字串的運算式、反向參照或重複群組。
@@ -66,6 +143,13 @@ KiriTori 是 Chrome 的螢幕截圖擴充功能。截圖與影像處理都在瀏
 開啟「截圖前選擇要隱藏的元素」，可點選多個元素、復原上一次選取、按 ↑ 或 ↓ 在上層與原元素之間切換，或按 Esc 取消。隱藏元素可能改變版面。截圖完成或取消後會還原。
 
 ## 預覽與編輯
+
+<details>
+<summary>觀看示範（日文介面） · 加入紅框、箭頭和編號</summary>
+
+![加入紅框、箭頭和編號](docs/zenn/images/kiritori/edit.gif)
+
+</details>
 
 「輸出前預覽和編輯」預設開啟，截圖後會在新分頁開啟編輯器。關閉後通常會直接輸出。可裁剪、加入箭頭、文字、矩形、橢圓、直線及數字標記。數字標記會從現有最大編號接續。點選圖片即可輸入文字，按 Enter 確認。
 

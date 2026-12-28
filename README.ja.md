@@ -1,8 +1,14 @@
 # KiriTori
 
+[![Chrome ウェブストアからKiriToriをインストール](https://img.shields.io/badge/Chrome_Web_Store-KiriTori-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/kiritori-%E2%80%94-screenshot-ann/aiibdpdkfncgjcmimiedhcchdpgpfcgb)
+[![Chrome ウェブストアのユーザー数](https://img.shields.io/chrome-web-store/users/aiibdpdkfncgjcmimiedhcchdpgpfcgb?label=Chrome%20users)](https://chromewebstore.google.com/detail/kiritori-%E2%80%94-screenshot-ann/aiibdpdkfncgjcmimiedhcchdpgpfcgb)
+[![CI](https://github.com/noritaka1166/kiritori/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/noritaka1166/kiritori/actions/workflows/ci.yml)
+[![最新リリース](https://img.shields.io/github/v/release/noritaka1166/kiritori)](https://github.com/noritaka1166/kiritori/releases/latest)
+[![MITライセンス](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 *撮って、整えて、手元に残す。*
 
-![KiriTori icon](icons/icon-bird.svg)
+![KiriTori](docs/images/marquee-1400x560.png)
 
 [English](README.md) | 日本語 | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
 
@@ -12,6 +18,43 @@ Chrome Manifest V3 のローカル画面キャプチャ拡張です。ページ�
 
 ## インストール
 
+**[Chrome ウェブストアからKiriToriをインストール](https://chromewebstore.google.com/detail/kiritori-%E2%80%94-screenshot-ann/aiibdpdkfncgjcmimiedhcchdpgpfcgb)**
+
+### ZIPから手動でインストール
+
+**[最新版をダウンロード](https://github.com/noritaka1166/kiritori/releases/latest)**
+
+**Assets** から `KiriTori-<バージョン>.zip` を選びます。見当たらない場合は **Source code (zip)** を使えます。
+
+<details>
+<summary>展開前にSHA256を確認する（任意）</summary>
+
+配布用ZIPが対象です。同じバージョンの `.zip.sha256` ファイルも同じフォルダーに保存し、そのフォルダーで以下を実行します。`0.3.1` はダウンロードしたバージョンに置き換えてください。
+
+**macOS**
+
+```sh
+shasum -a 256 -c KiriTori-0.3.1.zip.sha256
+```
+
+**Linux**
+
+```sh
+sha256sum -c KiriTori-0.3.1.zip.sha256
+```
+
+**Windows (PowerShell)**
+
+```powershell
+$zip = 'KiriTori-0.3.1.zip'
+$expected = (Get-Content "$zip.sha256" -Raw -ErrorAction Stop).Split(' ')[0]
+(Get-FileHash $zip -Algorithm SHA256 -ErrorAction Stop).Hash -eq $expected -and $expected -match '^[a-f0-9]{64}$'
+```
+
+結果が `OK` または `True` の場合のみ、展開に進んでください。
+
+</details>
+
 Chrome 116 以降で、ZIPから手動でインストールする手順です。
 
 1. ZIPを展開し、`manifest.json` があるフォルダーを確認します。
@@ -19,7 +62,27 @@ Chrome 116 以降で、ZIPから手動でインストールする手順です。
 3. 「パッケージ化されていない拡張機能を読み込む」から、そのフォルダーを選びます。
 4. 通常のWebページでKiriToriを開き、「表示範囲」を選んで「撮影して出力」を押します。初期設定ではプレビューが開きます。
 
+## スクリーンショット
+
+[注釈を加えた編集画面を開く](docs/zenn/images/kiritori/01-editor.png)
+
+<p>
+  <a href="docs/zenn/images/kiritori/02-capture.png"><img src="docs/zenn/images/kiritori/02-capture.png" width="49%" alt="撮影範囲の選択"></a>
+  <a href="docs/zenn/images/kiritori/03-privacy.png"><img src="docs/zenn/images/kiritori/03-privacy.png" width="49%" alt="自動マスキング"></a>
+</p>
+<p>
+  <a href="docs/images/ja/04-export.png"><img src="docs/images/ja/04-export.png" width="49%" alt="画像・PDFの保存設定"></a>
+  <a href="docs/images/ja/05-shortcuts.png"><img src="docs/images/ja/05-shortcuts.png" width="49%" alt="キーボードショートカット"></a>
+</p>
+
 ## できること
+
+<details>
+<summary>操作デモを見る · 要素を選んで撮影範囲を広げる</summary>
+
+![要素を選んで撮影範囲を広げる](docs/zenn/images/kiritori/element.gif)
+
+</details>
 
 - 表示中の範囲を撮影
 - ページ上でドラッグして選択した範囲を撮影
@@ -66,6 +129,13 @@ Chrome 116 以降で、ZIPから手動でインストールする手順です。
 
 ## ページ送りをしながら撮影
 
+<details>
+<summary>操作デモを見る · 3ページを連続撮影してPDF保存前に確認する</summary>
+
+![3ページを連続撮影してPDF保存前に確認する](docs/zenn/images/kiritori/pages.gif)
+
+</details>
+
 「ページ送り」を選び、各ページの撮影範囲を「表示中の範囲」「ページ全体をスクロール」「スクロール領域を選択」から指定します。スクロール領域の場合は最初に領域を選択し、その後ページ上の「次へ」ボタンをクリックします。各ページを指定範囲で撮影してから次へ進みます。PNG・JPEGはページごとの連番画像、PDFは複数ページとしてDownloads配下に保存します。撮影ページ数の上限（1〜50、初期値20）とページ送り後の待ち時間（500〜10,000ミリ秒、初期値1,500ミリ秒）を設定でき、進捗画面からキャンセルできます。
 
 ボタンが無効・非表示の場合や同じページに戻った場合は終了します。ボタンを特定できない場合やページの変化を確認できない場合も、それまでの画像を保存して理由を表示します。読み込みが遅い場合は待ち時間を延ばしてください。撮影中はタブを切り替えず、ウィンドウの大きさを変えないでください。別オリジンや新しいタブを開くリンク、サイト固有のページ遷移には対応しません。ページ送り後に選択したスクロール領域を安全に特定できない場合は、撮影済みのページを出力して停止します。ボタンやページ内容の変化によっては最後まで撮影できない場合があります。画像の合計サイズ制限も適用されます。この撮影ではコピー・広告非表示・手動で要素を隠す機能は利用できません。プレビューをオンにすると、保存前に撮影結果を１枚ずつ、または縦に並べて確認できます。画像編集には対応していません。
@@ -92,6 +162,13 @@ Chrome 116 以降で、ZIPから手動でインストールする手順です。
 
 ## 個人情報を自動マスキング
 
+<details>
+<summary>操作デモを見る · メールアドレスと社員番号を隠す</summary>
+
+![メールアドレスと社員番号を隠す](docs/zenn/images/kiritori/mask.gif)
+
+</details>
+
 「個人情報を自動マスキング」をオンにして、メールアドレス、日本の電話番号、カード番号候補、IPv4、パスワード欄から必要なものだけを選びます。初期状態は全項目が選択されています。例えば電話番号だけを選ぶと、メール欄は隠しません。通常のテキスト入力欄は一致した場合に欄全体を隠します。
 
 「カスタムルール」に対象名（例：社員番号）と正規表現（例：`EMP-\d{6}`）を入力して「追加」を押すと、`EMP-123456` などが対象になります。元の文字列を大文字・小文字を区別して照合します。JavaScript の Unicode モードで、前後のスラッシュなし、最大200文字です。空文字に一致する式、後方参照、グループの繰り返しは使えません。ルールは端末内に保存され、サイト別設定にも対応します。
@@ -111,6 +188,13 @@ Chrome 116 以降で、ZIPから手動でインストールする手順です。
 撮影後の編集画面では、元画像と編集内容を端末内に一時保存します。ポップアップの「編集下書き」にある「編集下書きの保存期間」で保存しない・1日・7日・30日を選べます（初期値7日）。期限切れは次にKiriToriを開いたときに削除します。保存された下書きはポップアップから復元・個別削除・一括削除できます。出力後も期限までは下書きが残ります。元画像には塗りつぶし前の内容が含まれるため、不要になったら削除してください。設定変更は次に開く編集画面から適用されます。
 
 ## 撮影後のプレビューと編集
+
+<details>
+<summary>操作デモを見る · 赤枠・矢印・番号を追加する</summary>
+
+![赤枠・矢印・番号を追加する](docs/zenn/images/kiritori/edit.gif)
+
+</details>
 
 編集ツールはスクロールしても画面に残ります。点の並んだハンドルの隣にあるボタンで、縦型と横型を切り替えます。ハンドルをドラッグして左右端で離すと縦型、上下端で離すと横型で吸着します。中央では向きを維持します。位置と向きは端末内に保存されます。
 

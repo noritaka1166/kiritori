@@ -1,8 +1,14 @@
 # KiriTori
 
+[![Install KiriTori from the Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-KiriTori-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/kiritori-%E2%80%94-screenshot-ann/aiibdpdkfncgjcmimiedhcchdpgpfcgb)
+[![Chrome Web Store users](https://img.shields.io/chrome-web-store/users/aiibdpdkfncgjcmimiedhcchdpgpfcgb?label=Chrome%20users)](https://chromewebstore.google.com/detail/kiritori-%E2%80%94-screenshot-ann/aiibdpdkfncgjcmimiedhcchdpgpfcgb)
+[![CI](https://github.com/noritaka1166/kiritori/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/noritaka1166/kiritori/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/noritaka1166/kiritori)](https://github.com/noritaka1166/kiritori/releases/latest)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 *Capture clearly. Edit freely. Keep it local.*
 
-![KiriTori icon](icons/icon-bird.svg)
+![KiriTori](docs/images/marquee-1400x560.png)
 
 English | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
 
@@ -12,13 +18,70 @@ The interface follows Chrome's display language: English, Japanese, Simplified C
 
 ## Install
 
+**[Install KiriTori from the Chrome Web Store](https://chromewebstore.google.com/detail/kiritori-%E2%80%94-screenshot-ann/aiibdpdkfncgjcmimiedhcchdpgpfcgb)**
+
+### Install manually from a ZIP file
+
+**[Download the latest release](https://github.com/noritaka1166/kiritori/releases/latest)**
+
+Under **Assets**, choose `KiriTori-<version>.zip`. If it is missing, use **Source code (zip)** instead.
+
+<details>
+<summary>Verify SHA-256 before extracting (optional)</summary>
+
+For the packaged ZIP only, save the matching `.zip.sha256` file in the same folder. Run the command there, replacing `0.3.1` with the downloaded version.
+
+**macOS**
+
+```sh
+shasum -a 256 -c KiriTori-0.3.1.zip.sha256
+```
+
+**Linux**
+
+```sh
+sha256sum -c KiriTori-0.3.1.zip.sha256
+```
+
+**Windows (PowerShell)**
+
+```powershell
+$zip = 'KiriTori-0.3.1.zip'
+$expected = (Get-Content "$zip.sha256" -Raw -ErrorAction Stop).Split(' ')[0]
+(Get-FileHash $zip -Algorithm SHA256 -ErrorAction Stop).Hash -eq $expected -and $expected -match '^[a-f0-9]{64}$'
+```
+
+Continue only if the result is `OK` or `True`.
+
+</details>
+
 To install manually in Chrome 116 or later, extract the ZIP first.
 
 1. Open `chrome://extensions` and enable **Developer mode**.
 2. Select **Load unpacked** and choose the folder containing `manifest.json`.
 3. On a regular web page, open KiriTori, select **Visible area**, then **Capture and output**. The preview opens by default.
 
+## Screenshots
+
+[Open the annotated screenshot](docs/images/en/01-editor.png)
+
+<p>
+  <a href="docs/images/en/02-capture.png"><img src="docs/images/en/02-capture.png" width="49%" alt="Capture modes"></a>
+  <a href="docs/images/en/03-privacy.png"><img src="docs/images/en/03-privacy.png" width="49%" alt="Automatic masking"></a>
+</p>
+<p>
+  <a href="docs/images/en/04-export.png"><img src="docs/images/en/04-export.png" width="49%" alt="Image and PDF output"></a>
+  <a href="docs/images/en/05-shortcuts.png"><img src="docs/images/en/05-shortcuts.png" width="49%" alt="Keyboard shortcuts"></a>
+</p>
+
 ## Capture and output
+
+<details>
+<summary>Watch demo (Japanese UI) · Select an element and expand the selection</summary>
+
+![Select an element and expand the selection](docs/zenn/images/kiritori/element.gif)
+
+</details>
 
 Choose **Visible area**, **Region**, **Element**, **Full page**, **Scrollable area**, or **Multi-page**. Drag to select a region. For **Element**, point to a card or image and click or press Enter to capture its visible rectangle, including overlapping content. Use ↑ for the parent, ↓ to return, or Esc to cancel.
 
@@ -30,11 +93,25 @@ Capture immediately or set a delay of 3 seconds, 5 seconds, or a custom 1–999 
 
 ## Multi-page capture
 
+<details>
+<summary>Watch demo (Japanese UI) · Capture three pages and preview the PDF</summary>
+
+![Capture three pages and preview the PDF](docs/zenn/images/kiritori/pages.gif)
+
+</details>
+
 Choose **Multi-page** and specify whether to capture the visible area, the full page, or a scrollable area on each page. Select the scrollable area if needed, then click the page’s Next button. If you selected an area and it cannot be safely identified on a later page, capture stops and saves the pages already captured. KiriTori saves each page as numbered PNG/JPEG files or a multipage PDF. Choose 1–50 pages (default 20) and a wait of 500–10,000 ms after each click (default 1,500 ms).
 
 Capture stops when the button is disabled or hidden, a page repeats, or the page change or button cannot be verified; captured pages are saved. Increase the wait for slow pages. Keep the tab active and the viewport size unchanged. Cross-origin links, new tabs, and some site-specific navigation are not supported. The overall image-size limit applies. Copying, ad hiding and manual element hiding are unavailable for this mode. With preview enabled, review pages one at a time or in a vertical list before saving. Editing is unavailable in this preview.
 
 ## Preview, editing and drafts
+
+<details>
+<summary>Watch demo (Japanese UI) · Add a box, an arrow and a number</summary>
+
+![Add a box, an arrow and a number](docs/zenn/images/kiritori/edit.gif)
+
+</details>
 
 The popup provides local editor drafts under **Editing drafts**. Choose no saving or retention for 1, 7, or 30 days (default 7). Drafts contain the original image before manual redaction as well as your edits. Restore or delete individual drafts, or delete all drafts from the popup. Drafts remain after output until their expiry or deletion. Expired drafts are removed the next time KiriTori opens. Retention changes apply to subsequently opened editors.
 
@@ -102,6 +179,13 @@ In **Advanced settings**, choose the system theme (default), light or dark under
 Choose the order of the date, site name, and page title for file names. The site name is the domain and the timestamp uses local time. Files can be saved in a relative folder under Chrome's Downloads directory, such as `Screenshots/Research`. Change the location of Downloads in Chrome's settings.
 
 ## Mask personal information
+
+<details>
+<summary>Watch demo (Japanese UI) · Mask an email address and employee ID</summary>
+
+![Mask an email address and employee ID](docs/zenn/images/kiritori/mask.gif)
+
+</details>
 
 Enable masking and select emails, Japanese phone numbers, possible card numbers, IPv4 addresses or password fields. All are initially selected. Matching ordinary text fields are masked in full.
 
