@@ -38,6 +38,18 @@ test("hit testing respects scaled tolerance and stacking, including effects", ()
   assert.equal(tools.hitObject({ x: 150, y: 80 }, { operations: [rect, line] }), null);
 });
 
+test("ellipse selection includes its interior, respects the outline and stacking", () => {
+  const tools = setup();
+  const ellipse = { type: "ellipse", x: 10, y: 10, width: 200, height: 100, size: 20 };
+  const line = { type: "line", x1: 10, y1: 60, x2: 210, y2: 60, size: 20 };
+  assert.equal(tools.hitObject({ x: 110, y: 60 }, { operations: [ellipse] }), 0);
+  assert.equal(tools.hitObject({ x: 110, y: 5 }, { operations: [ellipse] }), 0);
+  assert.equal(tools.hitObject({ x: 10, y: 10 }, { operations: [ellipse] }), null);
+  assert.equal(tools.hitObject({ x: 110, y: 60 }, { operations: [ellipse, line] }), 1);
+  assert.equal(tools.hitObject({ x: 110, y: 60 }, { operations: [line, ellipse] }), 1);
+  assert.equal(tools.hitObject({ x: 10, y: 10 }, { operations: [{ ...ellipse, width: 0 }] }), null);
+});
+
 test("multiline text measures the longest line and draws blank lines at consistent spacing", () => {
   const calls = [];
   const context = new Proxy({}, { get(_target, name) { if (name === "measureText") return line => ({ width: line.length * 10 }); return (...args) => calls.push([name, ...args]); }, set() { return true; } });

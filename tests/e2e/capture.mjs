@@ -328,6 +328,29 @@ for (const effect of ["redact", "mosaic", "marker"]) {
   });
 }
 
+test("ellipse interior selects the topmost shape and supports moving and resizing", { timeout: 30000 }, async t => {
+  const { page, control } = await launch(t, 1);
+  await page.route("https://fixture.test/**", route => route.fulfill({ contentType: "text/html", body: '<!doctype html><style>html,body{margin:0;background:#fff}</style>' }));
+  await page.goto("https://fixture.test/");
+  const editorPromise = page.context().waitForEvent("page");
+  const capture = control.evaluate(options => chrome.runtime.sendMessage({ type: "capture:start", options }), { mode: "viewport", format: "png", destination: "save", preview: true });
+  const editor = await editorPromise; await editor.waitForURL(/editor\.html/); await editor.waitForFunction(() => !document.querySelector("#export").disabled);
+  const canvas = editor.locator("#canvas"); await canvas.scrollIntoViewIfNeeded();
+  const at = async (x, y) => { const b = await canvas.boundingBox(); return [b.x + x, b.y + y]; };
+  const drag = async (x1, y1, x2, y2) => { const a = await at(x1,y1), b = await at(x2,y2); await editor.mouse.move(...a); await editor.mouse.down(); await editor.mouse.move(...b); await editor.mouse.up(); };
+  await editor.locator('[data-tool="rect"]').click(); await drag(400, 80, 740, 320);
+  await editor.locator('[data-tool="ellipse"]').click(); await drag(480, 140, 700, 280);
+  await editor.locator('[data-tool="select"]').click(); await drag(580, 210, 600, 230);
+  assert.match(await editor.locator("#object-label").textContent(), /ellipse|丸/i);
+  const box = editor.locator("#object-box"); const x = Number(await box.getAttribute("x")); assert.ok(x > 600 && x < 650, String(x));
+  const initialWidth = Number(await box.getAttribute("width"));
+  const handle = await editor.locator("#text-resize-handle").boundingBox();
+  await editor.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2); await editor.mouse.down(); await editor.mouse.move(handle.x + handle.width / 2 + 20, handle.y + handle.height / 2 + 15); await editor.mouse.up();
+  assert.ok(Number(await box.getAttribute("width")) > initialWidth);
+  await editor.locator("#undo").click(); await editor.mouse.click(...await at(600, 230)); assert.equal(Number(await box.getAttribute("width")), initialWidth);
+  editor.once("dialog", dialog => dialog.accept()); await editor.locator("#cancel").click(); assert.equal((await capture).cancelled, true);
+});
+
 test("element ArrowUp selects the parent and Enter captures it", { timeout: 30000 }, async t => {
   const { page, control, dir } = await launch(t, 1);
   await page.route("https://fixture.test/**", route => route.fulfill({ contentType: "text/html", body: '<!doctype html><div id="parent" style="position:absolute;left:100px;top:100px;width:300px;height:200px;background:red"><div style="position:absolute;left:30px;top:30px;width:100px;height:40px;background:blue"></div></div>' }));

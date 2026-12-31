@@ -138,8 +138,9 @@ export function hitRectangle(point, item, radius) {
 
 export function hitEllipse(point, item, radius) {
   const rx = item.width / 2, ry = item.height / 2;
+  if (rx <= 0 || ry <= 0) return false;
   const normalized = Math.hypot((point.x - item.x - rx) / rx, (point.y - item.y - ry) / ry);
-  return Math.abs(normalized - 1) * Math.min(rx, ry) <= radius;
+  return normalized <= 1 || (normalized - 1) * Math.min(rx, ry) <= radius;
 }
 
 export function hitText(point, item, radius, context) {
