@@ -191,8 +191,8 @@ export function readPageInfo() {
   return {
     title: document.title || "screenshot",
     url: location.href,
-    viewportWidth: document.documentElement.clientWidth,
-    viewportHeight: document.documentElement.clientHeight
+    viewportWidth: (document.compatMode === "BackCompat" ? document.body : document.documentElement)?.clientWidth || innerWidth,
+    viewportHeight: (document.compatMode === "BackCompat" ? document.body : document.documentElement)?.clientHeight || innerHeight
   };
 }
 
@@ -773,8 +773,8 @@ export function selectCaptureElement(jobId, instruction, cancelText = "Cancel", 
       doneButton.disabled = true;
       if (!target?.isConnected) return null;
       const rect = target.getBoundingClientRect();
-      const viewportWidth = document.documentElement.clientWidth;
-      const viewportHeight = document.documentElement.clientHeight;
+      const viewportWidth = (document.compatMode === "BackCompat" ? document.body : document.documentElement)?.clientWidth || innerWidth;
+      const viewportHeight = (document.compatMode === "BackCompat" ? document.body : document.documentElement)?.clientHeight || innerHeight;
       const x = Math.max(0, Math.floor(rect.left));
       const y = Math.max(0, Math.floor(rect.top));
       const width = Math.min(viewportWidth, Math.ceil(rect.right)) - x;

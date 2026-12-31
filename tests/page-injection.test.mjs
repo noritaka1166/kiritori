@@ -56,6 +56,16 @@ test("page metadata and pagination snapshots work in an isolated page", () => {
   assert.equal(snapshot.ready, true);
 });
 
+test("quirks-mode metadata uses the actual viewport instead of the document height", () => {
+  const globals = {
+    document: { compatMode: "BackCompat", title: "Page", documentElement: { clientWidth: 800, clientHeight: 3000 }, body: { clientWidth: 800, clientHeight: 600 } },
+    location: { href: "https://example.test/" }, innerWidth: 800, innerHeight: 600
+  };
+  const info = inject(selection.readPageInfo, globals);
+  assert.equal(info.viewportHeight, 600);
+  assert.equal(info.viewportWidth, 800);
+});
+
 test("cancellation only affects the matching page selection", () => {
   let cancelled = 0;
   const globals = { __kiritoriPaginationPicker: { jobId: "one", cancel: () => cancelled++ } };

@@ -357,8 +357,8 @@ export async function prepareFullPage() {
   };
 
   const dimensions = () => ({
-    viewportWidth: document.documentElement.clientWidth,
-    viewportHeight: document.documentElement.clientHeight,
+    viewportWidth: (document.compatMode === "BackCompat" ? document.body : document.documentElement)?.clientWidth || innerWidth,
+    viewportHeight: (document.compatMode === "BackCompat" ? document.body : document.documentElement)?.clientHeight || innerHeight,
     pageHeight: Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight || 0)
   });
 
@@ -392,7 +392,7 @@ export async function scrollFullPage(y) {
 
   return {
     scrollY: window.scrollY,
-    viewportHeight: document.documentElement.clientHeight,
+    viewportHeight: (document.compatMode === "BackCompat" ? document.body : document.documentElement)?.clientHeight || innerHeight,
     pageHeight: Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight || 0)
   };
 }
@@ -400,7 +400,7 @@ export async function scrollFullPage(y) {
 export function readFullPageMetrics() {
   return {
     scrollY: window.scrollY,
-    viewportHeight: document.documentElement.clientHeight,
+    viewportHeight: (document.compatMode === "BackCompat" ? document.body : document.documentElement)?.clientHeight || innerHeight,
     pageHeight: Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight || 0)
   };
 }
@@ -408,7 +408,7 @@ export function readFullPageMetrics() {
 export async function waitForPageHeightStable() {
   const readMetrics = () => ({
     scrollY: window.scrollY,
-    viewportHeight: document.documentElement.clientHeight,
+    viewportHeight: (document.compatMode === "BackCompat" ? document.body : document.documentElement)?.clientHeight || innerHeight,
     pageHeight: Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight || 0)
   });
   let metrics = readMetrics();

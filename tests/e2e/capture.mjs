@@ -118,6 +118,20 @@ for (const [mode, format, scale] of [["full", "png", 1], ["full", "png", 2], ["s
   });
 }
 
+test("full-page capture uses viewport height on a quirks-mode page", { timeout: 45000 }, async t => {
+  const { page, control, dir } = await launch(t, 1);
+  const height = 1237;
+  const rows = Array.from({ length: height }, (_, i) => `<div style="height:1px;background:rgb(${i * 71 % 251} ${i * 71 % 251} ${i * 71 % 251})"></div>`).join("");
+  await page.route("https://fixture.test/**", route => route.fulfill({ contentType: "text/html", body: `<html><style>html{overflow-y:scroll}body{margin:0}::-webkit-scrollbar{display:none}</style><body>${rows}</body></html>` }));
+  await page.goto("https://fixture.test/");
+  assert.equal(await page.evaluate(() => document.compatMode), "BackCompat");
+  assert.ok(await page.evaluate(() => document.documentElement.clientHeight > innerHeight));
+  const response = await control.evaluate(options => chrome.runtime.sendMessage({ type: "capture:start", options }), { mode: "full", format: "png", destination: "save", preview: false, scrollSpeed: "fast" });
+  assert.ok(response.ok, JSON.stringify(response));
+  const file = (await readdir(dir)).find(name => name.endsWith(".png")); assert.ok(file);
+  await checkImage(page, join(dir, file), viewport.width, height, 0, 1, 0);
+});
+
 
 test("region selection can be resized, moved and confirmed with Enter", { timeout: 30000 }, async t => {
   const { page, control } = await launch(t, 1);
