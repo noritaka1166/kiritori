@@ -96,14 +96,18 @@ let draftDb, draftData, draftSourceUrl;
 let draftWrite = Promise.resolve();
 let draftClosed = false;
 let draftRevision = 0;
+let draftUpdateFailed = false;
 function saveDraft() {
   if (!draftDb || !draftData || draftClosed || !history.length) return;
   const savedHistory = historyForDraft(history, inlineEdit, inlineText.value);
   const revision = ++draftRevision;
-  showDraftStatus("下書きを保存中…");
   const update = chrome.runtime.sendMessage({ type: "draft:update", id: draftData.id, history: savedHistory, redoStack: savedHistory.length > history.length ? [] : structuredClone(redoStack), retentionDays: draftData.retentionDays }).then((response) => { if (!response?.ok) throw new Error("Draft update failed"); });
   draftWrite = Promise.all([draftWrite.catch(() => undefined), update]).then(() => undefined);
-  draftWrite.then(() => { if (revision === draftRevision) showDraftStatus("下書きを保存しました。"); }).catch(() => { if (revision === draftRevision) showDraftStatus("下書きを保存できませんでした。"); });
+  draftWrite.then(() => {
+    if (revision === draftRevision && draftUpdateFailed) { draftUpdateFailed = false; showDraftStatus(""); }
+  }).catch(() => {
+    if (revision === draftRevision) { draftUpdateFailed = true; showDraftStatus("下書きを保存できませんでした。"); }
+  });
 }
 async function deleteDraft() {
   draftClosed = true;

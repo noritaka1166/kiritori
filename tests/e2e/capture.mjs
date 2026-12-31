@@ -383,6 +383,30 @@ test("Alt-click cycles overlapping annotations without changing them", { timeout
   editor.once("dialog", dialog => dialog.accept()); await editor.locator("#cancel").click(); assert.equal((await capture).cancelled, true);
 });
 
+test("arrow key edits save the draft without repeated status notifications", { timeout: 30000 }, async t => {
+  const { page, control } = await launch(t, 1);
+  await page.route("https://fixture.test/**", route => route.fulfill({ contentType: "text/html", body: '<!doctype html><style>html,body{margin:0;background:#fff}</style>' }));
+  await page.goto("https://fixture.test/");
+  const editorPromise = page.context().waitForEvent("page");
+  const capture = control.evaluate(options => chrome.runtime.sendMessage({ type: "capture:start", options }), { mode: "viewport", format: "png", destination: "save", preview: true });
+  const editor = await editorPromise; await editor.waitForURL(/editor\.html/); await editor.waitForFunction(() => !document.querySelector("#export").disabled);
+  const canvas = editor.locator("#canvas"); await canvas.scrollIntoViewIfNeeded();
+  const at = async (x,y) => { const b = await canvas.boundingBox(); return [b.x+x,b.y+y]; };
+  await editor.locator('[data-tool="rect"]').click();
+  await editor.mouse.move(...await at(450, 140)); await editor.mouse.down(); await editor.mouse.move(...await at(700, 300)); await editor.mouse.up();
+  await editor.locator('[data-tool="select"]').click(); await editor.mouse.click(...await at(550, 210));
+  await editor.waitForFunction(() => document.querySelector("#draft-status").textContent === "", null, { timeout: 6000 });
+  const draftId = new URL(editor.url()).searchParams.get("job");
+  const getDraft = () => editor.evaluate(async id => (await import(chrome.runtime.getURL("draft-store.js"))).draftStore.get(id), draftId);
+  await editor.waitForFunction(async id => { const store = (await import(chrome.runtime.getURL("draft-store.js"))).draftStore; return (await store.get(id))?.history.at(-1).operations.length === 1; }, draftId);
+  const previousX = (await getDraft()).history.at(-1).operations[0].x;
+  await editor.evaluate(() => { window.testDraftMessages = []; const node = document.querySelector("#draft-status"); window.testDraftObserver = new MutationObserver(() => window.testDraftMessages.push(node.textContent)); window.testDraftObserver.observe(node, { childList: true, characterData: true, subtree: true }); });
+  await editor.keyboard.press("ArrowRight"); await editor.keyboard.press("ArrowRight"); await editor.keyboard.press("ArrowRight");
+  await editor.waitForFunction(async ({ id, x }) => { const store = (await import(chrome.runtime.getURL("draft-store.js"))).draftStore; return (await store.get(id))?.history.at(-1).operations[0]?.x === x + 3; }, { id: draftId, x: previousX });
+  assert.deepEqual(await editor.evaluate(() => window.testDraftMessages), []);
+  editor.once("dialog", dialog => dialog.accept()); await editor.locator("#cancel").click(); assert.equal((await capture).cancelled, true);
+});
+
 test("selected mosaic grain can be changed, undone, redone and exported", { timeout: 30000 }, async t => {
   const { page, control, dir } = await launch(t, 1);
   await page.route("https://fixture.test/**", route => route.fulfill({ contentType: "text/html", body: '<!doctype html><style>html,body{margin:0;min-height:100%;background:repeating-linear-gradient(90deg,#fff 0 7px,#000 7px 14px)}</style>' }));
