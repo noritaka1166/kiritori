@@ -137,6 +137,48 @@ test("region selection can be resized, moved and confirmed with Enter", { timeou
   assert.deepEqual(await selection, { x: 120, y: 120, width: 250, height: 180 });
 });
 
+for (const confirm of ["Enter", "button"]) {
+  test(`region output excludes selection UI after ${confirm}`, { timeout: 30000 }, async t => {
+    const { page, control, dir, cdp } = await launch(t, 1);
+    await page.route("https://fixture.test/**", route => route.fulfill({ contentType: "text/html", body: '<!doctype html><style>html,body{margin:0;background:rgb(120,150,180)}</style>' }));
+    await page.goto("https://fixture.test/");
+    const capture = control.evaluate(options => chrome.runtime.sendMessage({ type: "capture:start", options }), { mode: "region", format: "png", destination: "save", preview: false });
+    await page.waitForSelector("html > div");
+    await page.mouse.move(100, 100); await page.mouse.down(); await page.mouse.move(300, 250); await page.mouse.up();
+    await page.mouse.move(300, 250); await page.mouse.down(); await page.mouse.move(350, 280); await page.mouse.up();
+    if (confirm === "Enter") { await page.mouse.move(450, 350); await page.keyboard.press("Enter"); }
+    else {
+      const { root } = await cdp.send("DOM.getDocument", { depth: -1, pierce: true });
+      function find(node) { if (node.nodeName === "BUTTON" && !node.attributes?.includes("disabled")) return node; for (const child of [...node.children ?? [], ...node.shadowRoots ?? []]) { const found = find(child); if (found) return found; } }
+      const { model } = await cdp.send("DOM.getBoxModel", { nodeId: find(root).nodeId });
+      await page.mouse.click((model.border[0] + model.border[4]) / 2, (model.border[1] + model.border[5]) / 2);
+    }
+    const result = await capture; assert.ok(result.ok, JSON.stringify(result));
+    const file = (await readdir(dir)).find(name => name.endsWith(".png")); assert.ok(file);
+    const actual = await page.evaluate(async data => {
+      const image = new Image(); image.src = "data:image/png;base64," + data; await image.decode();
+      const canvas = document.createElement("canvas"); canvas.width = image.width; canvas.height = image.height;
+      const ctx = canvas.getContext("2d"); ctx.drawImage(image, 0, 0);
+      const pixels = ctx.getImageData(0, 0, image.width, image.height).data;
+      for (let i = 0; i < pixels.length; i += 4) if (pixels[i] !== 120 || pixels[i+1] !== 150 || pixels[i+2] !== 180 || pixels[i+3] !== 255) return { width: image.width, height: image.height, index: i / 4, rgba: Array.from(pixels.slice(i, i + 4)) };
+      return { width: image.width, height: image.height };
+    }, await readFile(join(dir, file), "base64"));
+    assert.deepEqual(actual, { width: 250, height: 180 });
+  });
+}
+
+test("region selection cancels with Escape", { timeout: 30000 }, async t => {
+  const { page, control } = await launch(t, 1);
+  await page.route("https://fixture.test/**", route => route.fulfill({ contentType: "text/html", body: "<!doctype html><body>Region</body>" }));
+  await page.goto("https://fixture.test/");
+  const capture = control.evaluate(options => chrome.runtime.sendMessage({ type: "capture:start", options }), { mode: "region", format: "png", destination: "save", preview: false });
+  await page.waitForSelector("html > div");
+  await page.mouse.move(100, 100); await page.mouse.down(); await page.mouse.move(300, 250); await page.mouse.up();
+  await page.keyboard.press("Escape");
+  assert.equal((await capture).cancelled, true);
+  assert.equal(await page.locator("html > div").count(), 0);
+});
+
 test("element selection handles parent navigation and Escape from an input", { timeout: 30000 }, async t => {
   const { page, control } = await launch(t, 1);
   await page.route("https://fixture.test/**", route => route.fulfill({ contentType: "text/html", body: '<!doctype html><div id="parent" style="position:absolute;left:100px;top:100px;width:300px;height:200px"><input id="child" style="margin:30px;width:100px;height:30px"></div>' }));

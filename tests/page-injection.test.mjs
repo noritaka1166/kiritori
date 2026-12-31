@@ -23,6 +23,26 @@ test("all page functions can be serialized independently", () => {
   }
 });
 
+test("region stops dragging when release is missed and waits for paint before resolving", async () => {
+  const nodes = [], frames = [], keys = {};
+  function node() {
+    const listeners = {};
+    return { style: {}, children: [], listeners, append(...items) { this.children.push(...items); }, appendChild(item) { this.children.push(item); }, attachShadow() { return node(); }, setPointerCapture() {}, remove() { this.removed = true; }, addEventListener(type, fn) { listeners[type] = fn; }, removeEventListener(type) { delete listeners[type]; } };
+  }
+  const document = { createElement() { const el = node(); nodes.push(el); return el; }, documentElement: node() };
+  const window = { addEventListener(type, fn) { keys[type] = fn; }, removeEventListener(type) { delete keys[type]; } };
+  const result = inject(capture.selectRegion, { document, window, innerWidth: 800, innerHeight: 600, requestAnimationFrame: fn => frames.push(fn), setTimeout, clearTimeout }, "Select");
+  const [host, overlay] = nodes;
+  overlay.listeners.pointerdown({ button: 0, clientX: 100, clientY: 100, pointerId: 1 });
+  overlay.listeners.pointermove({ buttons: 1, clientX: 300, clientY: 250 });
+  overlay.listeners.pointermove({ buttons: 0, clientX: 500, clientY: 400 });
+  let resolved = false; result.then(() => { resolved = true; });
+  keys.keydown({ key: "Enter", preventDefault() {}, stopImmediatePropagation() {} });
+  await Promise.resolve(); assert.equal(resolved, false); assert.equal(host.removed, true);
+  frames.shift()(); frames.shift()();
+  assert.deepEqual({ ...await result }, { x: 100, y: 100, width: 200, height: 150 });
+});
+
 test("page metadata and pagination snapshots work in an isolated page", () => {
   const globals = {
     document: { title: "Page", documentElement: { clientWidth: 800, clientHeight: 600 }, body: { innerText: "content" }, readyState: "complete" },
@@ -71,18 +91,20 @@ test("scroll-area operations ignore absent or unrelated capture state", () => {
 
 function elementPicker() {
   const listeners = {};
+  let status;
   const window = {
     addEventListener(name, fn) { listeners[name] = fn; },
     removeEventListener(name) { delete listeners[name]; }
   };
   let removed = false;
-  const parentElement = { isConnected: true, getBoundingClientRect: () => ({ left: -7, top: 10.4, right: 830, bottom: 625 }) };
-  const child = { isConnected: true, parentElement, getBoundingClientRect: () => ({ left: 10.3, top: 20, right: 50.2, bottom: 40 }) };
+  const parentElement = { tagName: "DIV", isConnected: true, getBoundingClientRect: () => ({ left: -7, top: 10.4, right: 830, bottom: 625, width: 837, height: 614.6 }) };
+  const child = { tagName: "SPAN", isConnected: true, parentElement, getBoundingClientRect: () => ({ left: 10.3, top: 20, right: 50.2, bottom: 40, width: 39.9, height: 20 }) };
   const document = {
     documentElement: { clientWidth: 800, clientHeight: 600, appendChild() {} },
     elementFromPoint: () => child,
     createElement: (tag) => ({
-      style: {}, append() {}, focus() {}, attachShadow: () => ({ append() {} }),
+      style: {}, append() {}, focus() {}, setAttribute() {}, attachShadow: () => ({ append() {} }),
+      set textContent(value) { if (tag === "span" && value.includes(" · ↑")) status = value; },
       addEventListener: tag === "button" ? (name, fn) => { listeners.cancelClick = fn; } : window.addEventListener,
       remove() { removed = true; }
     })
@@ -94,12 +116,14 @@ function elementPicker() {
   }, "job", "Select");
   const event = { preventDefault() {}, stopPropagation() {}, stopImmediatePropagation() {} };
   listeners.mousemove(event);
-  return { result, window, listeners, key: key => listeners.keydown({ ...event, key }), click: () => listeners.click(event), removed: () => removed };
+  return { result, window, listeners, status: () => status, key: key => listeners.keydown({ ...event, key }), click: () => listeners.click(event), removed: () => removed };
 }
 
 test("element click captures the selected parent clipped to the viewport", async () => {
   const picker = elementPicker();
+  assert.match(picker.status(), /^span · ↑0/);
   picker.key("ArrowUp");
+  assert.match(picker.status(), /^div · ↑1/);
   picker.click();
   const result = await picker.result;
   assert.deepEqual({ ...result.region }, { x: 0, y: 10, width: 800, height: 590 });

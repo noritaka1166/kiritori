@@ -748,8 +748,9 @@ export function selectCaptureElement(jobId, instruction, cancelText = "Cancel") 
     glass.style.cssText = "position:fixed;inset:0;pointer-events:auto;cursor:crosshair";
     box.style.cssText = "position:fixed;display:none;outline:2px solid #1a73e8;background:#1a73e825;pointer-events:none";
     hint.style.cssText = "position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#202124;color:white;padding:10px;border-radius:8px;font:14px system-ui;pointer-events:auto;display:flex;gap:10px;align-items:center";
-    const text = document.createElement("span"), cancelButton = document.createElement("button");
-    text.textContent = instruction; cancelButton.textContent = cancelText; hint.append(text, cancelButton);
+    const text = document.createElement("span"), details = document.createElement("span"), cancelButton = document.createElement("button");
+    details.setAttribute("role", "status");
+    text.textContent = instruction; cancelButton.textContent = cancelText; hint.append(text, details, cancelButton);
     shadow.append(glass, box, hint);
     document.documentElement.appendChild(host);
     const path = [];
@@ -767,6 +768,7 @@ export function selectCaptureElement(jobId, instruction, cancelText = "Cancel") 
 
     function highlight() {
       box.style.display = "none";
+      details.textContent = "";
       if (!target?.isConnected) return null;
       const rect = target.getBoundingClientRect();
       const viewportWidth = document.documentElement.clientWidth;
@@ -777,6 +779,7 @@ export function selectCaptureElement(jobId, instruction, cancelText = "Cancel") 
       const height = Math.min(viewportHeight, Math.ceil(rect.bottom)) - y;
       if (width <= 0 || height <= 0) return null;
       Object.assign(box.style, { display: "block", left: x+"px", top: y+"px", width: width+"px", height: height+"px" });
+      details.textContent = `${target.tagName.toLowerCase()}${target.id ? "#" + target.id : ""} · ↑${path.length} · ${Math.round(rect.width)} × ${Math.round(rect.height)} px`;
       return { region: { x, y, width, height }, viewportWidth, viewportHeight };
     }
 

@@ -309,15 +309,27 @@ export function selectRegion(hintText, labels = {}) {
       Object.assign(box.style, { display: "block", left: rect.x + "px", top: rect.y + "px", width: rect.width + "px", height: rect.height + "px" });
       done.disabled = rect.width < 4 || rect.height < 4;
     }
-    function finish(value) { host.remove(); window.removeEventListener("keydown", key, true); resolve(value); }
+    function finish(value) {
+      host.remove(); window.removeEventListener("keydown", key, true);
+      if (!value) return resolve(null);
+      const fallback = setTimeout(() => resolve(value), 300);
+      requestAnimationFrame(() => requestAnimationFrame(() => { clearTimeout(fallback); resolve(value); }));
+    }
     function key(e) { if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); finish(null); } else if (e.key === "Enter" && !done.disabled) { e.preventDefault(); e.stopImmediatePropagation(); finish(rect); } }
     overlay.addEventListener("pointerdown", e => { if (e.button !== 0) return; drag = { x: e.clientX, y: e.clientY }; overlay.setPointerCapture(e.pointerId); });
-    overlay.addEventListener("pointermove", e => { if (!drag) return; const x = clamp(e.clientX, innerWidth), y = clamp(e.clientY, innerHeight); rect = { x: Math.min(drag.x, x), y: Math.min(drag.y, y), width: Math.abs(x-drag.x), height: Math.abs(y-drag.y) }; render(); });
-    overlay.addEventListener("pointerup", () => { drag = null; });
-    box.addEventListener("pointerdown", e => { if (e.button !== 0) return; e.preventDefault(); const start = { x:e.clientX, y:e.clientY, rect:{...rect} }; box.setPointerCapture(e.pointerId); const move = ev => { rect.x = clamp(start.rect.x + ev.clientX-start.x, innerWidth-start.rect.width); rect.y = clamp(start.rect.y + ev.clientY-start.y, innerHeight-start.rect.height); render(); }; const up = () => { box.removeEventListener("pointermove", move); box.removeEventListener("pointerup", up); }; box.addEventListener("pointermove", move); box.addEventListener("pointerup", up); });
+    overlay.addEventListener("pointermove", e => { if (!drag) return; if (!(e.buttons & 1)) { drag = null; return; } const x = clamp(e.clientX, innerWidth), y = clamp(e.clientY, innerHeight); rect = { x: Math.min(drag.x, x), y: Math.min(drag.y, y), width: Math.abs(x-drag.x), height: Math.abs(y-drag.y) }; render(); });
+    for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) overlay.addEventListener(event, () => { drag = null; });
+    function track(element, event, update) {
+      const stop = () => { element.removeEventListener("pointermove", move); for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) element.removeEventListener(type, stop); };
+      const move = ev => { if (ev.pointerId !== event.pointerId) return; if (!(ev.buttons & 1)) return stop(); update(ev); };
+      element.setPointerCapture(event.pointerId);
+      element.addEventListener("pointermove", move);
+      for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) element.addEventListener(type, stop);
+    }
+    box.addEventListener("pointerdown", e => { if (e.button !== 0) return; e.preventDefault(); const start = { x:e.clientX, y:e.clientY, rect:{...rect} }; track(box, e, ev => { rect.x = clamp(start.rect.x + ev.clientX-start.x, innerWidth-start.rect.width); rect.y = clamp(start.rect.y + ev.clientY-start.y, innerHeight-start.rect.height); render(); }); });
     for (const [hx, hy] of [[0,0],[1,0],[0,1],[1,1]]) {
       const handle = document.createElement("div"); handle.style.cssText = `position:absolute;width:14px;height:14px;background:white;border:2px solid #1a73e8;box-sizing:border-box;left:${hx*100}%;top:${hy*100}%;transform:translate(-50%,-50%);cursor:${hx === hy ? "nwse" : "nesw"}-resize`; box.append(handle);
-      handle.addEventListener("pointerdown", e => { e.stopPropagation(); e.preventDefault(); const anchor = { x: rect.x + (1-hx)*rect.width, y: rect.y + (1-hy)*rect.height }; handle.setPointerCapture(e.pointerId); const move = ev => { const x=clamp(ev.clientX, innerWidth), y=clamp(ev.clientY, innerHeight); rect={x:Math.min(x,anchor.x),y:Math.min(y,anchor.y),width:Math.abs(x-anchor.x),height:Math.abs(y-anchor.y)}; render(); }; const up=()=>{handle.removeEventListener("pointermove",move);handle.removeEventListener("pointerup",up);}; handle.addEventListener("pointermove",move); handle.addEventListener("pointerup",up); });
+      handle.addEventListener("pointerdown", e => { if (e.button !== 0) return; e.stopPropagation(); e.preventDefault(); const anchor = { x: rect.x + (1-hx)*rect.width, y: rect.y + (1-hy)*rect.height }; track(handle, e, ev => { const x=clamp(ev.clientX, innerWidth), y=clamp(ev.clientY, innerHeight); rect={x:Math.min(x,anchor.x),y:Math.min(y,anchor.y),width:Math.abs(x-anchor.x),height:Math.abs(y-anchor.y)}; render(); }); });
     }
     done.addEventListener("click", () => finish(rect)); cancel.addEventListener("click", () => finish(null)); window.addEventListener("keydown", key, true);
   });
