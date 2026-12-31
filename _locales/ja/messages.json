@@ -1504,5 +1504,17 @@
   },
   "editor_cycle_overlapping_hint": {
     "message": "クリックで選択・移動。白い丸で大きさ、直線は両端を調整。Alt（MacはOption）を押しながらクリックすると、重なった要素を順に選べます。"
+  },
+  "fixed_elements_setting": {
+    "message": "固定・追従要素の扱い"
+  },
+  "fixed_elements_hide": {
+    "message": "すべて隠す"
+  },
+  "fixed_elements_first": {
+    "message": "最初の画面だけ残す"
+  },
+  "fixed_elements_note": {
+    "message": "ヘッダーや追従ボタンなどが対象です。最初の画面で残した要素は、その下の内容に重なります。"
   }
 }

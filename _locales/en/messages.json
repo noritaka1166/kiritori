@@ -1504,5 +1504,17 @@
   },
   "editor_cycle_overlapping_hint": {
     "message": "Click to select and move. Resize with the white handle or adjust a line by its endpoints. Alt-click (Option-click on Mac) to cycle through overlapping items."
+  },
+  "fixed_elements_setting": {
+    "message": "Fixed and sticky elements"
+  },
+  "fixed_elements_hide": {
+    "message": "Hide all"
+  },
+  "fixed_elements_first": {
+    "message": "Show only on the first screen"
+  },
+  "fixed_elements_note": {
+    "message": "Applies to headers, floating buttons, and similar elements. Elements shown on the first screen can cover content beneath them."
   }
 }

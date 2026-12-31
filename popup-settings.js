@@ -3,7 +3,7 @@ export const defaults = {
   mode: "viewport", format: "png", captureDelay: 0, paginationLimit: 20,
   paginationScope: "viewport", paginationWait: 1500, destination: "save",
   filenamePattern: "title-date", splitOutput: false, maxFrames: 80,
-  scrollSpeed: "normal", scrollWaitMs: 600, folder: "Screenshots",
+  scrollSpeed: "normal", scrollWaitMs: 600, fixedElements: "hide", folder: "Screenshots",
   removeAds: false, manualHide: false, autoMask: false, preview: true
 };
 

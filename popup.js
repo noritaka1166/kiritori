@@ -124,6 +124,8 @@ const captureDelaySeconds = document.querySelector("#capture-delay-seconds");
 const destination = document.querySelector("#destination");
 const filenamePattern = document.querySelector("#filename-pattern");
 const scrollSpeed = document.querySelector("#scroll-speed");
+const fixedElements = document.querySelector("#fixed-elements");
+const fixedElementsSetting = document.querySelector("#fixed-elements-setting");
 const scrollSpeedSetting = document.querySelector("#scroll-speed-setting");
 const scrollWaitCustom = document.querySelector("#scroll-wait-custom");
 const scrollWaitInput = document.querySelector("#scroll-wait-ms");
@@ -356,6 +358,7 @@ function currentSettings() {
     maxFrames: normalizeMaxFrames(maxFramesInput.value),
     scrollSpeed: scrollSpeed.value,
     scrollWaitMs: normalizeScrollWait(scrollWaitInput.value, { emptyIsDefault: true }),
+    fixedElements: fixedElements.value,
     folder: folder.value,
     removeAds: removeAds.checked,
     manualHide: manualHide.checked,
@@ -405,6 +408,7 @@ function applySavedSettings(captureSettings) {
   maxFramesInput.value = normalizeMaxFrames(settings.maxFrames);
   setSelectValueIfValid(scrollSpeed, settings.scrollSpeed, ["fast", "normal", "slow", "custom"]);
   scrollWaitInput.value = normalizeScrollWait(settings.scrollWaitMs);
+  fixedElements.value = selectValue(settings.fixedElements, ["hide", "first"], defaults.fixedElements);
   folder.value = settings.folder ?? defaults.folder;
   removeAds.checked = settings.removeAds === true;
   manualHide.checked = settings.manualHide === true;
@@ -503,6 +507,7 @@ function updateControls() {
   captureModeDescription.textContent = kiriT(modeDescriptions[mode.value] || "");
   scrollAreaNote.hidden = mode.value !== "scroll-area";
   const scrolling = ["full", "scroll-area"].includes(mode.value) || (isPagination && ["full", "scroll-area"].includes(paginationScope.value));
+  fixedElementsSetting.hidden = mode.value !== "full" && !(isPagination && paginationScope.value === "full");
   frameLimitSetting.hidden = !scrolling;
   scrollSpeedSetting.hidden = !scrolling;
   scrollWaitCustom.hidden = scrollSpeed.value !== "custom";
@@ -540,6 +545,7 @@ destination.addEventListener("change", () => { updateControls(); persistSettings
 filenamePattern.addEventListener("change", persistSettingsFromControls);
 splitOutput.addEventListener("change", persistSettingsFromControls);
 scrollSpeed.addEventListener("change", () => { updateControls(); persistSettingsFromControls(); });
+fixedElements.addEventListener("change", persistSettingsFromControls);
 scrollWaitInput.addEventListener("change", () => { scrollWaitInput.value = normalizeScrollWait(scrollWaitInput.value, { emptyIsDefault: true }); persistSettingsFromControls(); });
 maxFramesInput.addEventListener("change", () => { maxFramesInput.value = normalizeMaxFrames(maxFramesInput.value); persistSettingsFromControls(); });
 folder.addEventListener("input", updateControls);

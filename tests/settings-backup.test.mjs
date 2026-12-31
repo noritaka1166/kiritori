@@ -47,6 +47,7 @@ test("不正な設定・正規表現・サイト名・重複プリセットを�
     f => f.settings.capturePresets.push(f.settings.capturePresets[0]),
     f => f.settings.siteCaptureSettings["bad/path"] = {},
     f => f.settings.noticeSeconds = -10,
+    f => f.settings.captureSettings.fixedElements = "unexpected",
     f => f.shortcuts.crop = "Meta+C",
     f => f.settings.capturePresets[0].settings.maskSettings.types = ["unknown"]
   ]) {
@@ -54,6 +55,17 @@ test("不正な設定・正規表現・サイト名・重複プリセットを�
     change(file);
     assert.throws(() => validateBackup(file));
   }
+});
+
+test("旧バックアップは固定要素を隠す設定で読み込める", async () => {
+  const file = await fixture().backup();
+  delete file.settings.captureSettings.fixedElements;
+  delete file.settings.siteCaptureSettings["example.test"].fixedElements;
+  delete file.settings.capturePresets[0].settings.fixedElements;
+  const result = validateBackup(file).settings;
+  assert.equal(result.captureSettings.fixedElements, "hide");
+  assert.equal(result.siteCaptureSettings["example.test"].fixedElements, "hide");
+  assert.equal(result.capturePresets[0].settings.fixedElements, "hide");
 });
 
 test("書き込み失敗時はテーマと編集キーを復元する", async () => {

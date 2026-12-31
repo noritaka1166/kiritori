@@ -132,6 +132,70 @@ test("full-page capture uses viewport height on a quirks-mode page", { timeout: 
   await checkImage(page, join(dir, file), viewport.width, height, 0, 1, 0);
 });
 
+for (const policy of ["hide", "first"]) {
+  test(`full-page capture: fixed and sticky elements ${policy}`, { timeout: 30000 }, async t => {
+    const { page, control, dir } = await launch(t, 1);
+    await page.route("https://fixture.test/**", route => route.fulfill({ contentType: "text/html", body: '<!doctype html><style>html,body{margin:0;background:white}body{height:1300px}#fixed{position:fixed;top:0;left:0;width:50%;height:40px;background:rgb(220,20,30);z-index:3}#sticky{position:sticky;top:0;margin-left:50%;width:50%;height:40px;background:rgb(20,40,220)}</style><div id="fixed"></div><div id="sticky"></div>' }));
+    await page.goto("https://fixture.test/"); await page.evaluate(() => window.scrollTo(0,130));
+    const before = await page.evaluate(() => ({ y: scrollY, fixed: getComputedStyle(document.querySelector("#fixed")).visibility, sticky: getComputedStyle(document.querySelector("#sticky")).visibility }));
+    const result = await control.evaluate(options => chrome.runtime.sendMessage({ type: "capture:start", options }), { mode: "full", format: "png", destination: "save", preview: false, scrollSpeed: "fast", fixedElements: policy });
+    assert.ok(result.ok, JSON.stringify(result));
+    assert.deepEqual(await page.evaluate(() => ({ y: scrollY, fixed: getComputedStyle(document.querySelector("#fixed")).visibility, sticky: getComputedStyle(document.querySelector("#sticky")).visibility })), before);
+    assert.equal(await page.locator("[data-localcapture-hidden]").count(), 0);
+    const file = (await readdir(dir)).find(name => name.endsWith(".png")); assert.ok(file);
+    const pixels = await page.evaluate(async data => { const image = new Image(); image.src = "data:image/png;base64," + data; await image.decode(); const c = document.createElement("canvas"); c.width = image.width; c.height = image.height; const ctx = c.getContext("2d"); ctx.drawImage(image, 0, 0); return { size: [image.width,image.height], colors: [[10,10],[510,10],[10,490],[510,490],[10,970]].map(([x,y]) => Array.from(ctx.getImageData(x,y,1,1).data)) }; }, await readFile(join(dir, file), "base64"));
+    const white = [255,255,255,255], red = [220,20,30,255], blue = [20,40,220,255];
+    assert.deepEqual(pixels, { size: [1000,1300], colors: [policy === "first" ? red : white, policy === "first" ? blue : white, white, white, white] });
+  });
+}
+
+test("cancelling first-screen capture restores hidden elements and scroll position", { timeout: 30000 }, async t => {
+  const { page, control } = await launch(t, 1);
+  await page.route("https://fixture.test/**", route => route.fulfill({ contentType: "text/html", body: '<!doctype html><style>body{margin:0;height:3000px}header{position:fixed;top:0;height:40px;background:red}</style><header>Header</header>' }));
+  await page.goto("https://fixture.test/"); await page.evaluate(() => scrollTo(0,130));
+  const capture = control.evaluate(options => chrome.runtime.sendMessage({ type: "capture:start", options }), { mode: "full", format: "png", destination: "save", preview: false, scrollSpeed: "slow", fixedElements: "first" });
+  await page.waitForFunction(() => document.querySelector("header")?.dataset.localcaptureHidden === "1");
+  await control.evaluate(() => chrome.runtime.sendMessage({ type: "capture:cancel" }));
+  assert.equal((await capture).cancelled, true);
+  assert.deepEqual(await page.evaluate(() => ({ scroll: scrollY, visibility: getComputedStyle(document.querySelector("header")).visibility, hidden: document.querySelector("header").hasAttribute("data-localcapture-hidden") })), { scroll: 130, visibility: "visible", hidden: false });
+});
+
+test("popup saves and restores the fixed-elements option for full-page capture", { timeout: 30000 }, async t => {
+  const { page, control } = await launch(t, 1);
+  await page.route("https://fixture.test/**", route => route.fulfill({ contentType: "text/html", body: "<!doctype html><body>Fixture</body>" }));
+  await page.goto("https://fixture.test/");
+  const popup = await page.context().newPage(); await popup.goto(new URL("/popup.html", control.url()).href);
+  await popup.waitForFunction(() => !document.querySelector('#preset-open').disabled);
+  await popup.locator('[name="mode"][value="full"]').check();
+  await popup.locator("#advanced-settings > summary").click();
+  assert.equal(await popup.locator("#fixed-elements").inputValue(), "hide");
+  await popup.locator("#fixed-elements").selectOption("first");
+  await popup.waitForFunction(async () => (await chrome.storage.local.get("captureSettings")).captureSettings?.fixedElements === "first");
+  await popup.reload(); await popup.waitForFunction(() => !document.querySelector('#preset-open').disabled);
+  assert.equal(await popup.locator("#fixed-elements").inputValue(), "first");
+  assert.equal(await popup.locator("#fixed-elements-setting").evaluate(el => el.hidden), false);
+  await popup.evaluate(async () => { const { captureSettings } = await chrome.storage.local.get("captureSettings"); delete captureSettings.fixedElements; await chrome.storage.local.set({ captureSettings, capturePresets: [{ id: "legacy", name: "Legacy", settings: captureSettings }] }); });
+  await popup.reload(); await popup.waitForFunction(() => !document.querySelector('#preset-open').disabled);
+  assert.equal(await popup.locator("#fixed-elements").inputValue(), "hide");
+  assert.equal(await popup.locator("#preset-picker").inputValue(), "legacy");
+  await popup.locator('[name="mode"][value="viewport"]').check();
+  assert.equal(await popup.locator("#fixed-elements-setting").evaluate(el => el.hidden), true);
+});
+
+test("pagination full-page capture keeps the first-screen header on every page", { timeout: 45000 }, async t => {
+  const { page, control, dir } = await launch(t, 1);
+  await page.route("https://fixture.test/**", route => route.fulfill({ contentType: "text/html", body: '<!doctype html><style>html,body{margin:0;background:white}body{height:1000px}header{position:fixed;top:0;left:0;width:100%;height:40px;background:rgb(220,20,30)}button{position:absolute;top:100px;left:100px}</style><header></header><button id="next">Next</button><p id="counter">Page one</p><script>document.querySelector("#next").onclick=()=>{document.querySelector("#counter").textContent="Page two"}</script>' }));
+  await page.goto("https://fixture.test/");
+  const capture = control.evaluate(options => chrome.runtime.sendMessage({ type: "capture:start", options }), { mode: "pagination", paginationScope: "full", paginationLimit: 2, paginationWait: 500, format: "png", destination: "save", preview: false, scrollSpeed: "fast", fixedElements: "first" });
+  await page.waitForSelector("html > div"); await page.locator("#next").click();
+  assert.ok((await capture).ok);
+  const files = (await readdir(dir)).filter(name => name.endsWith(".png")).sort(); assert.equal(files.length, 2);
+  for (const file of files) {
+    const pixels = await page.evaluate(async data => { const image = new Image(); image.src = "data:image/png;base64," + data; await image.decode(); const c = document.createElement("canvas"); c.width = image.width; c.height = image.height; const ctx = c.getContext("2d"); ctx.drawImage(image,0,0); return [[10,10],[10,490]].map(([x,y]) => Array.from(ctx.getImageData(x,y,1,1).data)); }, await readFile(join(dir,file), "base64"));
+    assert.deepEqual(pixels, [[220,20,30,255],[255,255,255,255]]);
+  }
+});
+
 
 test("region selection can be resized, moved and confirmed with Enter", { timeout: 30000 }, async t => {
   const { page, control } = await launch(t, 1);

@@ -335,10 +335,11 @@ export function selectRegion(hintText, labels = {}) {
   });
 }
 
-export async function prepareFullPage() {
+export async function prepareFullPage(fixedElements = "hide") {
   const state = {
     x: window.scrollX,
     y: window.scrollY,
+    keepFirst: fixedElements === "first",
     hidden: [],
     style: document.createElement("style")
   };
@@ -362,7 +363,7 @@ export async function prepareFullPage() {
     pageHeight: Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight || 0)
   });
 
-  hideFixedElements();
+  if (!state.keepFirst) hideFixedElements();
   const size = dimensions();
   return {
     title: document.title || "screenshot",
@@ -375,20 +376,23 @@ export async function prepareFullPage() {
   };
 }
 
-export async function scrollFullPage(y) {
+export async function scrollFullPage(y, firstFrame = false) {
   const state = window.__localCaptureState;
+  const hideFixedElements = () => {
+    for (const element of document.querySelectorAll("body *")) {
+      const position = getComputedStyle(element).position;
+      if ((position === "fixed" || position === "sticky") && element.dataset.localcaptureHidden === undefined) {
+        element.dataset.localcaptureHidden = "1";
+        state?.hidden.push(element);
+      }
+    }
+  };
+  const hide = !(state?.keepFirst && firstFrame);
+  if (hide) hideFixedElements();
   window.scrollTo(state?.x || 0, y);
   await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   await new Promise((resolve) => setTimeout(resolve, 140));
-
-  const captureState = window.__localCaptureState;
-  for (const element of document.querySelectorAll("body *")) {
-    const position = getComputedStyle(element).position;
-    if ((position === "fixed" || position === "sticky") && element.dataset.localcaptureHidden === undefined) {
-      element.dataset.localcaptureHidden = "1";
-      captureState?.hidden.push(element);
-    }
-  }
+  if (hide) hideFixedElements();
 
   return {
     scrollY: window.scrollY,

@@ -179,6 +179,14 @@
         <option value="site-date-title">サイト名_日時_ページ名</option>
       </select>
       <p class="note">日時は撮影時のローカル時刻、サイト名はドメイン名です。</p>
+      <section id="fixed-elements-setting" class="capture-setting" hidden>
+        <label for="fixed-elements">固定・追従要素の扱い</label>
+        <select id="fixed-elements">
+          <option value="hide">すべて隠す</option>
+          <option value="first">最初の画面だけ残す</option>
+        </select>
+        <p class="note">ヘッダーや追従ボタンなどが対象です。最初の画面で残した要素は、その下の内容に重なります。</p>
+      </section>
       <section id="scroll-speed-setting" class="capture-setting" hidden>
         <label for="scroll-speed">スクロール後の待ち時間</label>
         <select id="scroll-speed">

@@ -619,6 +619,7 @@ function createCaptureState(options) {
     paginationWarning: "",
     maxFrames,
     scrollWaitMs,
+    fixedElements: options.fixedElements === "first" ? "first" : "hide",
     lastFrameCapturedAt: 0,
     previousY: -1
   };
@@ -754,7 +755,7 @@ async function capturePaginationBundlePage(tab, job, state, target, timing, inde
     }
     state.scrollAreaSelected = true;
   }
-  const complete = await capturePaginatedScroll(tab, job, target.scope, target.page, state.maxFrames, state.scrollWaitMs, timing);
+  const complete = await capturePaginatedScroll(tab, job, target.scope, target.page, state.maxFrames, state.scrollWaitMs, timing, state.fixedElements);
   if (target.scope === "scroll-area") state.scrollAreaSelected = false;
   if (complete) return true;
   state.paginationWarning = kiriT("スクロール撮影の上限に達したため、このページまでの撮影を終了しました。");
@@ -832,7 +833,7 @@ async function findNextPaginationSnapshot(tab, job, previousSnapshot, attempt = 
 async function captureFullPage(tab, options, job, state) {
   try {
     await executeInTab(tab.id, updateFullPageProgress, [job.id, kiriT("撮影を準備中"), kiriT("キャンセル")]);
-    const prepared = await executeInTab(tab.id, prepareFullPage);
+    const prepared = await executeInTab(tab.id, prepareFullPage, [state.fixedElements]);
     state.meta = { ...prepared, mode: "full" };
     options.fileStem = makeFileStem(state.meta, options.filenamePattern);
     await offscreenMessage({ type: "begin", meta: state.meta, options });
@@ -866,7 +867,7 @@ async function captureFullPageFrame(tab, job, state, index, targetY) {
   reportCapture(job, { phase: "capturing", currentFrame: index + 1 });
   await executeInTab(tab.id, updateFullPageProgress, [job.id, kiriT("$1画面目を撮影中", index + 1), kiriT("キャンセル")]);
   await assertTabStillActive(tab.id, tab.windowId);
-  const frameInfo = await executeInTab(tab.id, scrollFullPage, [targetY]);
+  const frameInfo = await executeInTab(tab.id, scrollFullPage, [targetY, index === 0]);
   throwIfCancelled(job);
   const actualY = frameInfo?.scrollY;
   if (!Number.isFinite(actualY) || (index > 0 && actualY <= state.previousY + 1)) {
@@ -1246,9 +1247,9 @@ async function assertTabStillActive(tabId, windowId) {
   }
 }
 
-async function capturePaginatedScroll(tab, job, scope, page, maxFrames, scrollWaitMs, timing) {
+async function capturePaginatedScroll(tab, job, scope, page, maxFrames, scrollWaitMs, timing, fixedElements) {
   try {
-    const prepared = await preparePaginatedScroll(tab, job, scope, page);
+    const prepared = await preparePaginatedScroll(tab, job, scope, page, fixedElements);
     await offscreenMessage({ type: "begin-pagination-page", meta: { ...prepared, mode: scope } });
     const completed = await capturePaginatedScrollFrames(tab, job, scope, page, maxFrames, scrollWaitMs, timing);
     await offscreenMessage({ type: "trim-to-captured" });
@@ -1261,8 +1262,8 @@ async function capturePaginatedScroll(tab, job, scope, page, maxFrames, scrollWa
   }
 }
 
-async function preparePaginatedScroll(tab, job, scope, page) {
-  if (scope === "full") return executeInTab(tab.id, prepareFullPage);
+async function preparePaginatedScroll(tab, job, scope, page, fixedElements) {
+  if (scope === "full") return executeInTab(tab.id, prepareFullPage, [fixedElements]);
   const area = await executeInTab(tab.id, readScrollableAreaMetrics, [job.id]);
   validateScrollableAreaBounds(area, page);
   await executeInTab(tab.id, suppressScrollableAreaHover, [job.id]);
@@ -1287,7 +1288,7 @@ async function capturePaginatedScrollFrame(tab, job, scope, page, scrollWaitMs, 
   await assertTabStillActive(tab.id, tab.windowId);
   const fullPage = scope === "full";
   const scroll = fullPage ? scrollFullPage : scrollScrollableArea;
-  const scrollArgs = fullPage ? [targetY] : [job.id, targetY];
+  const scrollArgs = fullPage ? [targetY, index === 0] : [job.id, targetY];
   const frame = await executeInTab(tab.id, scroll, scrollArgs);
   const actualY = fullPage ? frame?.scrollY : frame?.scrollTop;
   validatePaginatedScrollPosition(actualY, previousY, index);

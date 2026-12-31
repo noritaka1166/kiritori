@@ -21,7 +21,7 @@ const options = {
   format: ["png", "jpeg", "pdf"], destination: ["save", "copy", "both"],
   paginationScope: ["viewport", "full", "scroll-area"],
   filenamePattern: ["title-date", "date-site-title", "site-date-title"],
-  scrollSpeed: ["fast", "normal", "slow", "custom"]
+  scrollSpeed: ["fast", "normal", "slow", "custom"], fixedElements: ["hide", "first"]
 };
 const ranges = { captureDelay: [0, 999], paginationLimit: [1, 50], paginationWait: [500, 10000],
   maxFrames: [1, 200], scrollWaitMs: [0, 10000] };
@@ -57,7 +57,7 @@ export function validateBackup(file) {
   const data = record(file.settings);
   for (const name of backupKeys) check(Object.hasOwn(data, name));
   const requireCapture = value => {
-    check(Object.keys(defaults).every(name => Object.hasOwn(record(value), name)) && Object.hasOwn(value, "maskSettings"));
+    check(Object.keys(defaults).every(name => name === "fixedElements" || Object.hasOwn(record(value), name)) && Object.hasOwn(value, "maskSettings"));
     return capture(value);
   };
   const captureSettings = requireCapture(data.captureSettings);

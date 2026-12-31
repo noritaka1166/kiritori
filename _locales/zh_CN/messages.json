@@ -1504,5 +1504,17 @@
   },
   "editor_cycle_overlapping_hint": {
     "message": "点击选择和移动，拖动白色手柄调整大小或拖动直线端点。按住 Alt（Mac 上为 Option）并点击，可依次选择重叠的元素。"
+  },
+  "fixed_elements_setting": {
+    "message": "固定与粘性元素"
+  },
+  "fixed_elements_hide": {
+    "message": "全部隐藏"
+  },
+  "fixed_elements_first": {
+    "message": "仅在首屏显示"
+  },
+  "fixed_elements_note": {
+    "message": "适用于页眉、悬浮按钮等。首屏显示的元素可能遮挡其下方的内容。"
   }
 }

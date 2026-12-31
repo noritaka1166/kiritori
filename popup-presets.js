@@ -45,7 +45,7 @@ export function createPresetControls(storage, read, apply, valid) {
   }
 
   function sync(settings) {
-    const matches = item => sameSettings(item.settings, settings);
+    const matches = item => sameSettings({ ...item.settings, fixedElements: item.settings?.fixedElements ?? "hide" }, settings);
     if (!items.some(item => item.id === picker.value && matches(item))) {
       picker.value = items.find(matches)?.id || "";
     }
