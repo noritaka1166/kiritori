@@ -296,6 +296,38 @@ test("editor selects overlapping rectangles and edits multiline text through exp
   assert.deepEqual(comparison, { changed: 0, width: 1000, height: 480 });
 });
 
+for (const effect of ["redact", "mosaic", "marker"]) {
+  test(`editor selects, moves, resizes and deletes ${effect}`, { timeout: 30000 }, async t => {
+    const { page, control } = await launch(t, 1);
+    await page.route("https://fixture.test/**", route => route.fulfill({ contentType: "text/html", body: '<!doctype html><style>html,body{margin:0;min-height:100%;background:repeating-linear-gradient(90deg,#fff 0 7px,#000 7px 14px)}</style>' }));
+    await page.goto("https://fixture.test/");
+    const editorPromise = page.context().waitForEvent("page");
+    const capture = control.evaluate(options => chrome.runtime.sendMessage({ type: "capture:start", options }), { mode: "viewport", format: "png", destination: "save", preview: true });
+    const editor = await editorPromise; await editor.waitForURL(/editor\.html/); await editor.waitForFunction(() => !document.querySelector("#export").disabled);
+    const canvas = editor.locator("#canvas"); await canvas.scrollIntoViewIfNeeded();
+    const at = async (x, y) => { const b = await canvas.boundingBox(); return [b.x + x, b.y + y]; };
+    const drag = async (x1, y1, x2, y2) => { const a = await at(x1,y1), b = await at(x2,y2); await editor.mouse.move(...a); await editor.mouse.down(); await editor.mouse.move(...b); await editor.mouse.up(); };
+    const baseline = await canvas.evaluate(el => el.toDataURL());
+    await editor.locator(`[data-tool="${effect}"]`).click();
+    await drag(500, 240, 730, 340);
+    const initial = await canvas.evaluate(el => el.toDataURL()); assert.ok(initial !== baseline, `effect ${effect} changed the canvas`);
+    await editor.locator('[data-tool="select"]').click(); await drag(580, 280, 600, 300);
+    assert.equal(await editor.locator("#object-controls").isVisible(), true);
+    assert.equal(await editor.locator("#object-size-label").isVisible(), false);
+    assert.equal(await editor.locator("#palette-panel").isVisible(), effect !== "mosaic");
+    const box = editor.locator("#object-box"); assert.ok(Number(await box.getAttribute("x")) > 610);
+    const handle = await editor.locator("#text-resize-handle").boundingBox();
+    await editor.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2); await editor.mouse.down(); await editor.mouse.move(handle.x + handle.width / 2 + 20, handle.y + handle.height / 2 + 15); await editor.mouse.up();
+    const resized = await canvas.evaluate(el => el.toDataURL()); assert.notEqual(resized, initial);
+    if (effect === "marker") await editor.keyboard.press("Delete");
+    else await editor.locator("#object-delete").click();
+    assert.equal(await canvas.evaluate(el => el.toDataURL()), baseline);
+    await editor.locator("#undo").click(); assert.equal(await canvas.evaluate(el => el.toDataURL()), resized);
+    await editor.locator("#redo").click(); assert.equal(await canvas.evaluate(el => el.toDataURL()), baseline);
+    editor.once("dialog", dialog => dialog.accept()); await editor.locator("#cancel").click(); assert.equal((await capture).cancelled, true);
+  });
+}
+
 test("element ArrowUp selects the parent and Enter captures it", { timeout: 30000 }, async t => {
   const { page, control, dir } = await launch(t, 1);
   await page.route("https://fixture.test/**", route => route.fulfill({ contentType: "text/html", body: '<!doctype html><div id="parent" style="position:absolute;left:100px;top:100px;width:300px;height:200px;background:red"><div style="position:absolute;left:30px;top:30px;width:100px;height:40px;background:blue"></div></div>' }));

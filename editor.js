@@ -66,6 +66,7 @@ const fallback = document.querySelector("#fallback");
 const objectControls = document.querySelector("#object-controls");
 const objectLabel = document.querySelector("#object-label");
 const objectSize = document.querySelector("#object-size");
+const objectSizeLabel = document.querySelector("#object-size-label");
 const objectSizeLabelText = document.querySelector("#object-size-label-text");
 const objectAngle = document.querySelector("#object-angle");
 const objectAngleLabel = document.querySelector("#object-angle-label");
@@ -152,7 +153,7 @@ function applyColor(color) {
   colorInput.value = normalized;
   syncPalette();
   const item = selectedIndex === null ? null : currentState()?.operations[selectedIndex];
-  if (tool === "select" && item && ["text", "arrow", "line", "rect", "ellipse", "number"].includes(item.type) && item.color.toLowerCase() !== normalized) {
+  if (tool === "select" && item && ["text", "arrow", "line", "rect", "ellipse", "number", "redact", "marker"].includes(item.type) && item.color.toLowerCase() !== normalized) {
     updateSelectedObject((selected) => { selected.color = normalized; });
   }
 }
@@ -280,8 +281,8 @@ function updateToolSettings(force = false) {
   mosaicBlockLabel.hidden = tool !== "mosaic";
   const selected = tool === "select" && selectedIndex !== null && history.length
     ? selectedObject(currentState()) : null;
-  palettePanel.hidden = !coloredTools.includes(tool) && !selected;
-  const hasControls = !sizeLabel.hidden || !mosaicBlockLabel.hidden || !palettePanel.hidden;
+  palettePanel.hidden = !coloredTools.includes(tool) && (!selected || selected.type === "mosaic");
+  const hasControls = !sizeLabel.hidden || !mosaicBlockLabel.hidden || !palettePanel.hidden || !!selected;
   const contextKey = selected ? `select-${selectedIndex}` : tool;
   floatingTools.show(hasControls ? contextKey : null, force);
 }
@@ -483,14 +484,17 @@ function setAttributes(element, attributes) {
   for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
 }
 
-const selectableObjectTypes = new Set(["text", "arrow", "line", "rect", "ellipse", "number"]);
+const selectableObjectTypes = new Set(["text", "arrow", "line", "rect", "ellipse", "number", "redact", "mosaic", "marker"]);
 const objectControlLabels = {
   arrow: kiriT("矢印を調整"),
   text: kiriT("文字を調整"),
   line: kiriT("直線を調整"),
   rect: kiriT("四角を調整"),
   ellipse: kiriT("丸を調整"),
-  number: kiriT("番号マーカーを調整")
+  number: kiriT("番号マーカーを調整"),
+  redact: kiriT("塗りつぶし"),
+  mosaic: kiriT("ぼかし"),
+  marker: kiriT("マーカー")
 };
 
 function selectedObject(state) {
@@ -502,15 +506,16 @@ function selectedObject(state) {
 function updateObjectControls(item) {
   objectLabel.textContent = objectControlLabels[item.type];
   objectSizeLabelText.textContent = sizeLabelFor(item.type);
-  if (colorInput.value.toLowerCase() !== item.color.toLowerCase()) {
+  if (item.color && colorInput.value.toLowerCase() !== item.color.toLowerCase()) {
     colorInput.value = item.color;
     syncPalette();
   }
-  objectSize.value = Math.round(item.size);
+  objectSizeLabel.hidden = ["redact", "mosaic", "marker"].includes(item.type);
+  objectSize.value = objectSizeLabel.hidden ? "" : Math.round(item.size);
   const isLine = ["arrow", "line"].includes(item.type);
   const angle = isLine ? Math.atan2(item.y2 - item.y1, item.x2 - item.x1) * 180 / Math.PI : item.angle || 0;
   objectAngle.value = Math.round(angle);
-  objectAngleLabel.hidden = ["rect", "ellipse", "number"].includes(item.type);
+  objectAngleLabel.hidden = !isLine && item.type !== "text";
   objectLengthLabel.hidden = !isLine;
   objectTextLabel.hidden = item.type !== "text";
   objectLength.value = isLine ? Math.round(Math.hypot(item.x2 - item.x1, item.y2 - item.y1)) : "";
@@ -704,7 +709,7 @@ function startTextHandleDrag(event, handle) {
   if (objectControls.contains(document.activeElement)) document.activeElement.blur();
   const state = currentState();
   const item = selectedIndex === null ? null : state.operations[selectedIndex];
-  if (!item || !["text", "rect", "ellipse"].includes(item.type) || (handle === "text-rotate" && item.type !== "text")) return;
+  if (!item || !["text", "rect", "ellipse", "redact", "mosaic", "marker"].includes(item.type) || (handle === "text-rotate" && item.type !== "text")) return;
   if (item.type !== "text") handle = "shape-resize";
   const bounds = item.type === "text" ? textBounds(item, context) : { width: item.width, height: item.height };
   const start = point(event, false);

@@ -18,7 +18,7 @@ function setup() {
   return { drawOperation: (operation, crop) => drawOperation(operation, crop, canvas, context), hitObject: (point, state) => hitObject(point, state, canvas, context), hitRadius: () => hitRadius(canvas), textBounds: item => textBounds(item, context), textPoint, calls };
 }
 
-test("hit testing respects scaled tolerance, stacking, and opaque redaction", () => {
+test("hit testing respects scaled tolerance and stacking, including effects", () => {
   const tools = setup();
   assert.equal(tools.hitRadius(), 20);
   const rect = { type: "rect", x: 10, y: 10, width: 80, height: 40, size: 20 };
@@ -28,8 +28,13 @@ test("hit testing respects scaled tolerance, stacking, and opaque redaction", ()
   assert.equal(tools.hitObject({ x: 50, y: 30 }, { operations: [rect] }), 0);
   const front = { ...rect, x: 30, y: 20 };
   assert.equal(tools.hitObject({ x: 50, y: 30 }, { operations: [rect, front] }), 1);
-  assert.equal(tools.hitObject({ x: 40, y: 10 }, { operations: [rect, line, redact] }), null);
+  assert.equal(tools.hitObject({ x: 40, y: 10 }, { operations: [rect, line, redact] }), 2);
   assert.equal(tools.hitObject({ x: 40, y: 10 }, { operations: [redact, line] }), 1);
+  for (const type of ["redact", "mosaic", "marker"]) {
+    const effect = { ...redact, type };
+    assert.equal(tools.hitObject({ x: 40, y: 10 }, { operations: [line, effect] }), 1);
+    assert.equal(tools.hitObject({ x: 55, y: 10 }, { operations: [effect] }), null);
+  }
   assert.equal(tools.hitObject({ x: 150, y: 80 }, { operations: [rect, line] }), null);
 });
 

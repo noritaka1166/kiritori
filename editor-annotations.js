@@ -118,16 +118,13 @@ export function distanceToSegment(point, item) {
   return Math.hypot(point.x - (item.x1 + t * dx), point.y - (item.y1 + t * dy));
 }
 
-export const blockedObjectHit = Symbol("blocked object hit");
-
 export function hitNumber(point, item, radius) {
   return Math.hypot(point.x - item.x, point.y - item.y) <= item.size / 2 + radius / 2;
 }
 
 export function hitRedaction(point, item) {
-  const inside = point.x >= item.x && point.x <= item.x + item.width
+  return point.x >= item.x && point.x <= item.x + item.width
     && point.y >= item.y && point.y <= item.y + item.height;
-  return inside ? blockedObjectHit : false;
 }
 
 export function hitLine(point, item, radius) {
@@ -158,6 +155,8 @@ export function hitText(point, item, radius, context) {
 export const objectHitTests = {
   number: hitNumber,
   redact: hitRedaction,
+  mosaic: hitRedaction,
+  marker: hitRedaction,
   arrow: hitLine,
   line: hitLine,
   rect: hitRectangle,
@@ -171,7 +170,6 @@ export function hitObject(point, state, canvas, context) {
     const item = state.operations[index];
     const hitTest = objectHitTests[item.type];
     const result = hitTest?.(point, item, radius, context);
-    if (result === blockedObjectHit) return null;
     if (result) return index;
   }
   return null;
