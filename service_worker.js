@@ -755,7 +755,7 @@ async function capturePaginationBundlePage(tab, job, state, target, timing, inde
     }
     state.scrollAreaSelected = true;
   }
-  const complete = await capturePaginatedScroll(tab, job, target.scope, target.page, state.maxFrames, state.scrollWaitMs, timing, state.fixedElements);
+  const complete = await capturePaginatedScroll(tab, job, target.scope, target.page, state, timing);
   if (target.scope === "scroll-area") state.scrollAreaSelected = false;
   if (complete) return true;
   state.paginationWarning = kiriT("スクロール撮影の上限に達したため、このページまでの撮影を終了しました。");
@@ -1247,11 +1247,11 @@ async function assertTabStillActive(tabId, windowId) {
   }
 }
 
-async function capturePaginatedScroll(tab, job, scope, page, maxFrames, scrollWaitMs, timing, fixedElements) {
+async function capturePaginatedScroll(tab, job, scope, page, state, timing) {
   try {
-    const prepared = await preparePaginatedScroll(tab, job, scope, page, fixedElements);
+    const prepared = await preparePaginatedScroll(tab, job, scope, page, state.fixedElements);
     await offscreenMessage({ type: "begin-pagination-page", meta: { ...prepared, mode: scope } });
-    const completed = await capturePaginatedScrollFrames(tab, job, scope, page, maxFrames, scrollWaitMs, timing);
+    const completed = await capturePaginatedScrollFrames(tab, job, scope, page, state.maxFrames, state.scrollWaitMs, timing);
     await offscreenMessage({ type: "trim-to-captured" });
     await offscreenMessage({ type: "end-pagination-page" });
     return completed;

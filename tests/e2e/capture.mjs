@@ -108,7 +108,10 @@ for (const [mode, format, scale] of [["full", "png", 1], ["full", "png", 2], ["s
     assert.equal(files.length, 1);
     const file = join(dir, files[0]);
     if (format === "png") return checkImage(page, file, width * scale, height * scale, 0, scale, 0);
-    execFileSync("pdftocairo", ["-png", "-r", "96", file, join(dir, "sheet")]);
+    const pdfArgs = ["-png", "-r", "96", file, join(dir, "sheet")];
+    if (process.platform !== "darwin") execFileSync("/usr/bin/pdftocairo", pdfArgs);
+    else if (process.arch === "arm64") execFileSync("/opt/homebrew/bin/pdftocairo", pdfArgs);
+    else execFileSync("/usr/local/bin/pdftocairo", pdfArgs);
     const sheets = (await readdir(dir)).filter(name => name.startsWith("sheet-")).sort();
     assert.equal(sheets.length, Math.ceil(height / viewport.height));
     for (const [index, sheet] of sheets.entries()) {
@@ -157,7 +160,7 @@ test("cancelling first-screen capture restores hidden elements and scroll positi
   await page.waitForFunction(() => document.querySelector("header")?.dataset.localcaptureHidden === "1");
   await control.evaluate(() => chrome.runtime.sendMessage({ type: "capture:cancel" }));
   assert.equal((await capture).cancelled, true);
-  assert.deepEqual(await page.evaluate(() => ({ scroll: scrollY, visibility: getComputedStyle(document.querySelector("header")).visibility, hidden: document.querySelector("header").hasAttribute("data-localcapture-hidden") })), { scroll: 130, visibility: "visible", hidden: false });
+  assert.deepEqual(await page.evaluate(() => ({ scroll: scrollY, visibility: getComputedStyle(document.querySelector("header")).visibility, hidden: document.querySelector("header").dataset.localcaptureHidden !== undefined })), { scroll: 130, visibility: "visible", hidden: false });
 });
 
 test("popup saves and restores the fixed-elements option for full-page capture", { timeout: 30000 }, async t => {
@@ -227,7 +230,13 @@ for (const confirm of ["Enter", "button"]) {
     if (confirm === "Enter") { await page.mouse.move(450, 350); await page.keyboard.press("Enter"); }
     else {
       const { root } = await cdp.send("DOM.getDocument", { depth: -1, pierce: true });
-      function find(node) { if (node.nodeName === "BUTTON" && !node.attributes?.includes("disabled")) return node; for (const child of [...node.children ?? [], ...node.shadowRoots ?? []]) { const found = find(child); if (found) return found; } }
+      function find(node) {
+        if (node.nodeName === "BUTTON" && !node.attributes?.includes("disabled")) return node;
+        for (const child of [...node.children ?? [], ...node.shadowRoots ?? []]) {
+          const found = find(child);
+          if (found) return found;
+        }
+      }
       const { model } = await cdp.send("DOM.getBoxModel", { nodeId: find(root).nodeId });
       await page.mouse.click((model.border[0] + model.border[4]) / 2, (model.border[1] + model.border[5]) / 2);
     }
@@ -552,12 +561,27 @@ test("element selection waits for confirmation and allows reselection", { timeou
   await page.mouse.click(550, 190);
   await page.mouse.move(850, 350);
   const { root } = await cdp.send("DOM.getDocument", { depth: -1, pierce: true });
-  function findButton(node) { if (node.nodeName === "BUTTON") return node; for (const child of [...node.children ?? [], ...node.shadowRoots ?? []]) { const found = findButton(child); if (found) return found; } }
+  function findButton(node) {
+    if (node.nodeName === "BUTTON") return node;
+    for (const child of [...node.children ?? [], ...node.shadowRoots ?? []]) {
+      const found = findButton(child);
+      if (found) return found;
+    }
+  }
   const button = findButton(root); assert.ok(button); assert.ok(!button.attributes?.includes("disabled"));
   const { model } = await cdp.send("DOM.getBoxModel", { nodeId: button.nodeId });
   await page.mouse.click((model.border[0] + model.border[4]) / 2, (model.border[1] + model.border[5]) / 2);
   assert.ok((await capture).ok);
   const file = (await readdir(dir)).find(name => name.endsWith(".png")); assert.ok(file);
-  const result = await page.evaluate(async data => { const image = new Image(); image.src = "data:image/png;base64," + data; await image.decode(); const canvas = document.createElement("canvas"); canvas.width = image.width; canvas.height = image.height; const ctx = canvas.getContext("2d"); ctx.drawImage(image, 0, 0); const pixels = ctx.getImageData(0, 0, image.width, image.height).data; for (let i = 0; i < pixels.length; i += 4) if (pixels[i] !== 10 || pixels[i+1] !== 180 || pixels[i+2] !== 80 || pixels[i+3] !== 255) return { width: image.width, height: image.height, badPixel: i / 4 }; return { width: image.width, height: image.height }; }, await readFile(join(dir, file), "base64"));
+  const result = await page.evaluate(async data => {
+    const image = new Image(); image.src = "data:image/png;base64," + data; await image.decode();
+    const canvas = document.createElement("canvas"); canvas.width = image.width; canvas.height = image.height;
+    const ctx = canvas.getContext("2d"); ctx.drawImage(image, 0, 0);
+    const pixels = ctx.getImageData(0, 0, image.width, image.height).data;
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i] !== 10 || pixels[i+1] !== 180 || pixels[i+2] !== 80 || pixels[i+3] !== 255) return { width: image.width, height: image.height, badPixel: i / 4 };
+    }
+    return { width: image.width, height: image.height };
+  }, await readFile(join(dir, file), "base64"));
   assert.deepEqual(result, { width: 160, height: 120 });
 });

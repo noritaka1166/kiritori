@@ -309,9 +309,17 @@ function showCrop() {
   const r = pendingCrop; [[r.x,r.y],[r.x+r.width,r.y],[r.x,r.y+r.height],[r.x+r.width,r.y+r.height]].forEach(([x,y], index) => { const node = cropHandles[index]; node.setAttribute("cx", x-base.x); node.setAttribute("cy", y-base.y); node.setAttribute("r", hitRadius(canvas)); node.setAttribute("visibility", "visible"); });
   cropControls.hidden = false;
 }
-cropApply.addEventListener("click", () => { if (!pendingCrop) return; const next = { ...cloneState(), crop: pendingCrop }; discardCrop(); addState(next); });
+cropApply.addEventListener("click", () => {
+  if (!pendingCrop) return;
+  const next = { ...cloneState(), crop: pendingCrop };
+  discardCrop(); addState(next);
+});
 cropCancel.addEventListener("click", discardCrop);
-document.addEventListener("keydown", event => { if (!pendingCrop || drag) return; if (event.key === "Escape") { event.preventDefault(); event.stopImmediatePropagation(); discardCrop(); } else if (event.key === "Enter") { event.preventDefault(); event.stopImmediatePropagation(); cropApply.click(); } }, true);
+document.addEventListener("keydown", event => {
+  if (!pendingCrop || drag) return;
+  if (event.key === "Escape") { event.preventDefault(); event.stopImmediatePropagation(); discardCrop(); }
+  else if (event.key === "Enter") { event.preventDefault(); event.stopImmediatePropagation(); cropApply.click(); }
+}, true);
 
 function selectTool(next) {
   discardCrop();
