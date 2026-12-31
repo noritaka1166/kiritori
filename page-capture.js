@@ -290,62 +290,36 @@ export function restoreAdFilter() {
   return true;
 }
 
-export function selectRegion(hintText) {
+export function selectRegion(hintText, labels = {}) {
   return new Promise((resolve) => {
-    const overlay = document.createElement("div");
-    const box = document.createElement("div");
-    const hint = document.createElement("div");
-    let startX = 0;
-    let startY = 0;
-    let selecting = false;
-
-    overlay.style.cssText = "position:fixed;inset:0;z-index:2147483647;cursor:crosshair;background:rgba(0,0,0,.18);touch-action:none;";
-    box.style.cssText = "position:fixed;border:2px solid #1a73e8;background:rgba(26,115,232,.16);display:none;pointer-events:none;";
-    hint.textContent = hintText;
-    hint.style.cssText = "position:fixed;top:12px;left:50%;transform:translateX(-50%);padding:8px 12px;border-radius:8px;background:#202124;color:white;font:13px sans-serif;box-shadow:0 2px 8px #0004;pointer-events:none;";
-    overlay.append(box, hint);
-
-    const finish = (value) => {
-      overlay.remove();
-      window.removeEventListener("keydown", onKeyDown, true);
-      resolve(value);
-    };
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") finish(null);
-    };
-    overlay.addEventListener("mousedown", (event) => {
-      if (event.button !== 0) return;
-      event.preventDefault();
-      selecting = true;
-      startX = event.clientX;
-      startY = event.clientY;
-      box.style.display = "block";
-      box.style.left = `${startX}px`;
-      box.style.top = `${startY}px`;
-      box.style.width = "0px";
-      box.style.height = "0px";
-    });
-    overlay.addEventListener("mousemove", (event) => {
-      if (!selecting) return;
-      const left = Math.min(startX, event.clientX);
-      const top = Math.min(startY, event.clientY);
-      box.style.left = `${left}px`;
-      box.style.top = `${top}px`;
-      box.style.width = `${Math.abs(event.clientX - startX)}px`;
-      box.style.height = `${Math.abs(event.clientY - startY)}px`;
-    });
-    overlay.addEventListener("mouseup", (event) => {
-      if (!selecting) return;
-      selecting = false;
-      const left = Math.min(startX, event.clientX);
-      const top = Math.min(startY, event.clientY);
-      const width = Math.abs(event.clientX - startX);
-      const height = Math.abs(event.clientY - startY);
-      if (width < 4 || height < 4) return finish(null);
-      finish({ x: left, y: top, width, height });
-    });
-    window.addEventListener("keydown", onKeyDown, true);
-    document.documentElement.appendChild(overlay);
+    const host = document.createElement("div");
+    host.style.cssText = "all:initial!important;position:fixed!important;inset:0!important;z-index:2147483647!important";
+    const shadow = host.attachShadow({ mode: "closed" });
+    const overlay = document.createElement("div"), box = document.createElement("div"), bar = document.createElement("div");
+    const hint = document.createElement("span"), done = document.createElement("button"), cancel = document.createElement("button");
+    overlay.style.cssText = "position:fixed;inset:0;cursor:crosshair;background:#0003;touch-action:none";
+    box.style.cssText = "position:fixed;box-sizing:border-box;border:2px solid #1a73e8;background:#1a73e829;display:none;cursor:move";
+    bar.style.cssText = "position:fixed;top:12px;left:50%;transform:translateX(-50%);padding:10px;background:#202124;color:white;border-radius:8px;font:14px system-ui;display:flex;gap:8px;align-items:center";
+    hint.textContent = hintText; done.textContent = labels.done || "OK"; cancel.textContent = labels.cancel || "Cancel"; done.disabled = true;
+    bar.append(hint, done, cancel); shadow.append(overlay, box, bar); document.documentElement.appendChild(host);
+    let rect = null, drag = null;
+    const clamp = (v, max) => Math.max(0, Math.min(max, v));
+    function render() {
+      if (!rect) return;
+      Object.assign(box.style, { display: "block", left: rect.x + "px", top: rect.y + "px", width: rect.width + "px", height: rect.height + "px" });
+      done.disabled = rect.width < 4 || rect.height < 4;
+    }
+    function finish(value) { host.remove(); window.removeEventListener("keydown", key, true); resolve(value); }
+    function key(e) { if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); finish(null); } else if (e.key === "Enter" && !done.disabled) { e.preventDefault(); e.stopImmediatePropagation(); finish(rect); } }
+    overlay.addEventListener("pointerdown", e => { if (e.button !== 0) return; drag = { x: e.clientX, y: e.clientY }; overlay.setPointerCapture(e.pointerId); });
+    overlay.addEventListener("pointermove", e => { if (!drag) return; const x = clamp(e.clientX, innerWidth), y = clamp(e.clientY, innerHeight); rect = { x: Math.min(drag.x, x), y: Math.min(drag.y, y), width: Math.abs(x-drag.x), height: Math.abs(y-drag.y) }; render(); });
+    overlay.addEventListener("pointerup", () => { drag = null; });
+    box.addEventListener("pointerdown", e => { if (e.button !== 0) return; e.preventDefault(); const start = { x:e.clientX, y:e.clientY, rect:{...rect} }; box.setPointerCapture(e.pointerId); const move = ev => { rect.x = clamp(start.rect.x + ev.clientX-start.x, innerWidth-start.rect.width); rect.y = clamp(start.rect.y + ev.clientY-start.y, innerHeight-start.rect.height); render(); }; const up = () => { box.removeEventListener("pointermove", move); box.removeEventListener("pointerup", up); }; box.addEventListener("pointermove", move); box.addEventListener("pointerup", up); });
+    for (const [hx, hy] of [[0,0],[1,0],[0,1],[1,1]]) {
+      const handle = document.createElement("div"); handle.style.cssText = `position:absolute;width:14px;height:14px;background:white;border:2px solid #1a73e8;box-sizing:border-box;left:${hx*100}%;top:${hy*100}%;transform:translate(-50%,-50%);cursor:${hx === hy ? "nwse" : "nesw"}-resize`; box.append(handle);
+      handle.addEventListener("pointerdown", e => { e.stopPropagation(); e.preventDefault(); const anchor = { x: rect.x + (1-hx)*rect.width, y: rect.y + (1-hy)*rect.height }; handle.setPointerCapture(e.pointerId); const move = ev => { const x=clamp(ev.clientX, innerWidth), y=clamp(ev.clientY, innerHeight); rect={x:Math.min(x,anchor.x),y:Math.min(y,anchor.y),width:Math.abs(x-anchor.x),height:Math.abs(y-anchor.y)}; render(); }; const up=()=>{handle.removeEventListener("pointermove",move);handle.removeEventListener("pointerup",up);}; handle.addEventListener("pointermove",move); handle.addEventListener("pointerup",up); });
+    }
+    done.addEventListener("click", () => finish(rect)); cancel.addEventListener("click", () => finish(null)); window.addEventListener("keydown", key, true);
   });
 }
 
@@ -447,3 +421,22 @@ export function restoreFullPage() {
   return true;
 }
 
+
+// The progress host is hidden for each screenshot so it never appears in the output.
+export function updateFullPageProgress(jobId, message, cancelText, action) {
+  let state = window.__kiritoriFullProgress;
+  if (action === "remove") { if (state?.jobId === jobId) { state.host.remove(); delete window.__kiritoriFullProgress; } return; }
+  if (action === "hide" || action === "show") { if (state?.jobId === jobId) state.host.style.setProperty("display", action === "hide" ? "none" : "block", "important"); return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))); }
+  if (!state || state.jobId !== jobId) {
+    state?.host.remove();
+    const host = document.createElement("div");
+    host.style.cssText = "all:initial!important;position:fixed!important;right:16px!important;bottom:16px!important;z-index:2147483647!important";
+    const shadow = host.attachShadow({ mode: "closed" }), panel = document.createElement("div"), text = document.createElement("span"), button = document.createElement("button");
+    panel.style.cssText = "display:flex;gap:12px;align-items:center;padding:14px;background:#202124;color:white;border-radius:10px;box-shadow:0 3px 18px #0008;font:14px system-ui";
+    panel.setAttribute("role", "status"); button.textContent = cancelText;
+    button.addEventListener("click", () => { button.disabled = true; chrome.runtime.sendMessage({ type: "capture:cancel", jobId }).catch(() => { button.disabled = false; }); });
+    panel.append(text, button); shadow.append(panel); document.documentElement.appendChild(host);
+    state = window.__kiritoriFullProgress = { jobId, host, text };
+  }
+  state.text.textContent = message;
+}

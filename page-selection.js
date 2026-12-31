@@ -736,7 +736,7 @@ export function activatePaginationArea(jobId, locator) {
 }
 
 
-export function selectCaptureElement(jobId, instruction) {
+export function selectCaptureElement(jobId, instruction, cancelText = "Cancel") {
   if (window.__kiritoriManualCancelJob === jobId) return null;
   return new Promise(resolve => {
     const host = document.createElement("div");
@@ -747,8 +747,9 @@ export function selectCaptureElement(jobId, instruction) {
     const hint = document.createElement("div");
     glass.style.cssText = "position:fixed;inset:0;pointer-events:auto;cursor:crosshair";
     box.style.cssText = "position:fixed;display:none;outline:2px solid #1a73e8;background:#1a73e825;pointer-events:none";
-    hint.style.cssText = "position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#202124;color:white;padding:10px;border-radius:8px;font:14px system-ui;pointer-events:none";
-    hint.textContent = instruction;
+    hint.style.cssText = "position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#202124;color:white;padding:10px;border-radius:8px;font:14px system-ui;pointer-events:auto;display:flex;gap:10px;align-items:center";
+    const text = document.createElement("span"), cancelButton = document.createElement("button");
+    text.textContent = instruction; cancelButton.textContent = cancelText; hint.append(text, cancelButton);
     shadow.append(glass, box, hint);
     document.documentElement.appendChild(host);
     const path = [];
@@ -836,6 +837,8 @@ export function selectCaptureElement(jobId, instruction) {
       const result = highlight();
       if (result) finish(result);
     });
+    cancelButton.addEventListener("click", () => finish(null));
+    glass.tabIndex = -1; glass.focus({ preventScroll: true });
     window.addEventListener("keydown", onKey, true);
     window.addEventListener("scroll", reset, true);
     window.addEventListener("resize", reset);

@@ -276,7 +276,27 @@ function updateToolSettings(force = false) {
   floatingTools.show(hasControls ? contextKey : null, force);
 }
 
+let pendingCrop = null;
+const cropHandles = Array.from({ length: 4 }, () => { const node = document.createElementNS("http://www.w3.org/2000/svg", "circle"); node.setAttribute("fill", "white"); node.setAttribute("stroke", "#1a73e8"); node.setAttribute("stroke-width", "2"); node.setAttribute("visibility", "hidden"); overlay.append(node); return node; });
+const cropControls = document.createElement("div");
+const cropApply = document.createElement("button"), cropCancel = document.createElement("button");
+cropApply.type = cropCancel.type = "button";
+cropApply.textContent = kiriT("選択完了"); cropCancel.textContent = kiriT("キャンセル");
+cropControls.hidden = true; cropControls.append(cropApply, cropCancel);
+document.querySelector("#workspace").before(cropControls);
+function discardCrop() { pendingCrop = null; cropControls.hidden = true; cropHandles.forEach(node => node.setAttribute("visibility", "hidden")); clearOverlay(); }
+function showCrop() {
+  const base = currentState().crop;
+  for (const [key, value] of Object.entries({ x: pendingCrop.x - base.x, y: pendingCrop.y - base.y, width: pendingCrop.width, height: pendingCrop.height, fill: "rgba(26,115,232,.15)", stroke: "#1a73e8", visibility: "visible" })) selection.setAttribute(key, value);
+  const r = pendingCrop; [[r.x,r.y],[r.x+r.width,r.y],[r.x,r.y+r.height],[r.x+r.width,r.y+r.height]].forEach(([x,y], index) => { const node = cropHandles[index]; node.setAttribute("cx", x-base.x); node.setAttribute("cy", y-base.y); node.setAttribute("r", hitRadius(canvas)); node.setAttribute("visibility", "visible"); });
+  cropControls.hidden = false;
+}
+cropApply.addEventListener("click", () => { if (!pendingCrop) return; const next = { ...cloneState(), crop: pendingCrop }; discardCrop(); addState(next); });
+cropCancel.addEventListener("click", discardCrop);
+document.addEventListener("keydown", event => { if (!pendingCrop || drag) return; if (event.key === "Escape") { event.preventDefault(); event.stopImmediatePropagation(); discardCrop(); } else if (event.key === "Enter") { event.preventDefault(); event.stopImmediatePropagation(); cropApply.click(); } }, true);
+
 function selectTool(next) {
+  discardCrop();
   if (inlineEdit) finishInlineText();
   cancelDragPreview();
   drag = null;
@@ -731,7 +751,14 @@ canvas.addEventListener("pointerdown", (event) => {
     startInlineText({ type: "text", x: start.x, y: start.y, text: "", size: size(), color: colorInput.value });
     return;
   }
-  drag = { start, current: start };
+  if (tool === "crop" && pendingCrop) {
+    const r = pendingCrop, tolerance = hitRadius(canvas) * 2;
+    const corners = [[r.x,r.y,r.x+r.width,r.y+r.height],[r.x+r.width,r.y,r.x,r.y+r.height],[r.x,r.y+r.height,r.x+r.width,r.y],[r.x+r.width,r.y+r.height,r.x,r.y]];
+    const corner = corners.find(c => Math.hypot(start.x-c[0], start.y-c[1]) <= tolerance);
+    if (corner) drag = { start: { x: corner[2], y: corner[3] }, current: start };
+    else if (start.x >= r.x && start.x <= r.x+r.width && start.y >= r.y && start.y <= r.y+r.height) drag = { start, current:start, cropMove:{...r} };
+    else drag = { start, current:start };
+  } else drag = { start, current: start };
   canvas.setPointerCapture(event.pointerId);
 });
 
@@ -743,6 +770,9 @@ canvas.addEventListener("pointermove", (event) => {
     return;
   }
   const crop = currentState().crop;
+  if (tool === "crop" && drag.cropMove) {
+    const r = drag.cropMove; pendingCrop = { ...r, x: Math.max(crop.x, Math.min(crop.x + crop.width - r.width, r.x + drag.current.x - drag.start.x)), y: Math.max(crop.y, Math.min(crop.y + crop.height - r.height, r.y + drag.current.y - drag.start.y)) }; showCrop(); return;
+  }
   if (tool === "arrow" || tool === "line") {
     arrowPreview.setAttribute("x1", drag.start.x - crop.x); arrowPreview.setAttribute("y1", drag.start.y - crop.y);
     arrowPreview.setAttribute("x2", drag.current.x - crop.x); arrowPreview.setAttribute("y2", drag.current.y - crop.y);
@@ -826,6 +856,11 @@ canvas.addEventListener("pointerup", (event) => {
   if (tool === "select") {
     cancelDragPreview();
     finishSelectionDrag(event, originalDrag, end);
+    return;
+  }
+  if (tool === "crop") {
+    const rect = originalDrag.cropMove ? pendingCrop : rectangle(originalDrag.start, end);
+    if (rect && hasMinimumArea(rect)) { pendingCrop = rect; showCrop(); } else if (pendingCrop) showCrop();
     return;
   }
   clearOverlay();

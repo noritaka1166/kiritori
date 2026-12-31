@@ -106,13 +106,13 @@ test("画像処理との通信が準備中に切れてもページを復元す�
   const fn = source.slice(source.indexOf("async function captureFullPage("), source.indexOf("async function captureFullPageFrames("));
   const calls = [];
   const capture = vm.runInNewContext(`(${fn.trim()})`, {
-    prepareFullPage: "prepare", restoreFullPage: "restore",
+    prepareFullPage: "prepare", restoreFullPage: "restore", updateFullPageProgress: "progress", kiriT: text => text,
     executeInTab: async (id, action) => { calls.push([id, action]); return {}; },
     makeFileStem: () => "test",
     offscreenMessage: async () => { throw new Error("message port closed"); }
   });
   await assert.rejects(capture({ id: 3 }, {}, {}, {}), /message port closed/);
-  assert.deepEqual(calls, [[3, "prepare"], [3, "restore"]]);
+  assert.deepEqual(calls, [[3, "progress"], [3, "prepare"], [3, "progress"], [3, "restore"]]);
 });
 
 test("retake releases the capture before opening settings without starting another capture", async () => {

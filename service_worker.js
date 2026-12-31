@@ -36,6 +36,7 @@ import {
   applyAdFilter,
   restoreAdFilter,
   selectRegion,
+  updateFullPageProgress,
   prepareFullPage,
   scrollFullPage,
   readFullPageMetrics,
@@ -770,7 +771,10 @@ async function captureVisibleFrame(tab, job) {
     await assertTabStillActive(tab.id, tab.windowId);
     throwIfCancelled(job);
   }
-  const image = await chrome.tabs.captureVisibleTab(tab.windowId, { format: "png" });
+  if (job.mode === "full") await executeInTab(tab.id, updateFullPageProgress, [job.id, "", "", "hide"]);
+  let image;
+  try { image = await chrome.tabs.captureVisibleTab(tab.windowId, { format: "png" }); }
+  finally { if (job.mode === "full") await executeInTab(tab.id, updateFullPageProgress, [job.id, "", "", "show"]).catch(() => undefined); }
   return { image, masks };
 }
 
@@ -827,6 +831,7 @@ async function findNextPaginationSnapshot(tab, job, previousSnapshot, attempt = 
 
 async function captureFullPage(tab, options, job, state) {
   try {
+    await executeInTab(tab.id, updateFullPageProgress, [job.id, kiriT("撮影を準備中"), kiriT("キャンセル")]);
     const prepared = await executeInTab(tab.id, prepareFullPage);
     state.meta = { ...prepared, mode: "full" };
     options.fileStem = makeFileStem(state.meta, options.filenamePattern);
@@ -834,6 +839,7 @@ async function captureFullPage(tab, options, job, state) {
     job.offscreenStarted = true;
     await captureFullPageFrames(tab, job, state);
   } finally {
+    await executeInTab(tab.id, updateFullPageProgress, [job.id, "", "", "remove"]).catch(() => undefined);
     await executeInTab(tab.id, restoreFullPage).catch(() => undefined);
   }
 }
@@ -858,6 +864,7 @@ async function captureFullPageFrames(tab, job, state) {
 async function captureFullPageFrame(tab, job, state, index, targetY) {
   throwIfCancelled(job);
   reportCapture(job, { phase: "capturing", currentFrame: index + 1 });
+  await executeInTab(tab.id, updateFullPageProgress, [job.id, kiriT("$1画面目を撮影中", index + 1), kiriT("キャンセル")]);
   await assertTabStillActive(tab.id, tab.windowId);
   const frameInfo = await executeInTab(tab.id, scrollFullPage, [targetY]);
   throwIfCancelled(job);
@@ -975,14 +982,14 @@ async function captureViewportOrRegion(tab, options, job, state) {
   const page = await executeInTab(tab.id, readPageInfo);
   state.meta = { ...page, mode: options.mode };
   if (options.mode === "region") {
-    const region = await executeInTab(tab.id, selectRegion, [kiriT("ドラッグして範囲を選択 · Escでキャンセル")]);
+    const region = await executeInTab(tab.id, selectRegion, [kiriT("ドラッグして範囲を選択 · Escでキャンセル"), { done: kiriT("選択完了"), cancel: kiriT("キャンセル") }]);
     if (!region) throw createCaptureCancelled("範囲選択をキャンセルしました。");
     state.meta.region = region;
   } else if (options.mode === "element") {
     reportCapture(job, { phase: "selecting", selectionKind: "element", cancellable: true });
     throwIfCancelled(job);
     const selection = await executeInTab(tab.id, selectCaptureElement, [
-      job.id, kiriT("クリックで撮影 · ↑で親要素 · ↓で戻る · Escでキャンセル")
+      job.id, kiriT("クリックで撮影 · ↑で親要素 · ↓で戻る · Escでキャンセル"), kiriT("キャンセル")
     ]);
     throwIfCancelled(job);
     if (!selection) throw createCaptureCancelled("範囲選択をキャンセルしました。");

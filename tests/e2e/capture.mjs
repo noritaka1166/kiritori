@@ -67,7 +67,7 @@ async function checkImage(page, file, width, height, offset, scale, tolerance) {
     const pixels = ctx.getImageData(0, 0, width, height).data;
     for (let y = 0; y < height; y++) {
       const expected = (Math.floor((offset + y) / scale) * 71) % 251;
-      for (const x of [1, width >> 1, width - 2]) {
+      for (let x = 0; x < width; x++) {
         const actual = pixels[(y * width + x) * 4];
         if (Math.abs(actual - expected) > tolerance) return { x, y, expected, actual };
       }
@@ -117,3 +117,87 @@ for (const [mode, format, scale] of [["full", "png", 1], ["full", "png", 2], ["s
     }
   });
 }
+
+
+test("region selection can be resized, moved and confirmed with Enter", { timeout: 30000 }, async t => {
+  const { page, control } = await launch(t, 1);
+  await page.route("https://fixture.test/**", route => route.fulfill({ contentType: "text/html", body: "<!doctype html><body>Region</body>" }));
+  await page.goto("https://fixture.test/");
+  const selection = control.evaluate(async () => {
+    const [tab] = await chrome.tabs.query({ url: "https://fixture.test/*" });
+    const { selectRegion } = await import(chrome.runtime.getURL("page-capture.js"));
+    const [result] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: selectRegion, args: ["Select", { done: "Done", cancel: "Cancel" }] });
+    return result.result;
+  });
+  await page.waitForSelector("html > div");
+  await page.mouse.move(100, 100); await page.mouse.down(); await page.mouse.move(300, 250); await page.mouse.up();
+  await page.mouse.move(300, 250); await page.mouse.down(); await page.mouse.move(350, 280); await page.mouse.up();
+  await page.mouse.move(200, 180); await page.mouse.down(); await page.mouse.move(220, 200); await page.mouse.up();
+  await page.keyboard.press("Enter");
+  assert.deepEqual(await selection, { x: 120, y: 120, width: 250, height: 180 });
+});
+
+test("element selection handles parent navigation and Escape from an input", { timeout: 30000 }, async t => {
+  const { page, control } = await launch(t, 1);
+  await page.route("https://fixture.test/**", route => route.fulfill({ contentType: "text/html", body: '<!doctype html><div id="parent" style="position:absolute;left:100px;top:100px;width:300px;height:200px"><input id="child" style="margin:30px;width:100px;height:30px"></div>' }));
+  await page.goto("https://fixture.test/");
+  await page.locator("#child").focus();
+  const capture = control.evaluate(options => chrome.runtime.sendMessage({ type: "capture:start", options }), { mode: "element", format: "png", destination: "save", preview: false });
+  await page.waitForSelector("html > div");
+  await page.mouse.move(150, 150);
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Escape");
+  const result = await capture;
+  assert.equal(result.cancelled, true, JSON.stringify(result));
+  assert.equal(await page.locator("html > div").count(), 0);
+});
+
+test("editor crop stays pending, resizes, cancels, and preserves undo", { timeout: 30000 }, async t => {
+  const { page, control } = await launch(t, 1);
+  await page.route("https://fixture.test/**", route => route.fulfill({ contentType: "text/html", body: '<!doctype html><body style="background:#abc">Editor</body>' }));
+  await page.goto("https://fixture.test/");
+  const newPage = page.context().waitForEvent("page", { timeout: 10000 });
+  const capture = control.evaluate(options => chrome.runtime.sendMessage({ type: "capture:start", options }), { mode: "viewport", format: "png", destination: "save", preview: true });
+  const editor = await newPage;
+  await editor.waitForURL(/editor\.html/);
+  await editor.waitForFunction(() => !document.querySelector("#export").disabled, null, { timeout: 10000 });
+  const canvas = editor.locator("#canvas");
+  const original = await canvas.evaluate(el => ({ width: el.width, height: el.height }));
+  await canvas.scrollIntoViewIfNeeded();
+  const box = await canvas.boundingBox();
+  const drag = async (x1, y1, x2, y2) => { await editor.mouse.move(x1, y1); await editor.mouse.down(); await editor.mouse.move(x2, y2); await editor.mouse.up(); };
+  await drag(box.x + 100, box.y + 100, box.x + 300, box.y + 250);
+  assert.deepEqual(await canvas.evaluate(el => ({ width: el.width, height: el.height })), original);
+  await drag(box.x + 300, box.y + 250, box.x + 340, box.y + 280);
+  await editor.keyboard.press("Escape");
+  assert.deepEqual(await canvas.evaluate(el => ({ width: el.width, height: el.height })), original);
+  await drag(box.x + 100, box.y + 100, box.x + 300, box.y + 250);
+  await drag(box.x + 300, box.y + 250, box.x + 340, box.y + 280);
+  await editor.keyboard.press("Enter");
+  const cropped = await canvas.evaluate(el => ({ width: el.width, height: el.height }));
+  assert.ok(cropped.width > 200 && cropped.height > 150, JSON.stringify(cropped));
+  await editor.locator("#undo").click();
+  assert.deepEqual(await canvas.evaluate(el => ({ width: el.width, height: el.height })), original);
+  await editor.locator("#redo").click();
+  assert.deepEqual(await canvas.evaluate(el => ({ width: el.width, height: el.height })), cropped);
+  editor.once("dialog", dialog => dialog.accept());
+  await editor.locator("#cancel").click();
+  assert.equal((await capture).cancelled, true);
+});
+
+test("element ArrowUp selects the parent and Enter captures it", { timeout: 30000 }, async t => {
+  const { page, control, dir } = await launch(t, 1);
+  await page.route("https://fixture.test/**", route => route.fulfill({ contentType: "text/html", body: '<!doctype html><div id="parent" style="position:absolute;left:100px;top:100px;width:300px;height:200px;background:red"><div style="position:absolute;left:30px;top:30px;width:100px;height:40px;background:blue"></div></div>' }));
+  await page.goto("https://fixture.test/");
+  const capture = control.evaluate(options => chrome.runtime.sendMessage({ type: "capture:start", options }), { mode: "element", format: "png", destination: "save", preview: false });
+  await page.waitForSelector("html > div");
+  await page.mouse.move(150, 150);
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Enter");
+  const result = await capture;
+  assert.ok(result.ok, JSON.stringify(result));
+  const file = (await readdir(dir)).find(name => name.endsWith(".png"));
+  assert.ok(file);
+  const size = await page.evaluate(async data => { const img = new Image(); img.src = "data:image/png;base64," + data; await img.decode(); return [img.width, img.height]; }, await readFile(join(dir, file), "base64"));
+  assert.deepEqual(size, [300, 200]);
+});

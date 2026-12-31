@@ -81,9 +81,9 @@ function elementPicker() {
   const document = {
     documentElement: { clientWidth: 800, clientHeight: 600, appendChild() {} },
     elementFromPoint: () => child,
-    createElement: () => ({
-      style: {}, attachShadow: () => ({ append() {} }),
-      addEventListener: window.addEventListener,
+    createElement: (tag) => ({
+      style: {}, append() {}, focus() {}, attachShadow: () => ({ append() {} }),
+      addEventListener: tag === "button" ? (name, fn) => { listeners.cancelClick = fn; } : window.addEventListener,
       remove() { removed = true; }
     })
   };
@@ -168,4 +168,40 @@ test("copy notices replace each other, expire, and disappear before a new captur
   expire();
   assert.equal(hosts.size, 0);
   assert.equal(context.__kiriToriCopyNotice, undefined);
+});
+
+test("element picker provides a clickable cancel control", async () => {
+  const picker = elementPicker();
+  picker.listeners.cancelClick();
+  assert.equal(await picker.result, null);
+  assert.ok(picker.removed());
+});
+
+test("full page progress hides during capture and removes only the matching job", async () => {
+  const elements = [];
+  const document = {
+    documentElement: { appendChild() {} },
+    createElement() {
+      const el = { style: { setProperty(name, value, priority) { this[name] = value; this.priority = priority; } }, children: [], append(...nodes) { this.children.push(...nodes); },
+        attachShadow() { return { append() {} }; }, setAttribute() {}, addEventListener(name, fn) { this[name] = fn; },
+        remove() { this.removed = true; } };
+      elements.push(el); return el;
+    }
+  };
+  const window = {};
+  const messages = [];
+  const globals = { document, window, chrome: { runtime: { sendMessage: msg => { messages.push(msg); return Promise.resolve(); } } }, requestAnimationFrame: fn => fn() };
+  inject(capture.updateFullPageProgress, globals, "job", "Frame 1", "Cancel");
+  assert.equal(window.__kiritoriFullProgress.text.textContent, "Frame 1");
+  elements[3].click();
+  assert.equal(messages[0].jobId, "job");
+  await inject(capture.updateFullPageProgress, globals, "job", "", "", "hide");
+  assert.equal(window.__kiritoriFullProgress.host.style.display, "none");
+  assert.equal(window.__kiritoriFullProgress.host.style.priority, "important");
+  await inject(capture.updateFullPageProgress, globals, "job", "", "", "show");
+  assert.equal(window.__kiritoriFullProgress.host.style.display, "block");
+  inject(capture.updateFullPageProgress, globals, "other", "", "", "remove");
+  assert.ok(window.__kiritoriFullProgress);
+  inject(capture.updateFullPageProgress, globals, "job", "", "", "remove");
+  assert.equal(window.__kiritoriFullProgress, undefined);
 });
