@@ -227,6 +227,75 @@ test("editor crop stays pending, resizes, cancels, and preserves undo", { timeou
   assert.equal((await capture).cancelled, true);
 });
 
+test("editor selects overlapping rectangles and edits multiline text through export", { timeout: 45000 }, async t => {
+  const { page, control, dir } = await launch(t, 1);
+  await page.route("https://fixture.test/**", route => route.fulfill({ contentType: "text/html", body: '<!doctype html><style>body{background:#fff}</style>' }));
+  await page.goto("https://fixture.test/");
+  const editorPromise = page.context().waitForEvent("page");
+  const capture = control.evaluate(options => chrome.runtime.sendMessage({ type: "capture:start", options }), { mode: "viewport", format: "png", destination: "save", preview: true });
+  const editor = await editorPromise;
+  await editor.waitForURL(/editor\.html/);
+  await editor.waitForFunction(() => !document.querySelector("#export").disabled);
+  const canvas = editor.locator("#canvas"); await canvas.scrollIntoViewIfNeeded();
+  const at = async (x, y) => { const b = await canvas.boundingBox(); return [b.x + x, b.y + y]; };
+  const drag = async (x1, y1, x2, y2) => { const a = await at(x1, y1), b = await at(x2, y2); await editor.mouse.move(...a); await editor.mouse.down(); await editor.mouse.move(...b); await editor.mouse.up(); };
+  await editor.locator('[data-tool="rect"]').click();
+  assert.match(await editor.locator("#size-label-text").textContent(), /thickness|太さ/i);
+  await drag(400, 80, 730, 300); await drag(480, 130, 680, 260);
+  await editor.locator('[data-tool="select"]').click();
+  await drag(550, 190, 570, 210);
+  assert.match(await editor.locator("#object-size-label-text").textContent(), /thickness|太さ/i);
+  const box = editor.locator("#object-box");
+  const xAfter = Number(await box.getAttribute("x"));
+  assert.ok(xAfter > 600 && xAfter < 650, String(xAfter));
+  const handle = editor.locator("#text-resize-handle");
+  const h = await handle.boundingBox(); await editor.mouse.move(h.x + h.width / 2, h.y + h.height / 2); await editor.mouse.down(); await editor.mouse.move(h.x + h.width / 2 + 25, h.y + h.height / 2 + 20); await editor.mouse.up();
+  const widthAfter = Number(await box.getAttribute("width")); assert.ok(widthAfter > 260, String(widthAfter));
+  await editor.locator("#undo").click(); await editor.mouse.click(...await at(570, 210)); assert.ok(Number(await box.getAttribute("width")) < widthAfter);
+  await editor.locator("#redo").click(); await editor.mouse.click(...await at(570, 210)); assert.equal(Number(await box.getAttribute("width")), widthAfter);
+  const withoutText = await canvas.evaluate(el => el.toDataURL("image/png"));
+  await editor.locator('[data-tool="text"]').click();
+  await editor.mouse.click(...await at(450, 100));
+  const field = editor.locator("#inline-text");
+  await field.pressSequentially("Long first line"); await field.press("Shift+Enter"); await field.press("Shift+Enter"); await field.pressSequentially("short");
+  await field.evaluate(el => el.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true })));
+  await field.evaluate(el => el.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", keyCode: 229, bubbles: true })));
+  assert.equal(await field.isVisible(), true);
+  assert.equal(await field.inputValue(), "Long first line\n\nshort");
+  await field.press("Enter");
+  assert.equal(await field.isVisible(), false);
+  const selectedHeight = Number(await box.getAttribute("height")); assert.ok(selectedHeight >= 100, String(selectedHeight));
+  await editor.mouse.click(...await at(460, 185));
+  assert.equal(await field.inputValue(), "Long first line\n\nshort");
+  await field.press("End"); await field.pressSequentially(" edited"); await field.press("Enter");
+  assert.equal(await editor.locator("#object-text").inputValue(), "Long first line\n\nshort edited");
+  await editor.locator("#undo").click(); await editor.mouse.click(...await at(460, 185)); assert.equal(await field.inputValue(), "Long first line\n\nshort");
+  await field.press("Enter"); await editor.locator("#redo").click(); await editor.mouse.click(...await at(460, 185)); assert.equal(await field.inputValue(), "Long first line\n\nshort edited"); await field.press("Enter");
+  const before = await canvas.evaluate(el => el.toDataURL("image/png"));
+  const linePixels = await editor.evaluate(async ({ withoutText, before }) => {
+    const load = async src => { const img = new Image(); img.src = src; await img.decode(); const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0); return ctx.getImageData(0, 0, c.width, c.height).data; };
+    const [oldPixels, newPixels] = await Promise.all([load(withoutText), load(before)]);
+    const scale = document.querySelector("#canvas").getBoundingClientRect().width / 1000;
+    const left = Math.floor(450 / scale), top = Math.floor(100 / scale);
+    const counts = [0, 0, 0];
+    for (let line = 0; line < 3; line++) for (let y = top + line * 45; y < top + (line + 1) * 45; y++) for (let x = left; x < left + 300; x++) { const i = (y * 1000 + x) * 4; if (oldPixels[i] !== newPixels[i] || oldPixels[i+1] !== newPixels[i+1] || oldPixels[i+2] !== newPixels[i+2]) counts[line]++; }
+    return counts;
+  }, { withoutText, before });
+  assert.ok(linePixels[0] > 0 && linePixels[2] > 0, JSON.stringify(linePixels));
+  assert.equal(linePixels[1], 0, JSON.stringify(linePixels));
+  await editor.locator("#export").click(); assert.ok((await capture).ok);
+  const file = (await readdir(dir)).find(name => name.endsWith(".png")); assert.ok(file);
+  const comparison = await page.evaluate(async ({ before, data }) => {
+    const load = async src => { const img = new Image(); img.src = src; await img.decode(); return img; };
+    const [a, b] = await Promise.all([load(before), load("data:image/png;base64," + data)]);
+    const sample = img => { const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0); return ctx.getImageData(0, 0, c.width, c.height).data; };
+    const first = sample(a), second = sample(b); let changed = 0;
+    for (let i = 0; i < first.length; i++) if (first[i] !== second[i]) changed++;
+    return { changed, width: b.width, height: b.height };
+  }, { before, data: await readFile(join(dir, file), "base64") });
+  assert.deepEqual(comparison, { changed: 0, width: 1000, height: 480 });
+});
+
 test("element ArrowUp selects the parent and Enter captures it", { timeout: 30000 }, async t => {
   const { page, control, dir } = await launch(t, 1);
   await page.route("https://fixture.test/**", route => route.fulfill({ contentType: "text/html", body: '<!doctype html><div id="parent" style="position:absolute;left:100px;top:100px;width:300px;height:200px;background:red"><div style="position:absolute;left:30px;top:30px;width:100px;height:40px;background:blue"></div></div>' }));

@@ -48,6 +48,7 @@ const saveColorButton = document.querySelector("#save-color");
 const paletteStatus = document.querySelector("#palette-status");
 const sizeInput = document.querySelector("#size");
 const sizeLabel = document.querySelector("#size-label");
+const sizeLabelText = document.querySelector("#size-label-text");
 const palettePanel = document.querySelector("#palette-panel");
 const mosaicBlockInput = document.querySelector("#mosaic-block");
 const mosaicBlockLabel = document.querySelector("#mosaic-block-label");
@@ -65,6 +66,7 @@ const fallback = document.querySelector("#fallback");
 const objectControls = document.querySelector("#object-controls");
 const objectLabel = document.querySelector("#object-label");
 const objectSize = document.querySelector("#object-size");
+const objectSizeLabelText = document.querySelector("#object-size-label-text");
 const objectAngle = document.querySelector("#object-angle");
 const objectAngleLabel = document.querySelector("#object-angle-label");
 const objectLength = document.querySelector("#object-length");
@@ -253,7 +255,7 @@ const labels = {
   line: kiriT("直線の始点から終点までドラッグしてください。"),
   rect: kiriT("四角を描く範囲をドラッグしてください。"),
   ellipse: kiriT("丸を描く範囲をドラッグしてください。"),
-  text: kiriT("画像上の文字を入れたい場所をクリックして入力してください。Enterで確定します。"),
+  text: kiriT("クリックして入力。Enterで確定、Shift+Enterで改行。"),
   number: kiriT("画像をクリックすると、番号を順番に配置します。"),
   mosaic: kiriT("ドラッグでモザイクをかけます。出力前に文字が読めないか確認してください。"),
   redact: kiriT("ドラッグで不透明に塗りつぶします。隠したい部分をすべて覆ってください。"),
@@ -263,10 +265,18 @@ const labels = {
 function currentState() { return history.at(-1); }
 function cloneState() { return structuredClone(currentState()); }
 
+function sizeLabelFor(type) {
+  if (type === "text") return kiriT("文字サイズ");
+  if (type === "number") return kiriT("番号マーカーの大きさ");
+  if (type === "arrow") return kiriT("線と矢印の大きさ（調整値）");
+  return kiriT("線の太さ（調整値）");
+}
+
 function updateToolSettings(force = false) {
   const sizedTools = ["arrow", "line", "rect", "ellipse", "number", "text"];
   const coloredTools = [...sizedTools, "redact", "marker"];
   sizeLabel.hidden = !sizedTools.includes(tool);
+  if (!sizeLabel.hidden) sizeLabelText.textContent = sizeLabelFor(tool);
   mosaicBlockLabel.hidden = tool !== "mosaic";
   const selected = tool === "select" && selectedIndex !== null && history.length
     ? selectedObject(currentState()) : null;
@@ -386,6 +396,7 @@ function positionInlineText() {
   inlineText.style.top = `${(item.y - crop.y) * scale}px`;
   inlineText.style.fontSize = `${Math.max(12, item.size * scale)}px`;
   inlineText.style.width = `${Math.max(24, Math.min(600, width * scale + 12))}px`;
+  inlineText.style.height = `${Math.max(12, item.size * scale) * 1.25 * sample.text.split("\n").length + 2}px`;
   inlineText.style.color = item.color;
   inlineText.style.transform = `rotate(${item.angle || 0}deg)`;
 }
@@ -400,7 +411,7 @@ function startInlineText(item, index = null) {
   positionInlineText();
   inlineText.focus({ preventScroll: true });
   inlineText.setSelectionRange(inlineText.value.length, inlineText.value.length);
-  toolGuide.textContent = kiriT("画像の上で入力できます。Enterまたは別の場所をクリックすると確定します。");
+  toolGuide.textContent = kiriT("Enterまたは別の場所をクリックして確定。Shift+Enterで改行。");
 }
 
 function addInlineText(edit, value, next) {
@@ -434,7 +445,8 @@ function updateExistingInlineText(edit, value, next) {
 function finishInlineText() {
   if (!inlineEdit) return;
   const edit = inlineEdit;
-  const value = inlineText.value.trim().slice(0, 200);
+  const raw = inlineText.value.slice(0, 200);
+  const value = raw.trim() ? raw : "";
   inlineEdit = null;
   inlineText.hidden = true;
   if (!sourceImage || submitted || terminal) return;
@@ -448,7 +460,7 @@ function finishInlineText() {
 inlineText.addEventListener("input", () => { positionInlineText(); saveDraft(); });
 inlineText.addEventListener("blur", finishInlineText);
 inlineText.addEventListener("keydown", (event) => {
-  if (event.isComposing || event.key === "Process") return;
+  if (event.isComposing || event.key === "Process" || event.keyCode === 229 || (event.key === "Enter" && event.shiftKey)) return;
   if (event.key !== "Enter" && event.key !== "Escape") return;
   event.preventDefault();
   event.stopPropagation();
@@ -489,6 +501,7 @@ function selectedObject(state) {
 
 function updateObjectControls(item) {
   objectLabel.textContent = objectControlLabels[item.type];
+  objectSizeLabelText.textContent = sizeLabelFor(item.type);
   if (colorInput.value.toLowerCase() !== item.color.toLowerCase()) {
     colorInput.value = item.color;
     syncPalette();
@@ -1043,7 +1056,7 @@ objectLength.addEventListener("change", () => updateSelectedObject((item) => {
 }));
 objectText.addEventListener("change", () => updateSelectedObject((item) => {
   if (item.type !== "text" || !objectText.value.trim()) return false;
-  item.text = objectText.value.trim().slice(0, 200);
+  item.text = objectText.value.slice(0, 200);
 }));
 function deselectObject() {
   if (inlineEdit) finishInlineText();

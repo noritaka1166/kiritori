@@ -25,9 +25,22 @@ test("hit testing respects scaled tolerance, stacking, and opaque redaction", ()
   const line = { type: "line", x1: 10, y1: 10, x2: 90, y2: 10, size: 20 };
   const redact = { type: "redact", x: 30, y: 0, width: 20, height: 20 };
   assert.equal(tools.hitObject({ x: 20, y: 10 }, { operations: [rect, line] }), 1);
+  assert.equal(tools.hitObject({ x: 50, y: 30 }, { operations: [rect] }), 0);
+  const front = { ...rect, x: 30, y: 20 };
+  assert.equal(tools.hitObject({ x: 50, y: 30 }, { operations: [rect, front] }), 1);
   assert.equal(tools.hitObject({ x: 40, y: 10 }, { operations: [rect, line, redact] }), null);
   assert.equal(tools.hitObject({ x: 40, y: 10 }, { operations: [redact, line] }), 1);
   assert.equal(tools.hitObject({ x: 150, y: 80 }, { operations: [rect, line] }), null);
+});
+
+test("multiline text measures the longest line and draws blank lines at consistent spacing", () => {
+  const calls = [];
+  const context = new Proxy({}, { get(_target, name) { if (name === "measureText") return line => ({ width: line.length * 10 }); return (...args) => calls.push([name, ...args]); }, set() { return true; } });
+  const text = { type: "text", x: 0, y: 0, size: 20, text: "longest\n\nx\n", color: "#000" };
+  assert.deepEqual(textBounds(text, context), { width: 70, height: 100 });
+  assert.equal(hitObject({ x: 60, y: 90 }, { operations: [text] }, { width: 100, getBoundingClientRect: () => ({ width: 100 }) }, context), 0);
+  drawOperation(text, { x: 0, y: 0 }, {}, context);
+  assert.deepEqual(calls.filter(call => call[0] === "fillText"), [["fillText", "longest", 0, 0], ["fillText", "", 0, 25], ["fillText", "x", 0, 50], ["fillText", "", 0, 75]]);
 });
 
 test("rotated text uses measured bounds for drawing and selection", () => {

@@ -1474,5 +1474,26 @@
   },
   "editor_scroll_horizontal": {
     "message": "左右移动图像"
+  },
+  "editor_line_weight": {
+    "message": "线条粗细（调整值）"
+  },
+  "editor_arrow_size": {
+    "message": "线条和箭头大小（调整值）"
+  },
+  "editor_text_size": {
+    "message": "文字大小"
+  },
+  "editor_number_size": {
+    "message": "编号标记大小"
+  },
+  "editor_text_new_hint": {
+    "message": "点击输入。Enter 确认，Shift+Enter 换行。"
+  },
+  "editor_text_edit_hint": {
+    "message": "按 Enter 或点击其他位置确认。Shift+Enter 换行。"
+  },
+  "editor_delete_key_hint": {
+    "message": "也可以按 Delete 或 Backspace 键删除。"
   }
 }

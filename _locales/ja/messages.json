@@ -1474,5 +1474,26 @@
   },
   "editor_scroll_horizontal": {
     "message": "画像を左右に移動"
+  },
+  "editor_line_weight": {
+    "message": "線の太さ（調整値）"
+  },
+  "editor_arrow_size": {
+    "message": "線と矢印の大きさ（調整値）"
+  },
+  "editor_text_size": {
+    "message": "文字サイズ"
+  },
+  "editor_number_size": {
+    "message": "番号マーカーの大きさ"
+  },
+  "editor_text_new_hint": {
+    "message": "クリックして入力。Enterで確定、Shift+Enterで改行。"
+  },
+  "editor_text_edit_hint": {
+    "message": "Enterまたは別の場所をクリックして確定。Shift+Enterで改行。"
+  },
+  "editor_delete_key_hint": {
+    "message": "DeleteキーまたはBackspaceキーでも削除できます。"
   }
 }

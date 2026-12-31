@@ -85,17 +85,20 @@ export function drawText(item, crop, context) {
   context.fillStyle = item.color;
   context.translate(item.x - crop.x, item.y - crop.y);
   context.rotate((item.angle || 0) * Math.PI / 180);
-  context.strokeText(item.text, 0, 0);
-  context.fillText(item.text, 0, 0);
+  item.text.split("\n").forEach((line, index) => {
+    context.strokeText(line, 0, index * item.size * 1.25);
+    context.fillText(line, 0, index * item.size * 1.25);
+  });
   context.restore();
 }
 
 export function textBounds(item, context) {
   context.save();
   context.font = `${item.size}px -apple-system, BlinkMacSystemFont, sans-serif`;
-  const width = context.measureText(item.text).width;
+  const lines = item.text.split("\n");
+  const width = Math.max(...lines.map(line => context.measureText(line).width));
   context.restore();
-  return { width: Math.max(1, width), height: item.size * 1.25 };
+  return { width: Math.max(1, width), height: item.size * 1.25 * lines.length };
 }
 
 export function textPoint(item, x, y) {
@@ -132,11 +135,8 @@ export function hitLine(point, item, radius) {
 }
 
 export function hitRectangle(point, item, radius) {
-  const dx = Math.min(Math.abs(point.x - item.x), Math.abs(point.x - item.x - item.width));
-  const dy = Math.min(Math.abs(point.y - item.y), Math.abs(point.y - item.y - item.height));
-  const insideBounds = point.x >= item.x - radius && point.x <= item.x + item.width + radius
+  return point.x >= item.x - radius && point.x <= item.x + item.width + radius
     && point.y >= item.y - radius && point.y <= item.y + item.height + radius;
-  return insideBounds && (dx <= radius || dy <= radius);
 }
 
 export function hitEllipse(point, item, radius) {

@@ -124,7 +124,7 @@
             <button type="button" id="close-settings" aria-label="閉じる" title="閉じる">×</button>
           </div>
           <output id="tool-guide" aria-live="polite"></output>
-          <label id="size-label" hidden>大きさ <input id="size" type="number" min="12" max="160" value="36"></label>
+          <label id="size-label" hidden><span id="size-label-text">大きさ</span> <input id="size" type="number" min="12" max="160" value="36"></label>
           <label id="mosaic-block-label" hidden>モザイクの粒度（px） <input id="mosaic-block" type="number" min="2" max="160" step="1" value="12"></label>
           <details id="palette-panel" class="editor-panel" open hidden>
             <summary>色の設定</summary>
@@ -148,12 +148,13 @@
           </details>
           <section id="object-controls" class="object-controls" aria-label="選択した要素の調整" hidden>
             <strong id="object-label">選択中</strong>
-            <label>大きさ <input id="object-size" type="number" min="12" max="500" step="1"></label>
+            <label><span id="object-size-label-text">大きさ</span> <input id="object-size" type="number" min="12" max="500" step="1"></label>
             <label id="object-angle-label">向き（度） <input id="object-angle" type="number" min="-360" max="360" step="1"></label>
             <label id="object-length-label">長さ <input id="object-length" type="number" min="4" max="100000" step="1"></label>
-            <label id="object-text-label" class="object-text">文字 <input id="object-text" type="text" maxlength="200"></label>
+            <label id="object-text-label" class="object-text">文字 <textarea id="object-text" maxlength="200" rows="3"></textarea></label>
             <button id="object-deselect" type="button">選択解除</button>
-            <button id="object-delete" type="button" aria-keyshortcuts="Delete Backspace">選択した要素を削除 <kbd>Del</kbd></button>
+            <button id="object-delete" type="button" aria-keyshortcuts="Delete Backspace" aria-describedby="object-delete-hint">選択した要素を削除</button>
+            <small id="object-delete-hint">DeleteキーまたはBackspaceキーでも削除できます。</small>
           </section>
         </section>
       </aside>
@@ -164,7 +165,7 @@
       <section id="workspace" aria-describedby="tool-guide" class="workspace" aria-label="画像編集エリア">
         <div id="canvas-wrap" class="canvas-wrap">
           <canvas id="canvas" aria-label="撮影画像のプレビュー"></canvas>
-          <input id="inline-text" type="text" maxlength="200" aria-label="画像に入れる文字" autocomplete="off" hidden>
+          <textarea id="inline-text" maxlength="200" aria-label="画像に入れる文字" wrap="off" rows="1" hidden></textarea>
           <svg id="overlay" aria-hidden="true" preserveAspectRatio="none">
             <defs><marker id="arrow-head" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto" markerUnits="strokeWidth"><path id="arrow-head-path" d="M0,0 L9,4.5 L0,9 Z"/></marker></defs>
             <rect id="selection" fill="rgba(26,115,232,.15)" stroke="#1a73e8" stroke-width="3" stroke-dasharray="10 7" visibility="hidden"/>

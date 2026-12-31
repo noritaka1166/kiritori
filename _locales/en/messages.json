@@ -1474,5 +1474,26 @@
   },
   "editor_scroll_horizontal": {
     "message": "Move image horizontally"
+  },
+  "editor_line_weight": {
+    "message": "Line thickness (adjustment)"
+  },
+  "editor_arrow_size": {
+    "message": "Line and arrow size (adjustment)"
+  },
+  "editor_text_size": {
+    "message": "Text size"
+  },
+  "editor_number_size": {
+    "message": "Number marker size"
+  },
+  "editor_text_new_hint": {
+    "message": "Click to type. Enter confirms; Shift+Enter adds a line."
+  },
+  "editor_text_edit_hint": {
+    "message": "Enter or click elsewhere to confirm. Shift+Enter adds a line."
+  },
+  "editor_delete_key_hint": {
+    "message": "You can also delete with the Delete or Backspace key."
   }
 }

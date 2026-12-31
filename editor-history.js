@@ -12,7 +12,8 @@ export function navigateHistoryStacks(history, redoStack, direction) {
 export function historyForDraft(history, inlineEdit, text) {
   const saved = structuredClone(history);
   if (!inlineEdit) return saved;
-  const value = text.trim().slice(0, 200);
+  const raw = text.slice(0, 200);
+  const value = raw.trim() ? raw : "";
   const next = structuredClone(saved.at(-1));
   const operations = next.operations;
   if (inlineEdit.index === null && value) operations.push({ ...inlineEdit.item, text: value });

@@ -1474,5 +1474,26 @@
   },
   "editor_scroll_horizontal": {
     "message": "左右移動影像"
+  },
+  "editor_line_weight": {
+    "message": "線條粗細（調整值）"
+  },
+  "editor_arrow_size": {
+    "message": "線條和箭頭大小（調整值）"
+  },
+  "editor_text_size": {
+    "message": "文字大小"
+  },
+  "editor_number_size": {
+    "message": "編號標記大小"
+  },
+  "editor_text_new_hint": {
+    "message": "點擊輸入。Enter 確認，Shift+Enter 換行。"
+  },
+  "editor_text_edit_hint": {
+    "message": "按 Enter 或點擊其他位置確認。Shift+Enter 換行。"
+  },
+  "editor_delete_key_hint": {
+    "message": "也可以按 Delete 或 Backspace 鍵刪除。"
   }
 }

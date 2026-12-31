@@ -47,7 +47,8 @@ test("undo, redo, new edits, and draft snapshots retain their existing format", 
   assert.equal(history.length, 2);
   const saved = historyForDraft(history, { index: 0 }, " updated ");
   assert.deepEqual(saved[1], history[1]);
-  assert.equal(saved.at(-1).operations[0].text, "updated");
+  assert.equal(saved.at(-1).operations[0].text, " updated ");
+  assert.equal(historyForDraft(history, { index: 0 }, "\nlong\n\nshort\n").at(-1).operations[0].text, "\nlong\n\nshort\n");
   assert.equal(history[1].operations[0].text, "old");
   assert.equal(historyForDraft(history, { index: 0 }, " ").at(-1).operations.length, 0);
   assert.equal(historyForDraft(history, { index: null, item: { type: "text" } }, "new").at(-1).operations[1].text, "new");
