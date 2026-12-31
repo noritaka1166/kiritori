@@ -186,7 +186,7 @@ test("element selection handles parent navigation and Escape from an input", { t
   await page.locator("#child").focus();
   const capture = control.evaluate(options => chrome.runtime.sendMessage({ type: "capture:start", options }), { mode: "element", format: "png", destination: "save", preview: false });
   await page.waitForSelector("html > div");
-  await page.mouse.move(150, 150);
+  await page.mouse.click(150, 150);
   await page.keyboard.press("ArrowUp");
   await page.keyboard.press("Escape");
   const result = await capture;
@@ -334,8 +334,9 @@ test("element ArrowUp selects the parent and Enter captures it", { timeout: 3000
   await page.goto("https://fixture.test/");
   const capture = control.evaluate(options => chrome.runtime.sendMessage({ type: "capture:start", options }), { mode: "element", format: "png", destination: "save", preview: false });
   await page.waitForSelector("html > div");
-  await page.mouse.move(150, 150);
+  await page.mouse.click(150, 150);
   await page.keyboard.press("ArrowUp");
+  await page.mouse.move(700, 350);
   await page.keyboard.press("Enter");
   const result = await capture;
   assert.ok(result.ok, JSON.stringify(result));
@@ -343,4 +344,27 @@ test("element ArrowUp selects the parent and Enter captures it", { timeout: 3000
   assert.ok(file);
   const size = await page.evaluate(async data => { const img = new Image(); img.src = "data:image/png;base64," + data; await img.decode(); return [img.width, img.height]; }, await readFile(join(dir, file), "base64"));
   assert.deepEqual(size, [300, 200]);
+});
+
+test("element selection waits for confirmation and allows reselection", { timeout: 30000 }, async t => {
+  const { page, control, dir, cdp } = await launch(t, 1);
+  await page.route("https://fixture.test/**", route => route.fulfill({ contentType: "text/html", body: '<!doctype html><div style="position:absolute;left:100px;top:100px;width:100px;height:80px;background:red"></div><div style="position:absolute;left:500px;top:150px;width:160px;height:120px;background:rgb(10,180,80)"></div>' }));
+  await page.goto("https://fixture.test/");
+  const capture = control.evaluate(options => chrome.runtime.sendMessage({ type: "capture:start", options }), { mode: "element", format: "png", destination: "save", preview: false });
+  await page.waitForSelector("html > div:nth-last-child(1)");
+  await page.mouse.move(130, 130); await page.keyboard.press("Enter");
+  assert.equal((await readdir(dir)).filter(name => name.endsWith(".png")).length, 0);
+  await page.mouse.click(130, 130);
+  assert.equal((await readdir(dir)).filter(name => name.endsWith(".png")).length, 0);
+  await page.mouse.click(550, 190);
+  await page.mouse.move(850, 350);
+  const { root } = await cdp.send("DOM.getDocument", { depth: -1, pierce: true });
+  function findButton(node) { if (node.nodeName === "BUTTON") return node; for (const child of [...node.children ?? [], ...node.shadowRoots ?? []]) { const found = findButton(child); if (found) return found; } }
+  const button = findButton(root); assert.ok(button); assert.ok(!button.attributes?.includes("disabled"));
+  const { model } = await cdp.send("DOM.getBoxModel", { nodeId: button.nodeId });
+  await page.mouse.click((model.border[0] + model.border[4]) / 2, (model.border[1] + model.border[5]) / 2);
+  assert.ok((await capture).ok);
+  const file = (await readdir(dir)).find(name => name.endsWith(".png")); assert.ok(file);
+  const result = await page.evaluate(async data => { const image = new Image(); image.src = "data:image/png;base64," + data; await image.decode(); const canvas = document.createElement("canvas"); canvas.width = image.width; canvas.height = image.height; const ctx = canvas.getContext("2d"); ctx.drawImage(image, 0, 0); const pixels = ctx.getImageData(0, 0, image.width, image.height).data; for (let i = 0; i < pixels.length; i += 4) if (pixels[i] !== 10 || pixels[i+1] !== 180 || pixels[i+2] !== 80 || pixels[i+3] !== 255) return { width: image.width, height: image.height, badPixel: i / 4 }; return { width: image.width, height: image.height }; }, await readFile(join(dir, file), "base64"));
+  assert.deepEqual(result, { width: 160, height: 120 });
 });

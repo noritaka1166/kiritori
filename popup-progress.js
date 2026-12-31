@@ -19,7 +19,7 @@ export function getProgressMessage(captureStatus, kiriT) {
 function getSelectionMessage(selectionKind, kiriT) {
   const messages = {
     pagination: "ページ上の「次へ」ボタンを選んでください。",
-    element: "要素をクリックして、画面内に見えている部分を撮影します。",
+    element: "要素をクリックして選び、確認してから撮影します。画面内に見えている部分が対象です。",
     "scroll-area": "ページ内の表など、縦にスクロールする領域を選んでください。"
   };
   return kiriT(messages[selectionKind] || "ページ上で隠す要素を選び、「選択完了」を押してください。");

@@ -363,7 +363,7 @@
     "message": "要素を選択して撮影"
   },
   "element_description": {
-    "message": "要素をクリックして、画面内に見えている部分を撮影します。"
+    "message": "要素をクリックして選び、確認してから撮影します。画面内に見えている部分が対象です。"
   },
   "element_hint": {
     "message": "クリックで撮影 · ↑で親要素 · ↓で戻る · Escでキャンセル"
@@ -1495,5 +1495,11 @@
   },
   "editor_delete_key_hint": {
     "message": "DeleteキーまたはBackspaceキーでも削除できます。"
+  },
+  "element_confirm_hint": {
+    "message": "クリックで選択 · ↑で親要素 · ↓で戻る · Enterで撮影 · Escでキャンセル"
+  },
+  "element_confirm_button": {
+    "message": "この要素を撮影"
   }
 }

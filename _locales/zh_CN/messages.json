@@ -363,7 +363,7 @@
     "message": "选择元素并截图"
   },
   "element_description": {
-    "message": "点击元素截取屏幕内可见的部分。"
+    "message": "点击选择元素，确认后截取屏幕中可见的部分。"
   },
   "element_hint": {
     "message": "点击截图 · ↑ 父元素 · ↓ 返回 · Esc 取消"
@@ -1495,5 +1495,11 @@
   },
   "editor_delete_key_hint": {
     "message": "也可以按 Delete 或 Backspace 键删除。"
+  },
+  "element_confirm_hint": {
+    "message": "点击选择 · ↑选择父元素 · ↓返回 · Enter 截图 · Esc 取消"
+  },
+  "element_confirm_button": {
+    "message": "截取此元素"
   }
 }

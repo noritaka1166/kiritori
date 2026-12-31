@@ -736,7 +736,7 @@ export function activatePaginationArea(jobId, locator) {
 }
 
 
-export function selectCaptureElement(jobId, instruction, cancelText = "Cancel") {
+export function selectCaptureElement(jobId, instruction, cancelText = "Cancel", doneText = "Capture this element") {
   if (window.__kiritoriManualCancelJob === jobId) return null;
   return new Promise(resolve => {
     const host = document.createElement("div");
@@ -747,14 +747,15 @@ export function selectCaptureElement(jobId, instruction, cancelText = "Cancel") 
     const hint = document.createElement("div");
     glass.style.cssText = "position:fixed;inset:0;pointer-events:auto;cursor:crosshair";
     box.style.cssText = "position:fixed;display:none;outline:2px solid #1a73e8;background:#1a73e825;pointer-events:none";
-    hint.style.cssText = "position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#202124;color:white;padding:10px;border-radius:8px;font:14px system-ui;pointer-events:auto;display:flex;gap:10px;align-items:center";
-    const text = document.createElement("span"), details = document.createElement("span"), cancelButton = document.createElement("button");
+    hint.style.cssText = "position:fixed;top:12px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 24px);box-sizing:border-box;background:#202124;color:white;padding:10px;border-radius:8px;font:14px system-ui;pointer-events:auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center";
+    const text = document.createElement("span"), details = document.createElement("span"), doneButton = document.createElement("button"), cancelButton = document.createElement("button");
     details.setAttribute("role", "status");
-    text.textContent = instruction; cancelButton.textContent = cancelText; hint.append(text, details, cancelButton);
+    text.textContent = instruction; doneButton.type = cancelButton.type = "button"; doneButton.textContent = doneText; doneButton.disabled = true; cancelButton.textContent = cancelText; hint.append(text, details, doneButton, cancelButton);
     shadow.append(glass, box, hint);
     document.documentElement.appendChild(host);
     const path = [];
     let target;
+    let locked = false;
     let port;
     let timer;
     let settled = false;
@@ -769,6 +770,7 @@ export function selectCaptureElement(jobId, instruction, cancelText = "Cancel") 
     function highlight() {
       box.style.display = "none";
       details.textContent = "";
+      doneButton.disabled = true;
       if (!target?.isConnected) return null;
       const rect = target.getBoundingClientRect();
       const viewportWidth = document.documentElement.clientWidth;
@@ -780,6 +782,7 @@ export function selectCaptureElement(jobId, instruction, cancelText = "Cancel") 
       if (width <= 0 || height <= 0) return null;
       Object.assign(box.style, { display: "block", left: x+"px", top: y+"px", width: width+"px", height: height+"px" });
       details.textContent = `${target.tagName.toLowerCase()}${target.id ? "#" + target.id : ""} · ↑${path.length} · ${Math.round(rect.width)} × ${Math.round(rect.height)} px`;
+      doneButton.disabled = !locked;
       return { region: { x, y, width, height }, viewportWidth, viewportHeight };
     }
 
@@ -804,17 +807,19 @@ export function selectCaptureElement(jobId, instruction, cancelText = "Cancel") 
     function reset() {
       path.length = 0;
       target = null;
+      locked = false;
       highlight();
     }
 
     function onKey(event) {
       if (!["Escape", "Enter", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+      if (event.key === "Enter" && (shadow.activeElement === doneButton || shadow.activeElement === cancelButton)) return;
       event.preventDefault();
       event.stopImmediatePropagation();
       if (event.key === "Escape") return finish(null);
       if (event.key === "Enter") {
         const result = highlight();
-        if (result) finish(result);
+        if (locked && result) finish(result);
         return;
       }
       const parent = target?.parentElement;
@@ -828,6 +833,7 @@ export function selectCaptureElement(jobId, instruction, cancelText = "Cancel") 
     }
 
     glass.addEventListener("mousemove", event => {
+      if (locked) return;
       path.length = 0;
       target = pick(event);
       highlight();
@@ -836,10 +842,12 @@ export function selectCaptureElement(jobId, instruction, cancelText = "Cancel") 
       event.preventDefault();
       event.stopPropagation();
       const hit = pick(event);
-      if (!path.length || path[0] !== hit) target = hit;
-      const result = highlight();
-      if (result) finish(result);
+      if (!hit) return;
+      if (!path.length || path[0] !== hit) { path.length = 0; target = hit; }
+      locked = true;
+      highlight();
     });
+    doneButton.addEventListener("click", () => { const result = highlight(); if (locked && result) finish(result); });
     cancelButton.addEventListener("click", () => finish(null));
     glass.tabIndex = -1; glass.focus({ preventScroll: true });
     window.addEventListener("keydown", onKey, true);

@@ -363,7 +363,7 @@
     "message": "選取元素並截圖"
   },
   "element_description": {
-    "message": "點選元素擷取畫面中可見的部分。"
+    "message": "點擊選取元素，確認後擷取畫面中可見的部分。"
   },
   "element_hint": {
     "message": "點選截圖 · ↑ 父元素 · ↓ 返回 · Esc 取消"
@@ -1495,5 +1495,11 @@
   },
   "editor_delete_key_hint": {
     "message": "也可以按 Delete 或 Backspace 鍵刪除。"
+  },
+  "element_confirm_hint": {
+    "message": "點擊選取 · ↑選擇父元素 · ↓返回 · Enter 擷取 · Esc 取消"
+  },
+  "element_confirm_button": {
+    "message": "擷取此元素"
   }
 }

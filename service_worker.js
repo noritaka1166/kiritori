@@ -989,7 +989,7 @@ async function captureViewportOrRegion(tab, options, job, state) {
     reportCapture(job, { phase: "selecting", selectionKind: "element", cancellable: true });
     throwIfCancelled(job);
     const selection = await executeInTab(tab.id, selectCaptureElement, [
-      job.id, kiriT("クリックで撮影 · ↑で親要素 · ↓で戻る · Escでキャンセル"), kiriT("キャンセル")
+      job.id, kiriT("クリックで選択 · ↑で親要素 · ↓で戻る · Enterで撮影 · Escでキャンセル"), kiriT("キャンセル"), kiriT("この要素を撮影")
     ]);
     throwIfCancelled(job);
     if (!selection) throw createCaptureCancelled("範囲選択をキャンセルしました。");

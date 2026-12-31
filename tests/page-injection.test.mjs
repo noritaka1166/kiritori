@@ -91,6 +91,7 @@ test("scroll-area operations ignore absent or unrelated capture state", () => {
 
 function elementPicker() {
   const listeners = {};
+  let buttonIndex = 0;
   let status;
   const window = {
     addEventListener(name, fn) { listeners[name] = fn; },
@@ -102,12 +103,14 @@ function elementPicker() {
   const document = {
     documentElement: { clientWidth: 800, clientHeight: 600, appendChild() {} },
     elementFromPoint: () => child,
-    createElement: (tag) => ({
+    createElement: (tag) => {
+      const buttonName = tag === "button" ? (buttonIndex++ === 0 ? "doneClick" : "cancelClick") : null;
+      return {
       style: {}, append() {}, focus() {}, setAttribute() {}, attachShadow: () => ({ append() {} }),
       set textContent(value) { if (tag === "span" && value.includes(" · ↑")) status = value; },
-      addEventListener: tag === "button" ? (name, fn) => { listeners.cancelClick = fn; } : window.addEventListener,
+      addEventListener: buttonName ? (name, fn) => { listeners[buttonName] = fn; } : window.addEventListener,
       remove() { removed = true; }
-    })
+    }; }
   };
   const port = { postMessage() {}, disconnect() {}, onDisconnect: { addListener() {} } };
   const result = inject(selection.selectCaptureElement, {
@@ -119,12 +122,14 @@ function elementPicker() {
   return { result, window, listeners, status: () => status, key: key => listeners.keydown({ ...event, key }), click: () => listeners.click(event), removed: () => removed };
 }
 
-test("element click captures the selected parent clipped to the viewport", async () => {
+test("element click selects, then button captures the parent clipped to the viewport", async () => {
   const picker = elementPicker();
   assert.match(picker.status(), /^span · ↑0/);
   picker.key("ArrowUp");
   assert.match(picker.status(), /^div · ↑1/);
   picker.click();
+  assert.equal(picker.removed(), false);
+  picker.listeners.doneClick();
   const result = await picker.result;
   assert.deepEqual({ ...result.region }, { x: 0, y: 10, width: 800, height: 590 });
   assert.ok(picker.removed());
@@ -133,6 +138,7 @@ test("element click captures the selected parent clipped to the viewport", async
 
 test("ArrowDown returns to the child and Enter rounds out fractional bounds", async () => {
   const picker = elementPicker();
+  picker.click();
   picker.key("ArrowUp");
   picker.key("ArrowDown");
   picker.key("Enter");
