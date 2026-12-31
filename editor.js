@@ -67,6 +67,8 @@ const objectControls = document.querySelector("#object-controls");
 const objectLabel = document.querySelector("#object-label");
 const objectSize = document.querySelector("#object-size");
 const objectSizeLabel = document.querySelector("#object-size-label");
+const objectMosaicBlock = document.querySelector("#object-mosaic-block");
+const objectMosaicBlockLabel = document.querySelector("#object-mosaic-block-label");
 const objectSizeLabelText = document.querySelector("#object-size-label-text");
 const objectAngle = document.querySelector("#object-angle");
 const objectAngleLabel = document.querySelector("#object-angle-label");
@@ -512,6 +514,8 @@ function updateObjectControls(item) {
   }
   objectSizeLabel.hidden = ["redact", "mosaic", "marker"].includes(item.type);
   objectSize.value = objectSizeLabel.hidden ? "" : Math.round(item.size);
+  objectMosaicBlockLabel.hidden = item.type !== "mosaic";
+  objectMosaicBlock.value = item.type === "mosaic" ? Math.max(2, Math.min(160, Number(item.blockSize ?? item.size) || 12)) : "";
   const isLine = ["arrow", "line"].includes(item.type);
   const angle = isLine ? Math.atan2(item.y2 - item.y1, item.x2 - item.x1) * 180 / Math.PI : item.angle || 0;
   objectAngle.value = Math.round(angle);
@@ -1034,6 +1038,15 @@ function updateSelectedObject(change) {
   addState(next);
 }
 
+objectMosaicBlock.addEventListener("change", () => updateSelectedObject((item) => {
+  if (item.type !== "mosaic") return false;
+  const value = Number(objectMosaicBlock.value);
+  if (!objectMosaicBlock.value || !Number.isFinite(value)) return false;
+  const blockSize = Math.max(2, Math.min(160, Math.floor(value)));
+  if (blockSize === Math.max(2, Math.min(160, Number(item.blockSize ?? item.size) || 12))) return false;
+  item.blockSize = blockSize;
+}));
+
 objectSize.addEventListener("change", () => updateSelectedObject((item) => {
   const value = Number(objectSize.value);
   if (!objectSize.value || !Number.isFinite(value)) return false;
@@ -1095,7 +1108,7 @@ objectDelete.addEventListener("click", () => {
 
 function setEditingDisabled(disabled) {
   paletteDisabled = disabled;
-  for (const element of [...toolButtons, colorInput, sizeInput, mosaicBlockInput, inlineText, objectSize, objectAngle, objectLength, objectText, objectDeselect, objectDelete, undoButton, redoButton, resetButton, retakeButton, exportButton]) element.disabled = disabled;
+  for (const element of [...toolButtons, colorInput, sizeInput, mosaicBlockInput, inlineText, objectSize, objectMosaicBlock, objectAngle, objectLength, objectText, objectDeselect, objectDelete, undoButton, redoButton, resetButton, retakeButton, exportButton]) element.disabled = disabled;
   if (!disabled && restoredDraftId) retakeButton.disabled = true;
   renderPalette();
   if (!disabled) updateButtons();

@@ -90,6 +90,8 @@ test("mosaic samples only its intersection with the cropped canvas", () => {
     tools.drawOperation({ type: "mosaic", x: -10, y: 10, width: 30, height: 20, blockSize: 10 }, { x: 0, y: 0 });
     assert.deepEqual(samples[0].slice(1), [0, 10, 20, 20, 0, 0, 2, 2]);
     assert.ok(tools.calls.some(call => call[0] === "imageSmoothingEnabled" && call[1] === false));
+    tools.drawOperation({ type: "mosaic", x: -10, y: 10, width: 30, height: 20, size: 10 }, { x: 0, y: 0 });
+    assert.deepEqual(samples[1].slice(1), [0, 10, 20, 20, 0, 0, 2, 2]);
   } finally {
     globalThis.document = previousDocument;
   }
