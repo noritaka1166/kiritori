@@ -17,15 +17,6 @@
   "whats_new": {
     "message": "新功能"
   },
-  "new_backup": {
-    "message": "可将预设和遮盖规则迁移至其他电脑。"
-  },
-  "new_summary": {
-    "message": "可在截图按钮上方确认输出设置。"
-  },
-  "new_keys": {
-    "message": "在编辑器中按 ? 查看快捷键。"
-  },
   "notice_duration": {
     "message": "保存和复制完成通知"
   },
@@ -1516,5 +1507,14 @@
   },
   "fixed_elements_note": {
     "message": "适用于页眉、悬浮按钮等。首屏显示的元素可能遮挡其下方的内容。"
+  },
+  "new_040_fixed": {
+    "message": "全页截图时可在首屏保留固定和粘性元素。"
+  },
+  "new_040_element": {
+    "message": "可先选择并确认页面元素，再进行截图。"
+  },
+  "new_040_annotations": {
+    "message": "可编辑多行文字并选择重叠的注释。"
   }
 }

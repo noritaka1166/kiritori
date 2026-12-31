@@ -17,15 +17,6 @@
   "whats_new": {
     "message": "What's new"
   },
-  "new_backup": {
-    "message": "Transfer presets and masking rules to another computer."
-  },
-  "new_summary": {
-    "message": "Check output settings above the capture button."
-  },
-  "new_keys": {
-    "message": "Press ? in the editor to view shortcuts."
-  },
   "notice_duration": {
     "message": "Save and copy notifications"
   },
@@ -1516,5 +1507,14 @@
   },
   "fixed_elements_note": {
     "message": "Applies to headers, floating buttons, and similar elements. Elements shown on the first screen can cover content beneath them."
+  },
+  "new_040_fixed": {
+    "message": "Keep fixed and sticky elements on the first screen of a full-page capture."
+  },
+  "new_040_element": {
+    "message": "Select and review a page element before capturing it."
+  },
+  "new_040_annotations": {
+    "message": "Edit multiline text and select overlapping annotations."
   }
 }

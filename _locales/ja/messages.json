@@ -17,15 +17,6 @@
   "whats_new": {
     "message": "新機能"
   },
-  "new_backup": {
-    "message": "プリセットやマスキングルールを別のPCに移行できます。"
-  },
-  "new_summary": {
-    "message": "撮影ボタンの上で出力設定を確認できます。"
-  },
-  "new_keys": {
-    "message": "編集画面で「?」を押すとキーの一覧が開きます。"
-  },
   "notice_duration": {
     "message": "保存・コピーの完了通知"
   },
@@ -1516,5 +1507,14 @@
   },
   "fixed_elements_note": {
     "message": "ヘッダーや追従ボタンなどが対象です。最初の画面で残した要素は、その下の内容に重なります。"
+  },
+  "new_040_fixed": {
+    "message": "固定・追従要素を最初の画面に残して撮影できます。"
+  },
+  "new_040_element": {
+    "message": "要素を選んで確認してから撮影できます。"
+  },
+  "new_040_annotations": {
+    "message": "複数行の文字や重なった注釈を編集できます。"
   }
 }

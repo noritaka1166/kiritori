@@ -17,15 +17,6 @@
   "whats_new": {
     "message": "新功能"
   },
-  "new_backup": {
-    "message": "可將預設和遮罩規則移至其他電腦。"
-  },
-  "new_summary": {
-    "message": "可在截圖按鈕上方確認輸出設定。"
-  },
-  "new_keys": {
-    "message": "在編輯器中按 ? 查看快速鍵。"
-  },
   "notice_duration": {
     "message": "儲存和複製完成通知"
   },
@@ -1516,5 +1507,14 @@
   },
   "fixed_elements_note": {
     "message": "適用於頁首、浮動按鈕等。第一個畫面顯示的元素可能遮住下方內容。"
+  },
+  "new_040_fixed": {
+    "message": "擷取整個頁面時，可在第一個畫面保留固定和黏性元素。"
+  },
+  "new_040_element": {
+    "message": "可先選取並確認頁面元素，再進行擷取。"
+  },
+  "new_040_annotations": {
+    "message": "可編輯多行文字並選取重疊的註解。"
   }
 }
