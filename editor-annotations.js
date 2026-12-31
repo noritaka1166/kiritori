@@ -165,15 +165,18 @@ export const objectHitTests = {
   text: hitText
 };
 
-export function hitObject(point, state, canvas, context) {
+export function hitObject(point, state, canvas, context, afterIndex = null) {
   const radius = hitRadius(canvas);
+  const hits = [];
   for (let index = state.operations.length - 1; index >= 0; index -= 1) {
     const item = state.operations[index];
     const hitTest = objectHitTests[item.type];
     const result = hitTest?.(point, item, radius, context);
-    if (result) return index;
+    if (result) hits.push(index);
   }
-  return null;
+  if (!hits.length) return null;
+  const position = hits.indexOf(afterIndex);
+  return hits[(position + 1) % hits.length];
 }
 
 export function drawMosaic(item, crop, canvas, context) {

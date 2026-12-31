@@ -1501,5 +1501,8 @@
   },
   "element_confirm_button": {
     "message": "擷取此元素"
+  },
+  "editor_cycle_overlapping_hint": {
+    "message": "點擊選取和移動，拖曳白色控制點調整大小或拖曳直線端點。按住 Alt（Mac 上為 Option）並點擊，可依序選取重疊的元素。"
   }
 }

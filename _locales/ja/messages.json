@@ -1501,5 +1501,8 @@
   },
   "element_confirm_button": {
     "message": "この要素を撮影"
+  },
+  "editor_cycle_overlapping_hint": {
+    "message": "クリックで選択・移動。白い丸で大きさ、直線は両端を調整。Alt（MacはOption）を押しながらクリックすると、重なった要素を順に選べます。"
   }
 }

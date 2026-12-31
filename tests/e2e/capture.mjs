@@ -351,6 +351,38 @@ test("ellipse interior selects the topmost shape and supports moving and resizin
   editor.once("dialog", dialog => dialog.accept()); await editor.locator("#cancel").click(); assert.equal((await capture).cancelled, true);
 });
 
+test("Alt-click cycles overlapping annotations without changing them", { timeout: 30000 }, async t => {
+  const { page, control } = await launch(t, 1);
+  await page.route("https://fixture.test/**", route => route.fulfill({ contentType: "text/html", body: '<!doctype html><style>html,body{margin:0;background:#fff}</style>' }));
+  await page.goto("https://fixture.test/");
+  const editorPromise = page.context().waitForEvent("page");
+  const capture = control.evaluate(options => chrome.runtime.sendMessage({ type: "capture:start", options }), { mode: "viewport", format: "png", destination: "save", preview: true });
+  const editor = await editorPromise; await editor.waitForURL(/editor\.html/); await editor.waitForFunction(() => !document.querySelector("#export").disabled);
+  const canvas = editor.locator("#canvas"); await canvas.scrollIntoViewIfNeeded();
+  const at = async (x,y) => { const b = await canvas.boundingBox(); return [b.x+x,b.y+y]; };
+  const drag = async (x1,y1,x2,y2) => { const a = await at(x1,y1), b = await at(x2,y2); await editor.mouse.move(...a); await editor.mouse.down(); await editor.mouse.move(...b); await editor.mouse.up(); };
+  await editor.locator('[data-tool="rect"]').click(); await drag(400, 90, 740, 320);
+  await editor.locator('[data-tool="ellipse"]').click(); await drag(460, 130, 720, 290);
+  await editor.locator('[data-tool="marker"]').click(); await drag(510, 170, 680, 270);
+  const original = await canvas.evaluate(el => el.toDataURL());
+  await editor.locator('[data-tool="select"]').click(); await editor.mouse.click(...await at(580, 210));
+  const label = editor.locator("#object-label"); assert.match(await label.textContent(), /marker|マーカー/i);
+  const cycle = async () => { await editor.keyboard.down("Alt"); await editor.mouse.click(...await at(580, 210)); await editor.keyboard.up("Alt"); };
+  await cycle(); assert.match(await label.textContent(), /ellipse|丸/i);
+  await cycle(); assert.match(await label.textContent(), /rectangle|四角/i);
+  await cycle(); assert.match(await label.textContent(), /marker|マーカー/i);
+  assert.equal(await canvas.evaluate(el => el.toDataURL()), original);
+  await cycle(); await cycle();
+  await drag(580, 210, 600, 225); assert.match(await label.textContent(), /rectangle|四角/i);
+  const moved = await canvas.evaluate(el => el.toDataURL()); assert.notEqual(moved, original);
+  await drag(600, 225, 610, 235); assert.match(await label.textContent(), /rectangle|四角/i);
+  assert.notEqual(await canvas.evaluate(el => el.toDataURL()), moved);
+  await editor.locator("#undo").click(); assert.equal(await canvas.evaluate(el => el.toDataURL()), moved);
+  await editor.locator("#undo").click(); assert.equal(await canvas.evaluate(el => el.toDataURL()), original);
+  await editor.locator("#redo").click(); assert.notEqual(await canvas.evaluate(el => el.toDataURL()), original);
+  editor.once("dialog", dialog => dialog.accept()); await editor.locator("#cancel").click(); assert.equal((await capture).cancelled, true);
+});
+
 test("selected mosaic grain can be changed, undone, redone and exported", { timeout: 30000 }, async t => {
   const { page, control, dir } = await launch(t, 1);
   await page.route("https://fixture.test/**", route => route.fulfill({ contentType: "text/html", body: '<!doctype html><style>html,body{margin:0;min-height:100%;background:repeating-linear-gradient(90deg,#fff 0 7px,#000 7px 14px)}</style>' }));

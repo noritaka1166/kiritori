@@ -116,6 +116,7 @@ let history = [];
 let redoStack = [];
 let tool = "crop";
 let selectedIndex = null;
+let cycledSelection = false;
 let drag = null;
 let pendingDragFrame = null;
 let inlineEdit = null;
@@ -252,7 +253,7 @@ async function loadInitialPalette() {
 }
 
 const labels = {
-  select: kiriT("文字や図形を選んで移動・調整できます。白い丸で大きさ、直線は両端を調整できます。"),
+  select: kiriT("クリックで選択・移動。白い丸で大きさ、直線は両端を調整。Alt（MacはOption）を押しながらクリックすると、重なった要素を順に選べます。"),
   crop: kiriT("残したい範囲をドラッグしてください。"),
   arrow: kiriT("矢印の始点から終点までドラッグしてください。"),
   line: kiriT("直線の始点から終点までドラッグしてください。"),
@@ -727,14 +728,23 @@ textRotateHandle.addEventListener("pointerdown", (event) => startTextHandleDrag(
 
 function startSelectionDrag(event, start) {
   const state = currentState();
+  if (event.altKey) {
+    event.preventDefault();
+    selectedIndex = hitObject(start, state, canvas, context, selectedIndex);
+    cycledSelection = selectedIndex !== null;
+    renderObjectSelection(state);
+    return;
+  }
   let index = selectedIndex;
   let item = index === null ? null : state.operations[index];
   let handle = "move";
   const radius = hitRadius(canvas);
   const isLine = ["arrow", "line"].includes(item?.type);
+  const hitCycled = cycledSelection && item && hitObject(start, { operations: [item] }, canvas, context) === 0;
+  cycledSelection = !!hitCycled;
   if (isLine && Math.hypot(start.x - item.x1, start.y - item.y1) <= radius) handle = "start";
   else if (isLine && Math.hypot(start.x - item.x2, start.y - item.y2) <= radius) handle = "end";
-  else {
+  else if (!hitCycled) {
     index = hitObject(start, state, canvas, context);
     item = index === null ? null : state.operations[index];
   }

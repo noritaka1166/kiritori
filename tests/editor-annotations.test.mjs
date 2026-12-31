@@ -15,8 +15,21 @@ function setup() {
     set(_target, name, value) { calls.push([name, value]); return true; }
   });
   const canvas = { width: 200, height: 100, getBoundingClientRect: () => ({ width: 100 }) };
-  return { drawOperation: (operation, crop) => drawOperation(operation, crop, canvas, context), hitObject: (point, state) => hitObject(point, state, canvas, context), hitRadius: () => hitRadius(canvas), textBounds: item => textBounds(item, context), textPoint, calls };
+  return { drawOperation: (operation, crop) => drawOperation(operation, crop, canvas, context), hitObject: (point, state, afterIndex) => hitObject(point, state, canvas, context, afterIndex), hitRadius: () => hitRadius(canvas), textBounds: item => textBounds(item, context), textPoint, calls };
 }
+
+test("overlapping hits cycle front to back and wrap only among hits at the pointer", () => {
+  const tools = setup();
+  const rect = { type: "rect", x: 0, y: 0, width: 100, height: 100, size: 20 };
+  const state = { operations: [rect, { ...rect, x: 300 }, { ...rect, type: "marker" }, { ...rect, type: "redact" }] };
+  const point = { x: 50, y: 50 };
+  assert.equal(tools.hitObject(point, state), 3);
+  assert.equal(tools.hitObject(point, state, 3), 2);
+  assert.equal(tools.hitObject(point, state, 2), 0);
+  assert.equal(tools.hitObject(point, state, 0), 3);
+  assert.equal(tools.hitObject(point, state, 1), 3);
+  assert.equal(tools.hitObject({ x: 600, y: 600 }, state, 3), null);
+});
 
 test("hit testing respects scaled tolerance and stacking, including effects", () => {
   const tools = setup();

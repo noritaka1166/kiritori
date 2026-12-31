@@ -1501,5 +1501,8 @@
   },
   "element_confirm_button": {
     "message": "Capture this element"
+  },
+  "editor_cycle_overlapping_hint": {
+    "message": "Click to select and move. Resize with the white handle or adjust a line by its endpoints. Alt-click (Option-click on Mac) to cycle through overlapping items."
   }
 }
